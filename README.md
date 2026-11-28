@@ -176,7 +176,7 @@ Plays Boss Loot FX (BLFX) animations at a percentage of their normal opacity (de
 ## 🏁 Combat Flow
 
 ### Auto-Add Tokens to Combat
-Tokens created or dragged onto a scene while that scene has a combat are added to it automatically, whichever scene the GM is looking at. A combat not linked to a scene takes tokens from every scene. System modules can leave some tokens out (Nik's DnD5e Tweaks leaves out summoned creatures).
+Tokens created or dragged onto a scene while that scene has a combat are added to it automatically, whichever scene the GM is looking at. A combat not linked to a scene takes tokens from every scene. Tokens placed together are added together. Initiative isn't rolled for them. System modules can leave some tokens out (Nik's DnD5e Tweaks leaves out summoned creatures).
 
 ---
 
@@ -191,7 +191,7 @@ Foundry shows "You have lost connection to the server" the moment the connection
 ### Sync Check
 Every change in Foundry (an effect added, HP lost, a token moved) goes through the server, which passes it on to everyone connected. Someone who is disconnected at that moment never receives it, and Foundry doesn't send it again later. When a connection is lost for 5 seconds or longer, Foundry reloads the page once it is back, which catches up. After a shorter drop it doesn't, so that player can keep seeing an outdated state, e.g. an effect only they still see, or one everyone else sees but they don't.
 
-This feature compares a user's game with the server after a short drop, when their browser tab comes back after at least a minute in the background, or when a GM right-clicks a user in the Players list and picks **Check Sync** (or **Check Sync for All**). It looks at actors, their items and effects, and the tokens of the scene the user is viewing.
+This feature compares a user's game with the server after a short drop, when their browser tab comes back after at least a minute in the background (at most once every 5 minutes), or when a GM right-clicks a user in the Players list and picks **Check Sync** (or **Check Sync for All**). It looks at actors, their items and effects, and the tokens of the scene the user is viewing.
 
 If everything matches, nobody sees anything. If something really differs (it is checked twice, so changes still on their way don't count), the user and the GMs get a whispered chat message. The user gets a **Reload** button; GMs see what differs and whether the user has caught up.
 
@@ -233,13 +233,14 @@ All features of this module, and of system modules such as Nik's DnD5e Tweaks, a
 
 **Changing settings**
 * **Changed from default**: A dot after the name marks a feature or option that differs from its default; the ↺ button next to an option puts it back, and *Reset this feature* in the panel resets the whole feature.
+* **Numbers**: Number options only accept values in their range (e.g. 0 to 100 for percentages). Emptying a number field keeps the saved value.
 * **Unsaved changes**: Edited settings get a colored bar, and *Save* shows how many are pending. Closing the dashboard with unsaved changes asks first.
 * **List settings**: Settings that hold a list of names (e.g. Auto-Apply Effects) open in their own editor, where you search, add and remove entries one by one. Some lists also offer a dropdown next to each entry (e.g. when Nik's DnD5e Tweaks removes an exception's template).
 * **World Settings (GMs & Authorized Users)**: Fully supports Foundry's **"Modify Configuration Settings" (`SETTINGS_MODIFY`)** permission, so Assistant GMs or trusted players with that permission can change world settings like a GM.
 * **Personal choices (All Players & GMs)**: Stored in your own browser. They sit inside each feature under **On your screen**, so players turn features off (or adjust them) for their own screen without changing anything for others. A few features exist only per screen, such as Toolbar Limitation; they are listed under **Just for You** in their category.
 * **Players**: Players without settings permission see only the features they can change, each with their own switch on the row. Features the GM runs for everyone are listed at the end of each category under *Also active in this world*. *Reset my choices to defaults* resets only their personal settings.
 * **Unavailable Settings**: Features that turn themselves off because another module handles the job are greyed out and locked, with a badge naming that module. Your stored choices are kept for when that module is turned off.
-* **Backup**: *More → Export settings* saves the settings of every module in the dashboard to one file; *Import settings* loads them into a world. *Reset everything to defaults* is in the same menu. Exports made with Nik's DnD5e Tweaks before 14.70.0 can be imported too: the settings that moved here are restored here.
+* **Backup**: *More → Export settings* saves the settings of every module in the dashboard to one file; *Import settings* loads them into a world. Only settings that appear in the dashboard are imported, so a file can't change other modules' or Foundry's own settings. *Reset everything to defaults* is in the same menu. Exports made with Nik's DnD5e Tweaks before 14.70.0 can be imported too: the settings that moved here are restored here.
 
 ---
 

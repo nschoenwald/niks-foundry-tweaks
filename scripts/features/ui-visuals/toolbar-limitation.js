@@ -7,6 +7,7 @@
  * @updated niks-dnd5e-tweaks v14.57.0 (One render hook instead of two, observer disconnected while disabled, dropped pre-V13 selectors)
  * @updated v14.16.1 (Render hook and observer share one queued pass instead of measuring the toolbars twice per render)
  * @updated v14.21.1 (Scroll arrows keep updating after a toolbar was reset and limited again)
+ * @updated v14.22.0 (arrow tooltips are translated)
  */
 import { getSetting, debug } from "../../context.js";
 
@@ -259,7 +260,7 @@ function attachArrowIndicators(toolbar) {
         topArrow = document.createElement("div");
         topArrow.className = "nft-toolbar-arrow nft-toolbar-arrow-up";
         topArrow.innerHTML = '<i class="fas fa-chevron-up"></i>';
-        topArrow.title = "Scroll Up";
+        topArrow.dataset.tooltip = game.i18n.localize("NFT.ToolbarLimitation.ScrollUp");
         topArrow.addEventListener("click", (e) => {
             e.stopPropagation();
             toolbar.scrollBy({ top: -120, behavior: "smooth" });
@@ -271,7 +272,7 @@ function attachArrowIndicators(toolbar) {
         bottomArrow = document.createElement("div");
         bottomArrow.className = "nft-toolbar-arrow nft-toolbar-arrow-down";
         bottomArrow.innerHTML = '<i class="fas fa-chevron-down"></i>';
-        bottomArrow.title = "Scroll Down";
+        bottomArrow.dataset.tooltip = game.i18n.localize("NFT.ToolbarLimitation.ScrollDown");
         bottomArrow.addEventListener("click", (e) => {
             e.stopPropagation();
             toolbar.scrollBy({ top: 120, behavior: "smooth" });

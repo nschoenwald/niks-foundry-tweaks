@@ -12,7 +12,7 @@
     {{/each}}
 </select>
 {{else if (eq this.type "Number")}}
-<input type="number" id="nft-setting-{{this.key}}" name="{{this.key}}" value="{{this.value}}" class="nft-number-input" aria-label="{{this.name}}" {{#if this.locked}}disabled{{/if}}>
+<input type="number" id="nft-setting-{{this.key}}" name="{{this.key}}" value="{{this.value}}" class="nft-number-input" {{#if (ne this.min undefined)}}min="{{this.min}}"{{/if}} {{#if (ne this.max undefined)}}max="{{this.max}}"{{/if}} {{#if this.step}}step="{{this.step}}"{{/if}} placeholder="{{this.default}}" aria-label="{{this.name}}" {{#if this.locked}}disabled{{/if}}>
 {{else if (eq this.type "Color")}}
 <div class="nft-color-group">
     <input type="color" id="nft-setting-{{this.key}}" name="{{this.key}}" value="{{this.value}}" class="nft-color-input" aria-label="{{this.name}}" {{#if this.locked}}disabled{{/if}}>

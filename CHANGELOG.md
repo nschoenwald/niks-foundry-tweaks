@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.22.0] - 2026-11-28
+### Changed
+- **Settings Dashboard**: Importing a settings file only changes settings shown in the dashboard. A file can no longer change other modules' or Foundry's own settings.
+- **Settings Dashboard**: Number options stay within their range (for example 0 to 100 for percentages), and emptying a number field keeps the saved value instead of saving 0.
+- **Settings Dashboard**: Messages and confirmation dialogs (saving, resetting, import, export, unsaved changes) are now translated.
+- **Auto-Add Tokens to Combat**: Tokens placed together are added to the combat in one step.
+- **Sync Check**: A check after the browser tab was in the background runs at most once every 5 minutes, so players who switch windows often don't cause repeated checks.
+- **File Picker Thumbnails**: Uses less memory in long sessions: thumbnails you haven't looked at for a while are released from memory (they stay stored in the browser).
+- **Toolbar Limitation**: The scroll arrows' tooltips are translated.
+- **Readable Text Size**: The "Off" choice is called "Off (System Default)", as the module works with any game system.
+
+### Fixed
+- **Sync Browser Tab Title**: Turning the feature off restores the original browser tab title.
+
 ## [14.21.1] - 2026-11-27
 ### Fixed
 - **Clear Targets Token Control Button**: Only a GM can clear everyone's targets. A player could send the request themselves before.

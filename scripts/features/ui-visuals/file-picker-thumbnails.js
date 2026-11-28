@@ -5,6 +5,7 @@
  *
  * @introduced v14.13.0
  * @updated v14.14.0 (Storage limit in MB, personal setting, instead of 4000 entries)
+ * @updated v14.22.0 (thumbnails kept in memory are capped; the least recently shown are released)
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -23,6 +24,8 @@ export const MAX_MB_SETTING = "filePickerThumbnailsMaxMB";
 const DEFAULT_MAX_MB = 1024;
 /** "used" is only rewritten when older than this, to keep reads cheap. */
 const TOUCH_INTERVAL = 24 * 60 * 60 * 1000;
+/** Thumbnails kept in memory for this session (object URLs); the least recently shown are released beyond it. */
+const MEMORY_LIMIT_BYTES = 48 * 1024 * 1024;
 /** Full-size downloads running at once. */
 const CONCURRENCY = 4;
 
@@ -47,10 +50,56 @@ let _patched = false;
  * @property {string} src     Object URL of the thumbnail, or the file itself when no thumbnail could be made
  * @property {number} [width]  Size of the original image
  * @property {number} [height]
+ * @property {number} [size]   Bytes held by the object URL
  */
 
-/** @type {Map<string, Thumbnail>} Absolute URL → thumbnail, for this session */
+/** @type {Map<string, Thumbnail>} Absolute URL → thumbnail, for this session, least recently shown first */
 const _memory = new Map();
+/** Bytes held by the thumbnails in `_memory`. */
+let _memoryBytes = 0;
+
+/**
+ * Keep a thumbnail in memory, as the most recently shown one, and release the oldest beyond MEMORY_LIMIT_BYTES.
+ * A thumbnail still shown in an open picker keeps its object URL until it scrolls out of the cache again.
+ * @param {string} url
+ * @param {Thumbnail} thumb
+ */
+function _remember(url, thumb) {
+    const previous = _memory.get(url);
+    if (previous) {
+        _memory.delete(url);
+        _memoryBytes -= previous.size ?? 0;
+    }
+    _memory.set(url, thumb);
+    _memoryBytes += thumb.size ?? 0;
+    if (_memoryBytes <= MEMORY_LIMIT_BYTES) return;
+    const shown = _shownSources();
+    for (const [key, old] of _memory) {
+        if (_memoryBytes <= MEMORY_LIMIT_BYTES) break;
+        if ((key === url) || shown.has(old.src)) continue;
+        _forget(key);
+    }
+}
+
+/**
+ * Drop a thumbnail from memory and release its object URL.
+ * @param {string} url
+ */
+function _forget(url) {
+    const thumb = _memory.get(url);
+    if (!thumb) return;
+    _memory.delete(url);
+    _memoryBytes -= thumb.size ?? 0;
+    if (thumb.src.startsWith("blob:")) URL.revokeObjectURL(thumb.src);
+}
+
+/**
+ * Sources of the file picker images in the document.
+ * @returns {Set<string>}
+ */
+function _shownSources() {
+    return new Set(Array.from(document.querySelectorAll("li.file img"), img => img.src));
+}
 /** @type {Map<string, Promise<Thumbnail>>} Absolute URL → thumbnail being made */
 const _pending = new Map();
 /** @type {Set<string>} Absolute URLs that failed this session (CORS, decoding): shown at full size */
@@ -177,7 +226,11 @@ export function getThumbnail(path) {
     } catch {
         return Promise.resolve({ src: path });
     }
-    if (_memory.has(url)) return Promise.resolve(_memory.get(url));
+    if (_memory.has(url)) {
+        const cached = _memory.get(url);
+        _remember(url, cached);
+        return Promise.resolve(cached);
+    }
     if (_failed.has(url)) return Promise.resolve({ src: path });
     if (_pending.has(url)) return _pending.get(url);
 
@@ -188,8 +241,8 @@ export function getThumbnail(path) {
                 entry = await _queue(() => _createThumbnail(url));
                 _dbPut(url, entry);
             }
-            const thumb = { src: URL.createObjectURL(entry.blob), width: entry.width, height: entry.height };
-            _memory.set(url, thumb);
+            const thumb = { src: URL.createObjectURL(entry.blob), width: entry.width, height: entry.height, size: entry.blob.size };
+            _remember(url, thumb);
             return thumb;
         } catch (err) {
             _failed.add(url);
@@ -438,9 +491,7 @@ async function _refreshFolder(app) {
             continue;
         }
         urls.push(url);
-        const thumb = _memory.get(url);
-        if (thumb?.src.startsWith("blob:")) URL.revokeObjectURL(thumb.src);
-        _memory.delete(url);
+        _forget(url);
         _failed.delete(url);
     }
     await _dbDelete(urls);

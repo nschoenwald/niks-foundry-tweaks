@@ -146,6 +146,7 @@ export function getSettingsSchema() {
                             name: "Thumbnail Storage Limit (MB)",
                             hint: "How much space file picker thumbnails may take in this browser (default 1024 MB, about 50,000 to 100,000 thumbnails). When it is full, the thumbnails you haven't seen for the longest time are deleted and made again when needed.",
                             type: "Number",
+                            min: 16, step: 1,
                             default: 1024,
                             scope: "client",
                             parentKey: "clientEnableFilePickerThumbnails"
@@ -188,6 +189,7 @@ export function getSettingsSchema() {
                             name: "Max Displayed Toolbar Buttons",
                             hint: "The maximum number of buttons to display in a toolbar before scrolling.",
                             type: "Number",
+                            min: 1, max: 100, step: 1,
                             default: 20,
                             scope: "client",
                             parentKey: "enableToolbarLimitation"
@@ -355,6 +357,7 @@ export function getSettingsSchema() {
                             name: "Disconnect Warning Delay (Seconds)",
                             hint: "How many seconds the connection has to stay lost before the warning is shown (0 to 60, default 5). 0 shows it right away, as in core. Foundry still reloads the page when a reconnect takes 5 seconds or longer, whatever this is set to.",
                             type: "Number",
+                            min: 0, max: 60, step: 1,
                             default: 5,
                             scope: "world",
                             parentKey: "enableDelayedDisconnectWarning"
@@ -528,6 +531,7 @@ export function getSettingsSchema() {
                             name: "Fill Opacity During Animations (%)",
                             hint: "How visible the template's fill stays while an animation plays on it, as a percentage of its normal opacity (0 to 100, default 25). 0 hides it.",
                             type: "Number",
+                            min: 0, max: 100, step: 1,
                             default: 25,
                             scope: "world",
                             parentKey: "enableTemplateFadeDuringAnimations"
@@ -550,6 +554,7 @@ export function getSettingsSchema() {
                             name: "Opacity (%)",
                             hint: "Opacity of Boss Loot FX animations as a percentage of their normal opacity (0 to 100, default 75). BLFX's own opacity and fade-ins scale with it.",
                             type: "Number",
+                            min: 0, max: 100, step: 1,
                             default: 75,
                             scope: "world",
                             parentKey: "enableBlfxAnimationOpacity",

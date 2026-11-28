@@ -59,6 +59,28 @@ function writeSetting(setting, value) {
 }
 
 /**
+ * Bring a submitted or imported value into the setting's type and range.
+ * @param {object} setting  Schema entry (`type`, optional `min` / `max` for numbers, `choices` for selects).
+ * @param {*} value
+ * @returns {*}  The value to store, or undefined to keep the stored one (empty or invalid input).
+ */
+function coerceSettingValue(setting, value) {
+    if (setting.type === "Boolean") return (typeof value === "string") ? (value !== "false" && value !== "") : Boolean(value);
+    if (setting.type === "Number") {
+        if ((value === "") || (value === null) || (value === undefined)) return undefined;
+        let number = Number(value);
+        if (!Number.isFinite(number)) return undefined;
+        if (Number.isFinite(setting.min)) number = Math.max(setting.min, number);
+        if (Number.isFinite(setting.max)) number = Math.min(setting.max, number);
+        return number;
+    }
+    if ((setting.type === "Select") && Array.isArray(setting.choices)) {
+        return setting.choices.some(c => c.value === value) ? value : undefined;
+    }
+    return value;
+}
+
+/**
  * Versions this user last opened the dashboard in, per module. Seeded from Nik's DnD5e Tweaks by the migration.
  * @returns {Record<string, string>}
  */
@@ -686,10 +708,10 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
         const pending = this.rendered && !options.submitted && !options.force ? this.#countPending() : 0;
         if (pending) {
             const discard = await foundry.applications.api.DialogV2.confirm({
-                window: { title: "Unsaved Changes" },
-                content: `<p>You have <strong>${pending}</strong> unsaved ${pending === 1 ? "change" : "changes"}. Close without saving?</p>`,
-                yes: { label: "Discard Changes", icon: "fa-solid fa-trash" },
-                no: { label: "Keep Editing", icon: "fa-solid fa-pen" },
+                window: { title: "NFT.Dashboard.UnsavedTitle" },
+                content: `<p>${game.i18n.format(pending === 1 ? "NFT.Dashboard.UnsavedOne" : "NFT.Dashboard.UnsavedMany", { count: pending })}</p>`,
+                yes: { label: "NFT.Dashboard.UnsavedDiscard", icon: "fa-solid fa-trash" },
+                no: { label: "NFT.Dashboard.UnsavedKeep", icon: "fa-solid fa-pen" },
                 modal: true
             });
             if (!discard) return this;
@@ -762,7 +784,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             ?? html?.querySelector(`.nft-feature[data-feature="${key}"]`);
         const article = target?.closest(".nft-feature");
         if (!article) {
-            ui.notifications.warn("That setting isn't available to you here.");
+            ui.notifications.warn("NFT.Dashboard.SettingUnavailable", { localize: true });
             return false;
         }
         this.#clearFilters();
@@ -804,7 +826,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
         const control = this.element?.querySelector(`.nft-setting[data-key="${key}"] [name="${key}"]`);
         if (!setting || !control) return setting ? readSetting(setting, setting.default) : undefined;
         if (setting.type === "Boolean") return control.checked;
-        if (setting.type === "Number") return Number(control.value);
+        if (setting.type === "Number") return coerceSettingValue(setting, control.value) ?? readSetting(setting, setting.default);
         return control.value;
     }
 
@@ -1272,14 +1294,9 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                     // by the browser. Skip it entirely to preserve the stored value.
                     if (rawVal === undefined) continue;
 
-                    let formVal = rawVal;
-                    if (s.type === "Boolean") {
-                        formVal = Boolean(formVal);
-                    } else if (s.type === "Number") {
-                        formVal = Number(formVal);
-                    } else if (s.list) {
-                        formVal = normalizeListValue(formVal);
-                    }
+                    // Empty or out-of-range numbers: keep the stored value, or clamp to the setting's range
+                    const formVal = coerceSettingValue(s, s.list ? normalizeListValue(rawVal) : rawVal);
+                    if (formVal === undefined) continue;
 
                     const currentVal = readSetting(s, s.default);
                     if (formVal !== currentVal) {
@@ -1292,7 +1309,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
         }
 
         if (hasChanges) {
-            ui.notifications.info("Nik's Tweaks settings saved successfully.");
+            ui.notifications.info("NFT.Dashboard.Saved", { localize: true });
             if (requiresReload) {
                 foundry.applications.settings.SettingsConfig.reloadConfirm();
             }
@@ -1306,10 +1323,8 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
         const canModify = game.user.can("SETTINGS_MODIFY");
 
         const confirmed = await foundry.applications.api.DialogV2.confirm({
-            window: { title: "Reset Settings to Default" },
-            content: canModify
-                ? "<p>Are you sure you want to reset all <strong>Nik's Tweaks</strong> settings to their default values?</p>"
-                : "<p>Are you sure you want to reset your personal <strong>Nik's Tweaks</strong> preferences to their default values?</p>",
+            window: { title: "NFT.Dashboard.ResetTitle" },
+            content: `<p>${game.i18n.localize(canModify ? "NFT.Dashboard.ResetConfirmAll" : "NFT.Dashboard.ResetConfirmPersonal")}</p>`,
             modal: true
         });
 
@@ -1331,9 +1346,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             }
         }
 
-        ui.notifications.info(canModify
-            ? "Nik's Tweaks settings have been reset to default values."
-            : "Your personal preferences have been reset to default values.");
+        ui.notifications.info(canModify ? "NFT.Dashboard.ResetDoneAll" : "NFT.Dashboard.ResetDonePersonal", { localize: true });
         if (requiresReload) {
             foundry.applications.settings.SettingsConfig.reloadConfirm();
         }
@@ -1362,7 +1375,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
 
         const filename = `niks-tweaks-settings-${new Date().toISOString().slice(0, 10)}.json`;
         foundry.utils.saveDataToFile(JSON.stringify(exportPayload, null, 2), "application/json", filename);
-        ui.notifications.info(`Settings exported to ${filename}`);
+        ui.notifications.info(game.i18n.format("NFT.Dashboard.Exported", { filename }));
     }
 
     /**
@@ -1370,7 +1383,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
      */
     static #onImportSettings(event, target) {
         if (!game.user.can("SETTINGS_MODIFY")) {
-            ui.notifications.error("You do not have permission to modify world settings.");
+            ui.notifications.error("NFT.Dashboard.NoPermission", { localize: true });
             return;
         }
 
@@ -1408,7 +1421,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
      */
     async #onFileSelected(event) {
         if (!game.user.can("SETTINGS_MODIFY")) {
-            ui.notifications.error("You do not have permission to modify world settings.");
+            ui.notifications.error("NFT.Dashboard.NoPermission", { localize: true });
             return;
         }
 
@@ -1421,14 +1434,14 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
 
             const modules = NiksTweaksSettingsApp.#readExportModules(data);
             if (!modules) {
-                ui.notifications.error("Invalid configuration file: not a Nik's Tweaks settings export.");
+                ui.notifications.error("NFT.Dashboard.ImportInvalid", { localize: true });
                 return;
             }
 
             const keyCount = Object.values(modules).reduce((n, settings) => n + Object.keys(settings).length, 0);
             const confirmed = await foundry.applications.api.DialogV2.confirm({
-                window: { title: "Import Settings" },
-                content: `<p>Found <strong>${keyCount}</strong> settings in <em>${file.name}</em>.</p><p>Import and apply these settings to your world now?</p>`,
+                window: { title: "NFT.Dashboard.ImportTitle" },
+                content: `<p>${game.i18n.format("NFT.Dashboard.ImportConfirm", { count: keyCount, file: foundry.utils.escapeHTML(file.name) })}</p>`,
                 modal: true
             });
 
@@ -1437,14 +1450,17 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             let requiresReload = false;
             let appliedCount = 0;
 
-            const listKeys = new Set(getAllSettings().filter(s => s.list).map(s => s.key));
+            // Only settings shown in this dashboard can be imported: a file naming other modules (or core) must not
+            // change their settings.
+            const allowed = new Map(getAllSettings().map(s => [`${s.module}.${s.settingKey}`, s]));
 
             for (const [moduleId, settings] of Object.entries(modules)) {
                 for (const [key, rawValue] of Object.entries(settings)) {
-                    // Verify setting exists in registry
+                    const entry = allowed.get(`${moduleId}.${key}`);
                     const settingConfig = game.settings.settings.get(`${moduleId}.${key}`);
-                    if (!settingConfig) continue;
-                    const value = listKeys.has(`${moduleId}.${key}`) ? normalizeListValue(rawValue) : rawValue;
+                    if (!entry || !settingConfig) continue;
+                    const value = coerceSettingValue(entry, entry.list ? normalizeListValue(rawValue) : rawValue);
+                    if (value === undefined) continue;
                     const current = game.settings.get(moduleId, key);
                     if (current !== value) {
                         await game.settings.set(moduleId, key, value);
@@ -1454,14 +1470,14 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                 }
             }
 
-            ui.notifications.info(`Successfully imported ${appliedCount} settings from ${file.name}.`);
+            ui.notifications.info(game.i18n.format("NFT.Dashboard.Imported", { count: appliedCount, file: file.name }));
             if (requiresReload) {
                 foundry.applications.settings.SettingsConfig.reloadConfirm();
             }
             this.render();
         } catch (err) {
             log("Failed to import settings file", err);
-            ui.notifications.error("Failed to parse settings JSON file: " + err.message);
+            ui.notifications.error(game.i18n.format("NFT.Dashboard.ImportFailed", { error: err.message }));
         }
     }
 }

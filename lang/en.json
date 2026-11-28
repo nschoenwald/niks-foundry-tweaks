@@ -53,5 +53,27 @@
   "NFT.SyncCheck.SyncButton": "Sync Now",
   "NFT.SyncCheck.RepairedSelf": "Synced. No reload needed.",
   "NFT.SyncCheck.Repaired": "{name} has synced without reloading.",
-  "NFT.SyncCheck.RepairFailed": "Some changes couldn't be synced directly. Please reload."
+  "NFT.SyncCheck.RepairFailed": "Some changes couldn't be synced directly. Please reload.",
+
+  "NFT.ToolbarLimitation.ScrollUp": "Scroll Up",
+  "NFT.ToolbarLimitation.ScrollDown": "Scroll Down",
+  "NFT.Dashboard.UnsavedTitle": "Unsaved Changes",
+  "NFT.Dashboard.UnsavedOne": "You have <strong>1</strong> unsaved change. Close without saving?",
+  "NFT.Dashboard.UnsavedMany": "You have <strong>{count}</strong> unsaved changes. Close without saving?",
+  "NFT.Dashboard.UnsavedDiscard": "Discard Changes",
+  "NFT.Dashboard.UnsavedKeep": "Keep Editing",
+  "NFT.Dashboard.SettingUnavailable": "That setting isn't available to you here.",
+  "NFT.Dashboard.Saved": "Nik's Tweaks settings saved.",
+  "NFT.Dashboard.ResetTitle": "Reset Settings to Default",
+  "NFT.Dashboard.ResetConfirmAll": "Reset all <strong>Nik's Tweaks</strong> settings to their default values?",
+  "NFT.Dashboard.ResetConfirmPersonal": "Reset your personal <strong>Nik's Tweaks</strong> preferences to their default values?",
+  "NFT.Dashboard.ResetDoneAll": "Nik's Tweaks settings have been reset to their default values.",
+  "NFT.Dashboard.ResetDonePersonal": "Your personal preferences have been reset to their default values.",
+  "NFT.Dashboard.Exported": "Settings exported to {filename}.",
+  "NFT.Dashboard.NoPermission": "You do not have permission to modify world settings.",
+  "NFT.Dashboard.ImportTitle": "Import Settings",
+  "NFT.Dashboard.ImportConfirm": "Found <strong>{count}</strong> settings in <em>{file}</em>. Import and apply them to your world now? Only settings of Nik's Tweaks modules are imported.",
+  "NFT.Dashboard.ImportInvalid": "Invalid file: this is not a Nik's Tweaks settings export.",
+  "NFT.Dashboard.Imported": "Imported {count} settings from {file}.",
+  "NFT.Dashboard.ImportFailed": "Could not read the settings file: {error}"
 }

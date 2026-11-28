@@ -255,7 +255,7 @@ Hooks.once("init", () => {
         default: "world",
         choices: {
             world: "Use World Setting",
-            off: "Off (D&D 5e Default)",
+            off: "Off (System Default)",
             comfortable: "Comfortable",
             large: "Large"
         },
@@ -320,10 +320,8 @@ Hooks.once("init", () => {
         type: Boolean,
         default: true,
         restricted: true,
-        onChange: (value) => {
-            if (value && game.settings.get(MODULE_ID, "clientEnableSceneNavName")) Hooks.callAll("nft.updateTabTitle");
-            else document.title = game.world.title;
-        }
+        // The feature sets the scene name, or restores the title it found at startup
+        onChange: () => Hooks.callAll("nft.updateTabTitle")
     });
 
     game.settings.register(MODULE_ID, "enableChatScrollFix", {
@@ -375,7 +373,7 @@ Hooks.once("init", () => {
         type: String,
         default: "comfortable",
         choices: {
-            off: "Off (D&D 5e Default)",
+            off: "Off (System Default)",
             comfortable: "Comfortable",
             large: "Large"
         },

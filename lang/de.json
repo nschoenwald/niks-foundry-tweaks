@@ -53,5 +53,27 @@
   "NFT.SyncCheck.SyncButton": "Jetzt synchronisieren",
   "NFT.SyncCheck.RepairedSelf": "Synchronisiert, kein Neuladen nötig.",
   "NFT.SyncCheck.Repaired": "{name} wurde ohne Neuladen synchronisiert.",
-  "NFT.SyncCheck.RepairFailed": "Einige Änderungen ließen sich nicht direkt synchronisieren. Bitte lade neu."
+  "NFT.SyncCheck.RepairFailed": "Einige Änderungen ließen sich nicht direkt synchronisieren. Bitte lade neu.",
+
+  "NFT.ToolbarLimitation.ScrollUp": "Nach oben scrollen",
+  "NFT.ToolbarLimitation.ScrollDown": "Nach unten scrollen",
+  "NFT.Dashboard.UnsavedTitle": "Ungespeicherte Änderungen",
+  "NFT.Dashboard.UnsavedOne": "Du hast <strong>1</strong> ungespeicherte Änderung. Ohne Speichern schließen?",
+  "NFT.Dashboard.UnsavedMany": "Du hast <strong>{count}</strong> ungespeicherte Änderungen. Ohne Speichern schließen?",
+  "NFT.Dashboard.UnsavedDiscard": "Änderungen verwerfen",
+  "NFT.Dashboard.UnsavedKeep": "Weiter bearbeiten",
+  "NFT.Dashboard.SettingUnavailable": "Diese Einstellung ist für dich hier nicht verfügbar.",
+  "NFT.Dashboard.Saved": "Einstellungen von Nik's Tweaks gespeichert.",
+  "NFT.Dashboard.ResetTitle": "Einstellungen zurücksetzen",
+  "NFT.Dashboard.ResetConfirmAll": "Alle Einstellungen von <strong>Nik's Tweaks</strong> auf ihre Standardwerte zurücksetzen?",
+  "NFT.Dashboard.ResetConfirmPersonal": "Deine persönlichen Einstellungen von <strong>Nik's Tweaks</strong> auf ihre Standardwerte zurücksetzen?",
+  "NFT.Dashboard.ResetDoneAll": "Die Einstellungen von Nik's Tweaks wurden auf ihre Standardwerte zurückgesetzt.",
+  "NFT.Dashboard.ResetDonePersonal": "Deine persönlichen Einstellungen wurden auf ihre Standardwerte zurückgesetzt.",
+  "NFT.Dashboard.Exported": "Einstellungen nach {filename} exportiert.",
+  "NFT.Dashboard.NoPermission": "Du hast keine Berechtigung, Welteinstellungen zu ändern.",
+  "NFT.Dashboard.ImportTitle": "Einstellungen importieren",
+  "NFT.Dashboard.ImportConfirm": "<strong>{count}</strong> Einstellungen in <em>{file}</em> gefunden. Jetzt importieren und auf deine Welt anwenden? Es werden nur Einstellungen von Nik's-Tweaks-Modulen importiert.",
+  "NFT.Dashboard.ImportInvalid": "Ungültige Datei: Das ist kein Einstellungsexport von Nik's Tweaks.",
+  "NFT.Dashboard.Imported": "{count} Einstellungen aus {file} importiert.",
+  "NFT.Dashboard.ImportFailed": "Die Einstellungsdatei konnte nicht gelesen werden: {error}"
 }

@@ -8,16 +8,23 @@
  * @updated niks-dnd5e-tweaks v14.57.0 (Active GM check uses the V14 API)
  * @updated v14.0.0 (the summon check moved to Nik's DnD5e Tweaks as an extension)
  * @updated v14.21.1 (uses the combat of the token's own scene, not the one the GM is viewing)
+ * @updated v14.22.0 (tokens placed together are added in one request per combat)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getExtensions } from "../../settings-registry.js";
 
 /**
- * Auto-Add Tokens to Combat & Roll Initiative
+ * Auto-Add Tokens to Combat
  *
- * Automatically adds tokens to the active combat encounter and rolls their initiative
- * when they are created or dragged to the canvas during combat.
+ * Adds tokens to the running combat of their scene when they are created or dragged to the canvas. Initiative is
+ * not rolled: the new combatants wait for the GM like any other added combatant.
+ *
+ * Tokens created in one operation (a multi-token drop, a pasted group) fire `createToken` one by one in the same
+ * task, so they are collected per combat and added with one `createEmbeddedDocuments` call.
  */
+
+/** @type {Map<Combat, object[]>} Combatant data waiting to be added, per combat */
+const _queued = new Map();
 
 export function initAutoAddTokensToCombat() {
     Hooks.on("createToken", _onCreateToken);
@@ -58,22 +65,46 @@ function _onCreateToken(tokenDocument, options, userId) {
             return;
         }
 
-        debug(`Auto-adding token "${tokenDocument.name}" (${tokenDocument.id}) to combat ${combat.id} and rolling initiative.`);
+        debug(`Auto-adding token "${tokenDocument.name}" (${tokenDocument.id}) to combat ${combat.id}.`);
 
-        queueMicrotask(async () => {
-            try {
-                await combat.createEmbeddedDocuments("Combatant", [{
-                    tokenId: tokenDocument.id,
-                    sceneId: tokenScene?.id,
-                    actorId: tokenDocument.actorId,
-                    hidden: tokenDocument.hidden
-                }]);
-            } catch (err) {
-                console.error(`${MODULE_ID} | Failed to auto-add token to combat:`, err);
-            }
+        _queueCombatant(combat, {
+            tokenId: tokenDocument.id,
+            sceneId: tokenScene?.id,
+            actorId: tokenDocument.actorId,
+            hidden: tokenDocument.hidden
         });
     } catch (err) {
         console.error(`${MODULE_ID} | Error in createToken hook for Auto-Add Tokens to Combat:`, err);
+    }
+}
+
+/**
+ * Add a combatant with the others created in this task.
+ * @param {Combat} combat
+ * @param {object} data  Combatant data
+ */
+function _queueCombatant(combat, data) {
+    let list = _queued.get(combat);
+    if (!list) {
+        _queued.set(combat, list = []);
+        queueMicrotask(() => _flush(combat));
+    }
+    list.push(data);
+}
+
+/**
+ * Create the queued combatants of one combat in one request.
+ * @param {Combat} combat
+ */
+async function _flush(combat) {
+    const list = _queued.get(combat) ?? [];
+    _queued.delete(combat);
+    const data = list.filter(d => !combat.combatants.some(c => c.tokenId === d.tokenId));
+    if (!data.length || !game.combats.has(combat.id)) return;
+    try {
+        await combat.createEmbeddedDocuments("Combatant", data);
+    } catch (err) {
+        console.error(`${MODULE_ID} | Failed to auto-add tokens to combat:`, err);
     }
 }
 

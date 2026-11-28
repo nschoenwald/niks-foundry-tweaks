@@ -7,6 +7,7 @@
  * @introduced v14.15.0 (as Resync Prompt After Short Disconnects)
  * @updated v14.17.0 (checks against the server, message only on confirmed differences, GM check, API)
  * @updated v14.18.0 (Sync Now: players can repair actors, items and effects without reloading)
+ * @updated v14.22.0 (checks after the tab was in the background run at most every 5 minutes)
  */
 import { MODULE_ID, getSetting, debug, log } from "../../context.js";
 
@@ -27,7 +28,8 @@ import { MODULE_ID, getSetting, debug, log } from "../../context.js";
  * Not covered in this version: effects embedded in items, token data other than existence and delta items/effects
  * (Token has no `_stats`), scenes other than the viewed one, and other document types.
  *
- * Triggers: a reconnect under `CORE_RELOAD_MS`, the tab becoming visible after `WAKE_AFTER_MS` hidden, and GM requests
+ * Triggers: a reconnect under `CORE_RELOAD_MS`, the tab becoming visible after `WAKE_AFTER_MS` hidden (at most once per
+ * `WAKE_COOLDOWN_MS`), and GM requests
  * (Players list context menu, `api.syncCheck`). GM requests go through the module socket; the server passes the real
  * sender id as the listener's second argument, which is what the GM test uses.
  *
@@ -57,6 +59,9 @@ const RECHECK_MS = 2000;
 /** A tab hidden at least this long is checked when it becomes visible. */
 const WAKE_AFTER_MS = 60000;
 
+/** A tab coming back from the background is not checked again within this long after the last check. */
+const WAKE_COOLDOWN_MS = 5 * 60000;
+
 /** Give up on one server request after this long. */
 const FETCH_TIMEOUT_MS = 8000;
 
@@ -80,6 +85,9 @@ let _disconnectedAt = 0;
 
 /** When the tab was hidden, or 0 while visible. */
 let _hiddenAt = 0;
+
+/** When the last check finished, or 0. */
+let _lastCheckAt = 0;
 
 /** The check in progress, or null. */
 let _running = null;
@@ -290,7 +298,10 @@ async function _fetchDifferences() {
  * @returns {Promise<{status: "ok"|"drift"|"error", differences: object[]}>}
  */
 export function checkSync({ duration = null } = {}) {
-    _running ??= _runCheck(duration).finally(() => { _running = null; });
+    _running ??= _runCheck(duration).finally(() => {
+        _running = null;
+        _lastCheckAt = Date.now();
+    });
     return _running;
 }
 
@@ -556,6 +567,8 @@ export function initSyncCheck() {
         const hiddenFor = _hiddenAt ? Date.now() - _hiddenAt : 0;
         _hiddenAt = 0;
         if ((hiddenFor < WAKE_AFTER_MS) || !game.socket.connected || !getSetting("enableReconnectResync")) return;
+        // Players who switch windows often would otherwise ask the server for the full actor index each time
+        if (Date.now() - _lastCheckAt < WAKE_COOLDOWN_MS) return;
         debug(`Sync Check: tab visible again after ${Math.round(hiddenFor / 1000)}s, checking.`);
         checkSync();
     });

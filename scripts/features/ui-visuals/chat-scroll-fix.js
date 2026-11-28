@@ -5,6 +5,7 @@
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks, added there in v14.26.0)
  * @updated niks-dnd5e-tweaks v14.57.0 (Hooks are registered even when the feature starts disabled, so enabling it mid-session works)
  * @updated v14.3.2 (Only user input can unpin the log; layout changes no longer stop auto-scrolling; re-pin on sidebar expand)
+ * @updated v14.22.0 (touch handlers removed; Foundry doesn't support touch devices)
  */
 import { getSetting, log, debug } from "../../context.js";
 
@@ -26,7 +27,7 @@ import { getSetting, log, debug } from "../../context.js";
  * Sequencer effects) make it more likely, because more height is added between two frames.
  *
  * This watcher therefore keeps its own "pinned" state:
- *   - Only user input can unpin: wheel or keys scrolling up, touch scrolling, or holding a pointer in the log
+ *   - Only user input can unpin: wheel or keys scrolling up, or holding a pointer in the log
  *     (scrollbar drag, text selection, middle-click autoscroll).
  *   - Reaching the bottom (<= 35px) pins again, whatever caused the scroll.
  *   - While pinned, any layout change (ResizeObserver on the log and the scroll container) and any scroll event that is
@@ -41,7 +42,7 @@ const _activeWatchers = new Map();
 /** Distance in pixels from the bottom that still counts as "at the bottom". */
 const THRESHOLD = 35;
 
-/** How long after a wheel, key or touch event a scroll counts as caused by the user (covers smooth scrolling). */
+/** How long after a wheel or key event a scroll counts as caused by the user (covers smooth scrolling). */
 const INPUT_WINDOW_MS = 500;
 
 /** Keys that scroll the log up. Keys that scroll down never unpin. */
@@ -144,12 +145,8 @@ class ChatScrollWatcher {
             [this.scroll, "keydown", (event) => {
                 if (UP_KEYS.has(event.key) || ((event.key === " ") && event.shiftKey)) this._markUserInput();
             }],
-            [this.scroll, "touchstart", () => this._markUserInput()],
-            [this.scroll, "touchmove", () => this._markUserInput()],
-            // Touch momentum scrolling continues after the finger lifts.
-            [this.scroll, "touchend", () => this._markUserInput()],
-            [this.scroll, "pointerdown", (event) => {
-                if (event.pointerType !== "touch") this.pointerHeld = true;
+            [this.scroll, "pointerdown", () => {
+                this.pointerHeld = true;
             }],
             [window, "pointerup", () => this._releasePointer()],
             [window, "pointercancel", () => this._releasePointer()]
