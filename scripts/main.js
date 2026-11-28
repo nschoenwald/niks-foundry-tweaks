@@ -15,7 +15,7 @@ import { enableSidebarNameWrap, disableSidebarNameWrap } from "./features/ui-vis
 import { updateClearSceneToggles } from "./features/ui-visuals/clear-scene-toggles.js";
 import { initSheetPopoutButton, disableSheetPopoutButton } from "./features/ui-visuals/sheet-popout-button.js";
 import { initActorDispositionColors } from "./features/ui-visuals/actor-disposition-colors.js";
-import { initToolbarLimitation, applyToolbarLimitation, resetToolbars } from "./features/ui-visuals/toolbar-limitation.js";
+import { initToolbarLimitation, applyToolbarLimitation } from "./features/ui-visuals/toolbar-limitation.js";
 import { initCarolingianHarmony, updateCarolingianThemeState } from "./features/ui-visuals/carolingian-harmony.js";
 import { updateReadableTextSize } from "./features/ui-visuals/readable-text-size.js";
 import { initCleanSheetTitles } from "./features/ui-visuals/clean-sheet-titles.js";
@@ -491,29 +491,12 @@ Hooks.once("init", () => {
 
     game.settings.register(MODULE_ID, "enableToolbarLimitation", {
         name: "Toolbar Limitation",
-        hint: "When the number of buttons in a given scene controls toolbar exceeds a configured limit, turns the toolbar scrollable and limits the visible height to display only that number of buttons at a time (does not apply to the macro hotbar).",
+        hint: "Scene controls toolbars that don't fit the screen's height become scrollable, with arrows at the ends, instead of being cut off.",
         scope: "client",
         config: false,
         type: Boolean,
         default: true,
-        onChange: (value) => {
-            if (value) applyToolbarLimitation();
-            else resetToolbars();
-            ui.controls?.render();
-        }
-    });
-
-    game.settings.register(MODULE_ID, "toolbarButtonLimit", {
-        name: "↳ Max Displayed Toolbar Buttons",
-        hint: "The maximum number of buttons to display in a toolbar before it becomes scrollable.",
-        scope: "client",
-        config: false,
-        type: Number,
-        default: 20,
-        onChange: () => {
-            applyToolbarLimitation();
-            ui.controls?.render();
-        }
+        onChange: () => applyToolbarLimitation()
     });
 
     game.settings.register(MODULE_ID, "disableUndergroundTokenHiding", {

@@ -113,59 +113,57 @@ body.nft-clear-scene-toggles #interface #ui-left #scene-controls #scene-controls
 }
 
 /* ── Toolbar Limitation ─────────────────────────────────────────────── */
+/* Each scene controls menu is already as tall as the space above the Players list. Core wraps tools that don't fit
+   into more columns and widens the left column (--control-columns, set inline by SceneControls#setPosition); here a
+   menu stays one column and scrolls within that height instead. Only a menu that overflows (.nft-toolbar-overflow,
+   set by the script) gets the scroll styles, so short toolbars and Carolingian UI's layers menu stay untouched.
+   Scrollbar hidden: the menu is only one button wide. */
 
-#scene-controls .nft-scrollable-toolbar,
-#scene-controls menu.nft-scrollable-toolbar,
-.nft-scrollable-toolbar {
-    display: flex !important;
-    flex-direction: column !important;
+body.nft-toolbar-limitation #interface #ui-left {
+    --control-columns: 2 !important;
+}
+
+body.nft-toolbar-limitation #scene-controls > menu {
     flex-wrap: nowrap !important;
-    overflow-y: auto !important;
+    min-height: 0;
+}
+
+body.nft-toolbar-limitation #scene-controls > menu > li {
+    flex: none;
+}
+
+body.nft-toolbar-limitation #scene-controls > menu.nft-toolbar-overflow {
+    max-height: 100%;
     overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scroll-padding-block: 20px; /* a tool scrolled into view stays clear of the arrows */
+    scrollbar-width: none;
     position: relative;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
 }
 
-#scene-controls .nft-scrollable-toolbar::-webkit-scrollbar,
-#scene-controls menu.nft-scrollable-toolbar::-webkit-scrollbar,
-.nft-scrollable-toolbar::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+body.nft-toolbar-limitation #scene-controls > menu.nft-toolbar-overflow::-webkit-scrollbar {
+    display: none;
 }
 
-#scene-controls .nft-scrollable-toolbar::-webkit-scrollbar-track,
-#scene-controls menu.nft-scrollable-toolbar::-webkit-scrollbar-track,
-.nft-scrollable-toolbar::-webkit-scrollbar-track {
-    background: transparent;
+/* Arrows: children of #scene-controls, placed over a menu's top and bottom edge by the script */
+body.nft-toolbar-limitation #scene-controls {
+    position: relative;
 }
 
-#scene-controls .nft-scrollable-toolbar::-webkit-scrollbar-thumb,
-#scene-controls menu.nft-scrollable-toolbar::-webkit-scrollbar-thumb,
-.nft-scrollable-toolbar::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 3px;
-}
-
-#scene-controls .nft-scrollable-toolbar::-webkit-scrollbar-thumb:hover,
-#scene-controls menu.nft-scrollable-toolbar::-webkit-scrollbar-thumb:hover,
-.nft-scrollable-toolbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.5);
-}
-
-/* Directional Arrow Indicators */
-.nft-toolbar-arrow {
-    position: sticky;
-    left: 0;
-    right: 0;
-    width: 100%;
+body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow {
+    --nft-toolbar-arrow-bg: rgba(0, 0, 0, 0.85);
+    --nft-toolbar-arrow-bg-hover: rgba(0, 0, 0, 0.98);
+    --nft-toolbar-arrow-color: rgba(255, 255, 255, 0.9);
+    --nft-toolbar-arrow-color-hover: #fff;
+    position: absolute;
     height: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.85);
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 10px;
+    background: var(--nft-toolbar-arrow-bg);
+    color: var(--nft-toolbar-arrow-color);
+    font-size: var(--font-size-10, 10px);
     cursor: pointer;
     z-index: 10;
     opacity: 0;
@@ -175,19 +173,14 @@ body.nft-clear-scene-toggles #interface #ui-left #scene-controls #scene-controls
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-.nft-toolbar-arrow-up {
-    top: 0;
-    margin-bottom: -16px;
+body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow.visible {
+    opacity: 1;
+    pointer-events: all;
 }
 
-.nft-toolbar-arrow-down {
-    bottom: 0;
-    margin-top: -16px;
-}
-
-.nft-toolbar-arrow:hover {
-    background: rgba(0, 0, 0, 0.98);
-    color: #fff;
+body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow:hover {
+    background: var(--nft-toolbar-arrow-bg-hover);
+    color: var(--nft-toolbar-arrow-color-hover);
 }
 
 /* ==========================================================================

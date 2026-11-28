@@ -178,21 +178,10 @@ export function getSettingsSchema() {
                             docs: "toolbar-limitation",
                             keywords: ["scene controls", "scroll"],
                             name: "Toolbar Limitation",
-                            hint: "When the number of buttons in a scene controls toolbar exceeds the limit, turns the toolbar scrollable.",
+                            hint: "Scene controls toolbars that don't fit the screen's height become scrollable, with arrows at the ends, instead of being cut off.",
                             type: "Boolean",
                             default: true,
                             scope: "client"
-                        },
-                        {
-                            key: "toolbarButtonLimit",
-                            introduced: "14.0.0",
-                            name: "Max Displayed Toolbar Buttons",
-                            hint: "The maximum number of buttons to display in a toolbar before scrolling.",
-                            type: "Number",
-                            min: 1, max: 100, step: 1,
-                            default: 20,
-                            scope: "client",
-                            parentKey: "enableToolbarLimitation"
                         }
                     ]
                 },

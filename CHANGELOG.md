@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.23.0] - 2026-11-28
+### Changed
+- **Toolbar Limitation**: Now fits the toolbars to your screen instead of using a fixed number of buttons. A scene controls toolbar scrolls only when its buttons don't fit the space above the Players list, so tall screens show every button and smaller ones scroll. Foundry no longer spreads long toolbars over extra columns that push the scene navigation aside. The selected tool stays in view, and the toolbar remembers where you scrolled it. The "Max Displayed Toolbar Buttons" option is gone.
+
 ## [14.22.0] - 2026-11-28
 ### Changed
 - **Settings Dashboard**: Importing a settings file only changes settings shown in the dashboard. A file can no longer change other modules' or Foundry's own settings.
