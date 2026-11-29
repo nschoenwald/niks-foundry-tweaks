@@ -43,6 +43,7 @@ import { initFixPlaceablesSidebarTab } from "./features/patches/fix-placeables-s
 import { initFixFilePickerCurrentFile } from "./features/patches/fix-file-picker-current-file.js";
 import { initFixMacBatchBuffer } from "./features/patches/fix-mac-batch-buffer.js";
 import { initFixRegionEffectDeletedToken } from "./features/patches/fix-region-effect-deleted-token.js";
+import { initFixUnlinkedTokenDelta } from "./features/patches/fix-unlinked-token-delta.js";
 
 // Dashboard, API, migration
 import { MODULE_ID, log, isFeatureActive } from "./context.js";
@@ -705,6 +706,7 @@ Hooks.once("setup", () => {
     initFixFilePickerCurrentFile();
     initFixMacBatchBuffer();
     initFixRegionEffectDeletedToken();
+    initFixUnlinkedTokenDelta();
 });
 
 Hooks.once("ready", async () => {
