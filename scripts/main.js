@@ -34,6 +34,7 @@ import { initAutoAddTokensToCombat } from "./features/combat/auto-add-tokens-to-
 // Utilities and patches
 import { initAutoUnpauseOnLogin } from "./features/utilities/auto-unpause-on-login.js";
 import { initFolderCopyMove } from "./features/ui-visuals/folder-copy-move.js";
+import { initExpandFoldersForPlayers, updateExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
 import { initCompactFilePicker, STATE_SETTING as COMPACT_FILE_PICKER_STATE } from "./features/ui-visuals/compact-file-picker.js";
 import { initFilePickerThumbnails, prune as pruneFilePickerThumbnails, MAX_MB_SETTING as FILE_PICKER_THUMBNAILS_MAX_MB } from "./features/ui-visuals/file-picker-thumbnails.js";
 import { initDelayedDisconnectWarning } from "./features/utilities/delayed-disconnect-warning.js";
@@ -202,6 +203,16 @@ Hooks.once("init", () => {
         config: false,
         type: Boolean,
         default: true
+    });
+
+    game.settings.register(MODULE_ID, "clientEnableExpandFoldersForPlayers", {
+        name: "Expand Sidebar Folders (Personal)",
+        hint: "Starts with all folders in the sidebar open (if enabled by the GM).",
+        scope: "client",
+        config: false,
+        type: Boolean,
+        default: true,
+        onChange: () => updateExpandFoldersForPlayers()
     });
 
     game.settings.register(MODULE_ID, "clientEnableDelayedDisconnectWarning", {
@@ -448,6 +459,17 @@ Hooks.once("init", () => {
         type: Boolean,
         default: true,
         restricted: true
+    });
+
+    game.settings.register(MODULE_ID, "enableExpandFoldersForPlayers", {
+        name: "Expand Sidebar Folders for Players",
+        hint: "Players start with all folders in the sidebar directories and the Compendium tab open.",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: true,
+        restricted: true,
+        onChange: () => updateExpandFoldersForPlayers()
     });
 
     game.settings.register(MODULE_ID, "enableCleanSheetTitles", {
@@ -699,6 +721,7 @@ Hooks.once("setup", () => {
     initDelayedDisconnectWarning();
     initSyncCheckHooks();
     initFolderCopyMove();
+    initExpandFoldersForPlayers();
     initCompactFilePicker();
     initFilePickerThumbnails();
     initFixTokenBarRefresh();

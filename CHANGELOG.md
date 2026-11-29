@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.25.0] - 2026-11-29
+### Added
+- **Expand Sidebar Folders for Players**: Players start with all folders in the sidebar and the Compendium tab open, so they see everything they have access to right away. Folders they close stay closed until the next reload. GMs are not affected. Players can turn it off for themselves. On by default.
+
 ## [14.24.2] - 2026-11-29
 ### Fixed
 - **Unlinked Token Delta**: Fixes a Foundry V14 bug where damage and other changes to an unlinked token (such as a monster) were lost after a reload once the token got its first status effect, for example "Bloodied" when it drops to half HP. Applies to tokens placed from now on; tokens already on a scene are not covered.

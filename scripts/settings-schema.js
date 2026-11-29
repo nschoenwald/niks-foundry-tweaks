@@ -172,6 +172,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableExpandFoldersForPlayers",
+                            introduced: "14.25.0",
+                            pairedWith: "enableExpandFoldersForPlayers",
+                            name: "Expand Sidebar Folders",
+                            hint: "Starts with all folders in the sidebar directories and the Compendium tab open on your screen (if enabled by the GM). Has no effect for GMs.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "enableToolbarLimitation",
                             introduced: "14.0.0",
                             homeTab: "uiVisuals",
@@ -292,6 +302,17 @@ export function getSettingsSchema() {
                             keywords: ["long names", "sidebar"],
                             name: "Sidebar Multi-line Names",
                             hint: "Allows long document names in the right sidebar (Actors, Items, Scenes, etc.) to wrap onto multiple lines instead of being cut off.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableExpandFoldersForPlayers",
+                            introduced: "14.25.0",
+                            docs: "expand-sidebar-folders-for-players",
+                            keywords: ["folder", "sidebar", "collapse", "open", "directory", "compendium"],
+                            name: "Expand Sidebar Folders for Players",
+                            hint: "Players start with every folder in the sidebar directories (Actors, Items, Journal…) and the Compendium tab open, since they usually see only a few documents. Folders they close stay closed until the next reload, and new folders start open. GMs are not affected. Players can turn it off for themselves.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

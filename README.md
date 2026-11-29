@@ -44,6 +44,7 @@ System-independent quality-of-life tweaks for **Foundry VTT (v14)**, and the hom
 | **[Hide Private GM Rolls from Players](#hide-private-gm-rolls-from-players)** | UI & Visuals | ✅ Enabled | No |
 | **[Actor Directory Disposition Dots](#actor-directory-disposition-dots)** | UI & Visuals | ✅ Enabled | No |
 | **[Sidebar Multi-line Names](#sidebar-multi-line-names)** | UI & Visuals | ✅ Enabled | No |
+| **[Expand Sidebar Folders for Players](#expand-sidebar-folders-for-players)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Copy & Move to Folder](#copy--move-to-folder)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Compact File Picker](#compact-file-picker)** | UI & Visuals | ✅ Enabled | Yes |
 | **[File Picker Thumbnails](#file-picker-thumbnails)** | UI & Visuals | ✅ Enabled | Yes |
@@ -100,6 +101,9 @@ Displays colored disposition dots (Friendly, Neutral, Hostile, Secret) next to a
 
 ### Sidebar Multi-line Names
 Long names of actors, items, scenes and other documents in the right sidebar wrap onto several lines instead of being cut off.
+
+### Expand Sidebar Folders for Players
+Players start with every folder in the sidebar directories (Actors, Items, Journal and the others) and the Compendium tab open. Players usually see only a few documents, so showing them all at once beats clicking folders open after every reload. Folders a player closes stay closed until the next reload, and folders created during the session start open. GMs are not affected. Players can turn it off for themselves.
 
 ### Copy & Move to Folder
 Adds **Copy to Folder…** and **Move to Folder…** to the right-click menu of documents in the sidebar: scenes, actors, items, journals, roll tables, card stacks, playlists and macros, and the entries of unlocked compendiums. Both open a short dialog with the directory's folders in the same order and nesting as the sidebar, plus **(No Folder)** for the top level. No more dragging through long, collapsed folder lists.
