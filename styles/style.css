@@ -1868,114 +1868,36 @@ body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow:hover {
    Context Menu Styling
    ========================================================================== */
 
-/* Default Variables (Dark Background / Neutral) */
-#context-menu,
-#context-menu.nft-theme-dark {
-    --nft-context-delete-color: #ff5c5c;
-    --nft-context-delete-hover-bg: rgba(255, 92, 92, 0.16);
-    --nft-context-delete-hover-color: #ff7575;
-
-    --nft-context-duplicate-color: #4ade80;
-    --nft-context-duplicate-hover-bg: rgba(74, 222, 128, 0.16);
-    --nft-context-duplicate-hover-color: #6ee7b7;
-
-    --nft-context-violet-color: #c084fc;
-    --nft-context-violet-hover-bg: rgba(192, 132, 252, 0.16);
-    --nft-context-violet-hover-color: #d8b4fe;
+/* Each kind's color is mixed with the menu's own text color (currentColor): lighter on dark menus, darker on light
+   ones, whatever theme, system or module styles the menu. No background measuring needed. */
+#context-menu {
+    --nft-context-delete: #e5484d;
+    --nft-context-duplicate: #2f9e5e;
+    --nft-context-violet: #9a5cd6;
+    --nft-context-mix: 70%;
+    --nft-context-hover-mix: 85%;
+    --nft-context-hover-bg: 14%;
 }
 
-/* Light Background Variables (Explicitly light background) */
-#context-menu.nft-theme-light,
-:is(body.theme-light:not(.theme-dark)) #context-menu:not(.nft-theme-dark) {
-    --nft-context-delete-color: #b91c1c;
-    --nft-context-delete-hover-bg: rgba(185, 28, 28, 0.10);
-    --nft-context-delete-hover-color: #991b1b;
+#context-menu .context-item.nft-context-delete { --nft-context-kind: var(--nft-context-delete); }
+#context-menu .context-item.nft-context-duplicate { --nft-context-kind: var(--nft-context-duplicate); }
+#context-menu .context-item.nft-context-violet { --nft-context-kind: var(--nft-context-violet); }
 
-    --nft-context-duplicate-color: #15803d;
-    --nft-context-duplicate-hover-bg: rgba(21, 128, 61, 0.10);
-    --nft-context-duplicate-hover-color: #166534;
-
-    --nft-context-violet-color: #7c3aed;
-    --nft-context-violet-hover-bg: rgba(124, 58, 237, 0.10);
-    --nft-context-violet-hover-color: #6d28d9;
+#context-menu .context-item:is(.nft-context-delete, .nft-context-duplicate, .nft-context-violet) {
+    color: color-mix(in oklab, var(--nft-context-kind) var(--nft-context-mix), currentColor) !important;
 }
 
-/* Delete / Remove Item Styling */
-#context-menu .context-item.nft-context-delete {
-    color: var(--nft-context-delete-color) !important;
+#context-menu .context-item:is(.nft-context-delete, .nft-context-duplicate, .nft-context-violet):hover {
+    color: color-mix(in oklab, var(--nft-context-kind) var(--nft-context-hover-mix), currentColor) !important;
+    background: color-mix(in srgb, var(--nft-context-kind) var(--nft-context-hover-bg), transparent) !important;
 }
 
-#context-menu .context-item.nft-context-delete > i {
-    color: var(--nft-context-delete-color) !important;
+#context-menu .context-item:is(.nft-context-delete, .nft-context-duplicate, .nft-context-violet) > i {
+    color: inherit !important;
 }
 
-#context-menu .context-item.nft-context-delete > dnd5e-icon {
-    --icon-fill: var(--nft-context-delete-color) !important;
-}
-
-#context-menu .context-item.nft-context-delete:hover {
-    color: var(--nft-context-delete-hover-color) !important;
-    background: var(--nft-context-delete-hover-bg) !important;
-}
-
-#context-menu .context-item.nft-context-delete:hover > i {
-    color: var(--nft-context-delete-hover-color) !important;
-}
-
-#context-menu .context-item.nft-context-delete:hover > dnd5e-icon {
-    --icon-fill: var(--nft-context-delete-hover-color) !important;
-}
-
-/* Duplicate / Copy / Clone Item Styling */
-#context-menu .context-item.nft-context-duplicate {
-    color: var(--nft-context-duplicate-color) !important;
-}
-
-#context-menu .context-item.nft-context-duplicate > i {
-    color: var(--nft-context-duplicate-color) !important;
-}
-
-#context-menu .context-item.nft-context-duplicate > dnd5e-icon {
-    --icon-fill: var(--nft-context-duplicate-color) !important;
-}
-
-#context-menu .context-item.nft-context-duplicate:hover {
-    color: var(--nft-context-duplicate-hover-color) !important;
-    background: var(--nft-context-duplicate-hover-bg) !important;
-}
-
-#context-menu .context-item.nft-context-duplicate:hover > i {
-    color: var(--nft-context-duplicate-hover-color) !important;
-}
-
-#context-menu .context-item.nft-context-duplicate:hover > dnd5e-icon {
-    --icon-fill: var(--nft-context-duplicate-hover-color) !important;
-}
-
-/* Make Private / Reveal Visibility (Violet) Item Styling */
-#context-menu .context-item.nft-context-violet {
-    color: var(--nft-context-violet-color) !important;
-}
-
-#context-menu .context-item.nft-context-violet > i {
-    color: var(--nft-context-violet-color) !important;
-}
-
-#context-menu .context-item.nft-context-violet > dnd5e-icon {
-    --icon-fill: var(--nft-context-violet-color) !important;
-}
-
-#context-menu .context-item.nft-context-violet:hover {
-    color: var(--nft-context-violet-hover-color) !important;
-    background: var(--nft-context-violet-hover-bg) !important;
-}
-
-#context-menu .context-item.nft-context-violet:hover > i {
-    color: var(--nft-context-violet-hover-color) !important;
-}
-
-#context-menu .context-item.nft-context-violet:hover > dnd5e-icon {
-    --icon-fill: var(--nft-context-violet-hover-color) !important;
+#context-menu .context-item:is(.nft-context-delete, .nft-context-duplicate, .nft-context-violet) > dnd5e-icon {
+    --icon-fill: currentColor !important;
 }
 
 /* ==========================================================================

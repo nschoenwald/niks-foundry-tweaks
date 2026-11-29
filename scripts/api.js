@@ -20,7 +20,8 @@
  * only tells the dashboard how to show them.
  *
  * Feature extensions read by core (see each feature's file header):
- * - `contextMenuStyling`: `{ deleteLabels?, duplicateLabels?, violetLabels?: string[] (i18n keys), backgroundVars?: string[] }`
+ * - `contextMenuStyling`: `{ deleteLabels?, duplicateLabels?, violetLabels?: string[] (i18n keys, matched exactly against
+ *   the entry's `label`) }` (`backgroundVars` is ignored since 14.24.0: the colors adapt in CSS)
  * - `hidePrivateGMRolls`: `{ isRoll?: (message) => boolean }`
  * - `autoAddTokensToCombat`: `{ skipToken?: (tokenDocument) => boolean }`
  * - `carolingianHarmony`: `{ combatantClass?: (combatant) => string|null }`

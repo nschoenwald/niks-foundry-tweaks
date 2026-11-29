@@ -3,6 +3,7 @@
  * Description: Dynamically synchronizes the browser tab title with the name of the currently viewed scene in Foundry.
  *
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks, added there in v13.0.1)
+ * @updated v14.24.0 (listens to renderSceneNavigation instead of every window render)
  */
 import { debug, isFeatureActive } from "../../context.js";
 
@@ -46,9 +47,7 @@ export function initSceneNavName() {
         ].filter(Boolean));
         if (candidates.has(scene.id)) applyTabTitle();
     });
-    Hooks.on("renderApplicationV2", (app) => {
-        if (app instanceof foundry.applications.ui.SceneNavigation) applyTabTitle();
-    });
+    Hooks.on("renderSceneNavigation", () => applyTabTitle());
 }
 
 function navigationLabel(scene) {

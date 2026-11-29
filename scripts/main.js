@@ -18,7 +18,7 @@ import { initActorDispositionColors } from "./features/ui-visuals/actor-disposit
 import { initToolbarLimitation, applyToolbarLimitation } from "./features/ui-visuals/toolbar-limitation.js";
 import { initCarolingianHarmony, updateCarolingianThemeState } from "./features/ui-visuals/carolingian-harmony.js";
 import { updateReadableTextSize } from "./features/ui-visuals/readable-text-size.js";
-import { initCleanSheetTitles } from "./features/ui-visuals/clean-sheet-titles.js";
+import { initCleanSheetTitles, refreshSheetTitles } from "./features/ui-visuals/clean-sheet-titles.js";
 import { initContextMenuStyling } from "./features/ui-visuals/context-menu-styling.js";
 import { initHidePrivateGMRolls } from "./features/ui-visuals/hide-private-gm-rolls.js";
 import { initChatScrollFix, enableChatScrollFix, disableChatScrollFix } from "./features/ui-visuals/chat-scroll-fix.js";
@@ -451,13 +451,13 @@ Hooks.once("init", () => {
 
     game.settings.register(MODULE_ID, "enableCleanSheetTitles", {
         name: "Clean Sheet Window Titles",
-        hint: "Removes the verbose type prefix (e.g. \"Non Player Character:\") from document sheet window titles, showing just the document name. Especially useful when detaching windows in V14, where the prefix otherwise consumes all visible space in the taskbar. Requires a reload to take effect.",
+        hint: "Removes the verbose type prefix (e.g. \"Non Player Character:\") from document sheet window titles, showing just the document name. Especially useful when detaching windows in V14, where the prefix otherwise consumes all visible space in the taskbar.",
         scope: "world",
         config: false,
         type: Boolean,
         default: true,
         restricted: true,
-        requiresReload: true
+        onChange: () => refreshSheetTitles()
     });
 
     game.settings.register(MODULE_ID, "cleanSheetTitles_format", {
@@ -472,7 +472,8 @@ Hooks.once("init", () => {
             prefix: "Type: Name",
             suffix: "Name (Type)"
         },
-        restricted: true
+        restricted: true,
+        onChange: () => refreshSheetTitles()
     });
 
     game.settings.register(MODULE_ID, "enableSheetPopoutButton", {

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.24.0] - 2026-11-29
+### Changed
+- **Context Menu Styling**: Recognizes entries by what they are instead of by their wording, so it works the same in every language. Entries that only start with a word like "Copy" or "Remove" are no longer colored, such as "Copy Compendium ID" or "Remove Macro" (which only clears a hotbar slot). The colors now follow each menu's own text color, so they stay readable in light and dark menus from any system or module.
+- **Clean Sheet Window Titles**: Changes apply to open sheets right away; no reload needed anymore.
+- **Enhanced Teleport Targeting UI**: Reorganized internally, with no change in behavior. A teleport picked through another module (such as Nik's DnD5e Tweaks' Teleport activity) now also ends cleanly when the scene changes, even without Automated Animations or Boss Loot FX active.
+
 ## [14.23.0] - 2026-11-28
 ### Changed
 - **Toolbar Limitation**: Now fits the toolbars to your screen instead of using a fixed number of buttons. A scene controls toolbar scrolls only when its buttons don't fit the space above the Players list, so tall screens show every button and smaller ones scroll. Foundry no longer spreads long toolbars over extra columns that push the scene navigation aside. The selected tool stays in view, and the toolbar remembers where you scrolled it. The "Max Displayed Toolbar Buttons" option is gone.

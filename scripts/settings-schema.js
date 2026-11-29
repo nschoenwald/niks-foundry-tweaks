@@ -389,8 +389,7 @@ export function getSettingsSchema() {
                             hint: "Removes the verbose type prefix (e.g. \"Non Player Character:\") from document sheet window titles, showing just the document name.",
                             type: "Boolean",
                             default: true,
-                            scope: "world",
-                            requiresReload: true
+                            scope: "world"
                         },
                         {
                             key: "cleanSheetTitles_format",

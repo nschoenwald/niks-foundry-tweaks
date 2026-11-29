@@ -79,17 +79,18 @@ Adds a dedicated **↗ pop-out button** to Actor and Item sheet window headers t
 ### Clean Sheet Window Titles
 Removes redundant type prefixes (e.g. *"Non Player Character:"*) from sheet headers, displaying clean titles like *"Goblin Archer"* or *"Potion of Healing"*.
 * *Sub-settings*: Title Format (**Name Only**, Type: Name, Name (Type)).
+* Changes apply to open sheets right away, no reload needed.
 
 ### Context Menu Styling
 Color-codes right-click context menu options across sheets, compendiums, directories, and chat:
-* **Destructive Actions** (Delete, Remove): Crisp red text.
-* **Additive Actions** (Duplicate, Copy): Clear green text.
-* **Privacy Actions** (Make Private, Reveal): Luminous violet text.
+* **Destructive Actions** (Delete, and entries Foundry marks with a trash icon such as Remove Combatant): red.
+* **Additive Actions** (Duplicate, Copy to Folder, entries with a copy icon): green.
+* **Visibility Actions** (Reveal / Conceal chat messages): violet.
 
-System modules can add their own menu labels, so system-specific entries are colored too.
+Entries are recognized by what they are, not by their wording, so it works the same in every language and leaves entries like "Copy Compendium ID" or "Remove Macro" (which only clears a hotbar slot) alone. The colors follow the menu: lighter on dark menus, darker on light ones. System modules can add their own menu entries, so system-specific entries are colored too.
 
 ### Reliable Chat Log Auto-Scroll
-Keeps the chat log scrolled to the bottom when new cards appear, trays expand, dice are revealed or images load after the fact. Only your own scrolling (mouse wheel, keys, touch or dragging the scrollbar) stops it, so you can read older messages undisturbed; scrolling back to the bottom resumes it. It also catches up when you switch back to the chat tab or expand the sidebar.
+Keeps the chat log scrolled to the bottom when new cards appear, trays expand, dice are revealed or images load after the fact. Only your own scrolling (mouse wheel, keys or dragging the scrollbar) stops it, so you can read older messages undisturbed; scrolling back to the bottom resumes it. It also catches up when you switch back to the chat tab or expand the sidebar.
 
 ### Hide Private GM Rolls from Players
 Whispered, private and blind rolls made by the GM no longer show up for players as empty placeholder cards in the chat log. System modules can mark their own roll cards, so system rolls are hidden too.
@@ -263,7 +264,7 @@ Hooks.once("niksTweaks.register", (api) => {
 * Register the settings themselves with `game.settings.register` as usual; the schema only describes how the dashboard shows them.
 * Your module doesn't need its own Configure Settings entry: the dashboard opens from Nik's Foundry Tweaks. If you want one anyway, register a menu with `type: api.SettingsApp` under the key `settingsDashboard` (it then shows the "N new" count too).
 * Reuse core's tab and section ids to place settings next to related ones, or add your own tab (give it an `order`; core uses 0, 10, 20, 30 and 100 for Utilities & Debug).
-* Extensions core reads: `contextMenuStyling` (`deleteLabels`, `duplicateLabels`, `violetLabels`, `backgroundVars`), `hidePrivateGMRolls` (`isRoll(message)`), `autoAddTokensToCombat` (`skipToken(tokenDocument)`), `carolingianHarmony` (`combatantClass(combatant)`), `readableTextSize` (`chat: true` when your stylesheet covers chat cards).
+* Extensions core reads: `contextMenuStyling` (`deleteLabels`, `duplicateLabels`, `violetLabels`: i18n keys of menu entries), `hidePrivateGMRolls` (`isRoll(message)`), `autoAddTokensToCombat` (`skipToken(tokenDocument)`), `carolingianHarmony` (`combatantClass(combatant)`), `readableTextSize` (`chat: true` when your stylesheet covers chat cards).
 * Sync Check: `api.syncCheck.check()` compares this client with the server; `api.syncCheck.checkUsers(userIds?)` (GM) asks connected users to do the same.
 * List settings (`list: true`, a comma-separated String) open the list editor. Add `choicePicker` to pick entries from known options instead: `{ getGroups: () => [{ label, value?, choices: [{ value, label, img?, children? }] }], mode?: "hide" | "select" | (readValue) => …, normalize?: (entry) => value|null, noun?, resetTitle? }`. `"hide"` shows eye icons (stored values are hidden), `"select"` checkboxes; a `mode` function gets `readValue(settingKey)` for the dashboard's unsaved value of another setting. Groups with a `value` get an "All …" toggle, and options under a picked group or option show as included. Entries that match no option are kept. Needs 14.7.0 (`api.API_VERSION` 2); older versions show the list editor.
 * Teleport picker (API_VERSION 3): `api.teleportTargeting.isActive()` and `await api.teleportTargeting.pickDestination({ sourceToken, itemName?, range?, checkCollision?, customImg?, customImgScale? })` → `{ x, y, rotation, distance, center }` (top-left `x`/`y`), `null` when cancelled, `undefined` when it couldn't start. Extension `teleportTargeting`: `{ getTeleportInfo: ({ sourceToken, source }) => ({ range, itemName }) }` supplies range (scene units) and name for BLFX teleports.

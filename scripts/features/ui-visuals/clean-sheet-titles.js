@@ -3,6 +3,7 @@
  * Description: Strips verbose document type prefixes (such as "Non Player Character:") from document sheet window header titles to keep titles clean and concise across windows and popouts.
  *
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks, added there in v14.9.0)
+ * @updated v14.24.0 (no reload needed: open sheets refresh when a setting changes)
  */
 import { getSetting, log, debug } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -120,4 +121,14 @@ function _fallbackTitle(sheet, wrapped = null) {
         } catch { /* ignore */ }
     }
     return sheet.document?.name ?? "";
+}
+
+/**
+ * Show the current title setting on open sheets (the title getter reads the setting each time; the frame shows it
+ * after a render).
+ */
+export function refreshSheetTitles() {
+    for (const app of foundry.applications.instances.values()) {
+        if (app.rendered && (app instanceof foundry.applications.api.DocumentSheetV2)) app.render({ window: { title: app.title } });
+    }
 }
