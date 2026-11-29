@@ -8,6 +8,7 @@
  *
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks, added there in v14.37.0)
  * @updated v14.0.0 (combatant tagging comes from add-on extensions)
+ * @updated v14.24.1 (removed jQuery fallback; the render hook always passes an HTMLElement in V14)
  */
 import { log, debug, isFeatureActive } from "../../context.js";
 import { getExtensions } from "../../settings-registry.js";
@@ -83,12 +84,10 @@ function _combatantClasses(combatant) {
 /**
  * Tags combatant elements in the combat tracker and carousel with the classes add-ons ask for.
  * @param {Application} app
- * @param {HTMLElement|JQuery} html
+ * @param {HTMLElement} root
  */
-function _tagPlaceholderCombatants(app, html) {
+function _tagPlaceholderCombatants(app, root) {
     if (!isCarolingianHarmonyActive()) return;
-
-    const root = html instanceof HTMLElement ? html : html?.[0];
     if (!root) return;
 
     const combat = app.viewed;

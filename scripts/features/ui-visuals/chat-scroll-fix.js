@@ -6,6 +6,7 @@
  * @updated niks-dnd5e-tweaks v14.57.0 (Hooks are registered even when the feature starts disabled, so enabling it mid-session works)
  * @updated v14.3.2 (Only user input can unpin the log; layout changes no longer stop auto-scrolling; re-pin on sidebar expand)
  * @updated v14.22.0 (touch handlers removed; Foundry doesn't support touch devices)
+ * @updated v14.24.1 (removed jQuery fallback; the render hook always passes an HTMLElement in V14)
  */
 import { getSetting, log, debug } from "../../context.js";
 
@@ -224,14 +225,12 @@ export function initChatScrollFix() {
     // keeps working after the chat log re-renders. Each hook checks the setting itself.
     Hooks.on("renderChatLog", (app, element) => {
         if (!getSetting("enableChatScrollFix")) return;
-        const el = element instanceof HTMLElement ? element : (element?.[0] ?? app.element);
-        _watchChatLog(app, el);
+        _watchChatLog(app, element);
     });
 
     Hooks.on("renderChatPopout", (app, element) => {
         if (!getSetting("enableChatScrollFix")) return;
-        const el = element instanceof HTMLElement ? element : (element?.[0] ?? app.element);
-        _watchChatLog(app, el);
+        _watchChatLog(app, element);
     });
 
     Hooks.on("closeChatPopout", (app) => {

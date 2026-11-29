@@ -15,6 +15,7 @@
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks, added there in v14.39.0)
  * @updated niks-dnd5e-tweaks v14.41.1
  * @updated v14.21.1 (socket messages are checked against the sender id from the server)
+ * @updated v14.24.1 (removed V13 array / jQuery handling)
  */
 import { MODULE_ID, debug, log, isFeatureActive } from "../../context.js";
 
@@ -53,113 +54,48 @@ export function initClearTargets() {
     Hooks.on("getSceneControlButtons", (controls) => {
         if (!isFeatureActive("enableClearTargetsButton", "clientEnableClearTargetsButton")) return;
 
-        // Resolve token control group (V13 Array vs V14 Record)
-        let tokenLayer = null;
-        if (Array.isArray(controls)) {
-            tokenLayer = controls.find(c => c.name === "token" || c.name === "tokens");
-        } else if (controls && typeof controls === "object") {
-            tokenLayer = controls.tokens ?? controls.token ?? null;
-        }
-        if (!tokenLayer || !tokenLayer.tools) return;
+        const tools = controls.tokens?.tools;
+        if (!tools) return;
 
         const toolName = "clear-targets";
-        const isGM = game.user.isGM;
-        const toolTitle = isGM ? "NFT.ClearTargets.ButtonTitleGM" : "NFT.ClearTargets.ButtonTitlePlayer";
+        const toolTitle = game.user.isGM ? "NFT.ClearTargets.ButtonTitleGM" : "NFT.ClearTargets.ButtonTitlePlayer";
 
-        // Locate core target tool to determine target order
-        const targetTool = Array.isArray(tokenLayer.tools)
-            ? tokenLayer.tools.find(t => isTargetTool(t))
-            : (tokenLayer.tools.target ?? Object.values(tokenLayer.tools).find(t => isTargetTool(t)));
+        // Core sorts tools by `order`, so the button goes right after the core target tool
+        const targetTool = tools.target ?? Object.entries(tools).find(([key, tool]) => isTargetTool(tool, key))?.[1];
         const targetOrder = Number.isFinite(targetTool?.order) ? targetTool.order : 2;
 
-        const clearTool = {
+        tools[toolName] = {
             name: toolName,
             title: toolTitle,
             icon: "fa-solid fa-crosshairs",
             button: true,
-            order: targetOrder + 0.05,
+            order: targetOrder,
             onChange: () => clearTargets()
         };
 
-        if (Array.isArray(tokenLayer.tools)) {
-            // Collect any other clear-target tools and remove them to re-insert after target
-            const otherClearTools = tokenLayer.tools.filter(t => t?.name !== toolName && isClearTargetTool(t, t?.name, toolName));
-            const allClearTools = [clearTool, ...otherClearTools];
-
-            tokenLayer.tools = tokenLayer.tools.filter(t => !isClearTargetTool(t, t?.name, toolName));
-
-            allClearTools.forEach((tool, idx) => {
-                tool.order = targetOrder + 0.05 * (idx + 1);
-            });
-
-            const targetIdx = tokenLayer.tools.findIndex(t => isTargetTool(t));
-            if (targetIdx !== -1) {
-                tokenLayer.tools.splice(targetIdx + 1, 0, ...allClearTools);
-            } else {
-                tokenLayer.tools.push(...allClearTools);
-            }
-        } else if (typeof tokenLayer.tools === "object") {
-            // In Foundry V14, tools is Record<string, SceneControlTool>.
-            // Collect this tool and any other clear-target tools
-            const clearTools = [[toolName, clearTool]];
-            for (const [key, tool] of Object.entries(tokenLayer.tools)) {
-                if (key !== toolName && isClearTargetTool(tool, key, toolName)) {
-                    clearTools.push([key, tool]);
-                }
-            }
-
-            // Assign fractional orders right after targetOrder
-            clearTools.forEach(([_, tool], idx) => {
-                tool.order = targetOrder + 0.05 * (idx + 1);
-            });
-
-            const clearKeys = new Set(clearTools.map(([key]) => key));
-            const newTools = {};
-            let inserted = false;
-
-            for (const [key, tool] of Object.entries(tokenLayer.tools)) {
-                if (clearKeys.has(key)) continue;
-                newTools[key] = tool;
-                if (isTargetTool(tool, key)) {
-                    for (const [cKey, cTool] of clearTools) {
-                        newTools[cKey] = cTool;
-                    }
-                    inserted = true;
-                }
-            }
-
-            if (!inserted) {
-                for (const [cKey, cTool] of clearTools) {
-                    newTools[cKey] = cTool;
-                }
-            }
-
-            tokenLayer.tools = newTools;
+        // Line up this and any other modules' clear-target tools directly after the target tool
+        const clearTools = [tools[toolName]];
+        for (const [key, tool] of Object.entries(tools)) {
+            if ((key !== toolName) && isClearTargetTool(tool, key, toolName)) clearTools.push(tool);
         }
+        clearTools.forEach((tool, idx) => {
+            tool.order = targetOrder + (0.05 * (idx + 1));
+        });
     });
 
-    // Life-cycle safety net on SceneControls rendering
+    // Safety net: keep the clear-target buttons below the target tool if another module reorders tools later
     Hooks.on("renderSceneControls", (_app, element) => {
         if (!isFeatureActive("enableClearTargetsButton", "clientEnableClearTargetsButton")) return;
 
-        // Resolve root element across V14 (HTMLElement) and V13 (jQuery)
-        const html = element instanceof HTMLElement ? element : element?.[0];
-        if (!html) return;
-
-        const targetBtn = html.querySelector?.('button.tool[data-tool="target"]');
-        const targetLi = targetBtn?.closest("li");
+        const targetLi = element.querySelector('button.tool[data-tool="target"]')?.closest("li");
         if (!targetLi) return;
 
-        const clearButtons = html.querySelectorAll?.('button.tool[data-tool="clear-targets"], button.tool[data-tool*="clear"][data-tool*="target"]');
-        if (!clearButtons?.length) return;
-
+        const clearButtons = element.querySelectorAll('button.tool[data-tool="clear-targets"], button.tool[data-tool*="clear"][data-tool*="target"]');
         let insertAfter = targetLi;
         for (const btn of clearButtons) {
             const li = btn.closest("li");
             if (!li || li === insertAfter) continue;
-            if (insertAfter.nextElementSibling !== li) {
-                insertAfter.after(li);
-            }
+            if (insertAfter.nextElementSibling !== li) insertAfter.after(li);
             insertAfter = li;
         }
     });

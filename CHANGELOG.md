@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.24.1] - 2026-11-29
+### Changed
+- **Clear Targets Token Control Button**, **Reliable Chat Log Auto-Scroll**, **Carolingian UI Harmony**: Removed leftover code for older Foundry versions. No change in behavior.
+
 ## [14.24.0] - 2026-11-29
 ### Changed
 - **Context Menu Styling**: Recognizes entries by what they are instead of by their wording, so it works the same in every language. Entries that only start with a word like "Copy" or "Remove" are no longer colored, such as "Copy Compendium ID" or "Remove Macro" (which only clears a hotbar slot). The colors now follow each menu's own text color, so they stay readable in light and dark menus from any system or module.
