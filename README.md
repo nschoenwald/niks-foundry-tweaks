@@ -3,6 +3,8 @@
 [![Foundry VTT](https://img.shields.io/badge/Foundry%20VTT-V14-orange.svg)](https://foundryvtt.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Latest Release](https://img.shields.io/github/v/release/nschoenwald/niks-foundry-tweaks?color=purple)](https://github.com/nschoenwald/niks-foundry-tweaks/releases/latest)
+[![Latest Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-foundry-tweaks/latest/module.zip?label=latest%20downloads)](https://github.com/nschoenwald/niks-foundry-tweaks/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-foundry-tweaks/module.zip?label=total%20downloads)](https://github.com/nschoenwald/niks-foundry-tweaks/releases)
 
 System-independent quality-of-life tweaks for **Foundry VTT (v14)**, and the home of the **Nik's Tweaks settings dashboard**, which system modules like [Nik's DnD5e Tweaks](https://github.com/nschoenwald/niks-dnd5e-tweaks) share.
 
