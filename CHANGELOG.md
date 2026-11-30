@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.25.1] - 2026-11-30
+### Changed
+- **French translation**: 45 more strings reviewed by Kameleau: Copy and Move to Folder, the connection notices and the sync check. Thank you!
+
 ## [14.25.0] - 2026-11-29
 ### Added
 - **Expand Sidebar Folders for Players**: Players start with all folders in the sidebar and the Compendium tab open, so they see everything they have access to right away. Folders they close stay closed until the next reload. GMs are not affected. Players can turn it off for themselves. On by default.
