@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.25.2] - 2026-11-30
+### Changed
+- **Foundry 14.371**: Verified with Foundry 14.371. Nothing else changes.
+
 ## [14.25.1] - 2026-11-30
 ### Changed
 - **French translation**: 45 more strings reviewed by Kameleau: Copy and Move to Folder, the connection notices and the sync check. Thank you!
