@@ -5,6 +5,7 @@
  *
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks, added there in v14.49.1)
  * @updated v14.4.0 (Optional dropdown per entry: settings with `listChoices` store entries as "name" or "name=choice")
+ * @updated v14.26.1 (Add button disabled until a name is typed, instead of silently doing nothing)
  */
 
 /**
@@ -191,6 +192,15 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
         const countEl = root.querySelector(".nft-list-editor-count");
         const emptyEl = root.querySelector(".nft-list-editor-empty");
         const query = (this.#input?.value ?? "").trim().toLocaleLowerCase();
+
+        // Add needs a typed name: an enabled button that ignored empty clicks looked broken (issue #31)
+        const addBtn = root.querySelector(".nft-list-editor-add-btn");
+        if (addBtn) {
+            addBtn.disabled = !query.replaceAll(",", "").trim();
+            addBtn.title = addBtn.disabled
+                ? "Type a name in the field first, then click Add."
+                : "Add entry (Enter). Separate several entries with commas.";
+        }
 
         // Several comma-separated entries in the input are an "add" in progress, not a filter.
         const filter = query.includes(",") ? "" : query;

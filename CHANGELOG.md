@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.26.1] - 2026-12-01
+### Fixed
+- **List editor**: The Add button in list editors (for example Template Exceptions in Nik's DnD5e Tweaks) looked clickable while the name field was empty, but did nothing. It is now greyed out until you type a name, and the field says "Type a name to add or search…".
+
 ## [14.26.0] - 2026-11-30
 ### Added
 - **Typing Indicator**: Shows "Name is typing…" above the chat input while others write a chat message. It also shows with the sidebar collapsed and in the chat pop-out, and the chat log doesn't jump when it appears. Whispers and private, self or blind messages never show it. The GM can limit it to GMs; players can turn it off for themselves. On by default.
