@@ -5,6 +5,10 @@
   "NFT.ClearTargets.ButtonTitleGM": "Alle Ziele aufheben (alle Spieler)",
   "NFT.ClearTargets.ButtonTitlePlayer": "Meine Ziele aufheben",
 
+  "NFT.TypingIndicator.One": "{user} schreibt…",
+  "NFT.TypingIndicator.Two": "{user1} und {user2} schreiben…",
+  "NFT.TypingIndicator.Many": "{user1}, {user2} und {count} weitere schreiben…",
+
   "NFT.FolderCopyMove.Copy": "In Ordner kopieren…",
   "NFT.FolderCopyMove.Move": "In Ordner verschieben…",
   "NFT.FolderCopyMove.CopyTitle": "{name} in Ordner kopieren",

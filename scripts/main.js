@@ -22,6 +22,7 @@ import { initCleanSheetTitles, refreshSheetTitles } from "./features/ui-visuals/
 import { initContextMenuStyling } from "./features/ui-visuals/context-menu-styling.js";
 import { initHidePrivateGMRolls } from "./features/ui-visuals/hide-private-gm-rolls.js";
 import { initChatScrollFix, enableChatScrollFix, disableChatScrollFix } from "./features/ui-visuals/chat-scroll-fix.js";
+import { initTypingIndicator, updateTypingIndicator, onTypingSocket } from "./features/ui-visuals/typing-indicator.js";
 
 // Canvas and combat
 import { initClearTargets, onClearTargetsSocket } from "./features/canvas-tokens/clear-targets.js";
@@ -29,10 +30,14 @@ import { initDisableUndergroundTokenHiding } from "./features/canvas-tokens/disa
 import { initAutoanimationsTeleportUI } from "./features/canvas-tokens/autoanimations-teleport-ui.js";
 import { initTemplateFadeDuringAnimations, updateTemplateFade } from "./features/canvas-tokens/template-fade-during-animations.js";
 import { initBlfxAnimationOpacity } from "./features/canvas-tokens/blfx-animation-opacity.js";
+import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
+import { initDisableTokenRingFlash } from "./features/canvas-tokens/disable-token-ring-flash.js";
 import { initAutoAddTokensToCombat } from "./features/combat/auto-add-tokens-to-combat.js";
 
 // Utilities and patches
 import { initAutoUnpauseOnLogin } from "./features/utilities/auto-unpause-on-login.js";
+import { initSpeakerModes, SPEAKER_MODES } from "./features/utilities/speaker-modes.js";
+import { initHiddenTokenMessages } from "./features/utilities/hidden-token-messages.js";
 import { initFolderCopyMove } from "./features/ui-visuals/folder-copy-move.js";
 import { initExpandFoldersForPlayers, updateExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
 import { initCompactFilePicker, STATE_SETTING as COMPACT_FILE_PICKER_STATE } from "./features/ui-visuals/compact-file-picker.js";
@@ -49,7 +54,7 @@ import { initFixUnlinkedTokenDelta } from "./features/patches/fix-unlinked-token
 // Dashboard, API, migration
 import { MODULE_ID, log, isFeatureActive } from "./context.js";
 import { NiksTweaksSettingsApp, refreshSettingsMenuBadge } from "./settings-app.js";
-import { registerModule, registerSettings } from "./settings-registry.js";
+import { registerModule, registerSettings, registerUnavailableWith } from "./settings-registry.js";
 import { getSettingsSchema } from "./settings-schema.js";
 import { createApi } from "./api.js";
 import { SOURCE_MODULE_ID, migrateClientSettings, migrateWorldSettings } from "./migration.js";
@@ -258,6 +263,25 @@ Hooks.once("init", () => {
         }
     });
 
+    game.settings.register(MODULE_ID, "clientEnableTypingIndicator", {
+        name: "Typing Indicator (Personal)",
+        hint: "Shows who is typing a chat message, and tells the others when you type (if enabled by the GM).",
+        scope: "client",
+        config: false,
+        type: Boolean,
+        default: true,
+        onChange: () => updateTypingIndicator()
+    });
+
+    game.settings.register(MODULE_ID, "clientDisableTokenRingFlash", {
+        name: "Disable Token Ring Flashes (Personal)",
+        hint: "Dynamic token rings no longer flash on your screen (damage, healing, targeting).",
+        scope: "client",
+        config: false,
+        type: Boolean,
+        default: false
+    });
+
     game.settings.register(MODULE_ID, "clientReadableTextSize", {
         name: "Readable Text Size (Personal)",
         hint: "Overrides the GM's Readable Text Size on your screen.",
@@ -362,6 +386,75 @@ Hooks.once("init", () => {
             ui.chat?.render(true);
             if (ui.chat?.popout?.rendered) ui.chat.popout.render(true);
         }
+    });
+
+    game.settings.register(MODULE_ID, "gmSpeakerMode", {
+        name: "GM Speaker Mode",
+        scope: "world",
+        config: false,
+        type: String,
+        default: SPEAKER_MODES.DISABLE_GM_AS_PC,
+        choices: Object.fromEntries(Object.values(SPEAKER_MODES).map(v => [v, v])),
+        restricted: true
+    });
+
+    game.settings.register(MODULE_ID, "playerSpeakerMode", {
+        name: "Player Speaker Mode",
+        scope: "world",
+        config: false,
+        type: String,
+        default: SPEAKER_MODES.DEFAULT,
+        choices: Object.fromEntries(Object.values(SPEAKER_MODES)
+            .filter(v => v !== SPEAKER_MODES.DISABLE_GM_AS_PC).map(v => [v, v])),
+        restricted: true
+    });
+
+    game.settings.register(MODULE_ID, "enableHiddenTokenMessages", {
+        name: "Hide Messages from Hidden Tokens",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: true,
+        restricted: true
+    });
+
+    game.settings.register(MODULE_ID, "enableTypingIndicator", {
+        name: "Typing Indicator",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: true,
+        restricted: true,
+        onChange: () => updateTypingIndicator()
+    });
+
+    game.settings.register(MODULE_ID, "typingIndicatorPlayersSee", {
+        name: "Players See Who Is Typing",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: true,
+        restricted: true,
+        onChange: () => updateTypingIndicator()
+    });
+
+    game.settings.register(MODULE_ID, "enableHideNpcHpNumbers", {
+        name: "Hide NPC Damage & Healing Numbers",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: false,
+        restricted: true
+    });
+
+    game.settings.register(MODULE_ID, "hideNpcHpNumbersMode", {
+        name: "Numbers to Hide",
+        scope: "world",
+        config: false,
+        type: String,
+        default: "both",
+        choices: { both: "both", damage: "damage", healing: "healing" },
+        restricted: true
     });
 
     game.settings.register(MODULE_ID, "enableActorDispositionColors", {
@@ -677,6 +770,15 @@ Hooks.once("init", () => {
     });
     registerSettings(MODULE_ID, getSettingsSchema());
 
+    // Cautious Gamemaster's Pack (and its fork) runs the same chat and token features itself.
+    registerUnavailableWith({
+        cgmp: {
+            label: "Cautious Gamemaster's Pack",
+            isActive: () => ["CautiousGamemastersPack", "cautious-gamemasters-pack-2"]
+                .some(id => game.modules.get(id)?.active)
+        }
+    });
+
     // Public API, then let add-ons register (their listeners were added at the top level of their scripts)
     const api = createApi();
     const moduleData = game.modules.get(MODULE_ID);
@@ -708,6 +810,7 @@ Hooks.once("setup", () => {
     initCarolingianHarmony();
     initChatScrollFix();
     initHidePrivateGMRolls();
+    initTypingIndicator();
 
     // Canvas and combat
     initAutoAddTokensToCombat();
@@ -715,9 +818,13 @@ Hooks.once("setup", () => {
     initTemplateFadeDuringAnimations();
     initBlfxAnimationOpacity();
     initClearTargets();
+    initHideNpcHpNumbers();
+    initDisableTokenRingFlash();
 
     // Utilities and fixes
     initAutoUnpauseOnLogin();
+    initSpeakerModes();
+    initHiddenTokenMessages();
     initDelayedDisconnectWarning();
     initSyncCheckHooks();
     initFolderCopyMove();
@@ -751,6 +858,7 @@ Hooks.once("ready", async () => {
     game.socket.on(`module.${MODULE_ID}`, (data, senderId) => {
         if (data?.action === "clearTargets") onClearTargetsSocket(data, senderId);
         else if (data?.action?.startsWith?.("syncCheck")) onSyncCheckSocket(data, senderId);
+        else if (data?.action === "typing") onTypingSocket(data, senderId);
     });
 
     // Watches the connection once the world is ready

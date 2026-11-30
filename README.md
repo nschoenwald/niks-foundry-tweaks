@@ -44,6 +44,9 @@ System-independent quality-of-life tweaks for **Foundry VTT (v14)**, and the hom
 | **[Context Menu Styling](#context-menu-styling)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Reliable Chat Log Auto-Scroll](#reliable-chat-log-auto-scroll)** | UI & Visuals | ✅ Enabled | No |
 | **[Hide Private GM Rolls from Players](#hide-private-gm-rolls-from-players)** | UI & Visuals | ✅ Enabled | No |
+| **[Typing Indicator](#typing-indicator)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Chat Speaker Modes](#chat-speaker-modes)** | UI & Visuals | ✅ GM: Disable GM speaking as PC · Players: Default | No |
+| **[Hide Messages from Hidden Tokens](#hide-messages-from-hidden-tokens)** | UI & Visuals | ✅ Enabled | No |
 | **[Actor Directory Disposition Dots](#actor-directory-disposition-dots)** | UI & Visuals | ✅ Enabled | No |
 | **[Sidebar Multi-line Names](#sidebar-multi-line-names)** | UI & Visuals | ✅ Enabled | No |
 | **[Expand Sidebar Folders for Players](#expand-sidebar-folders-for-players)** | UI & Visuals | ✅ Enabled | Yes |
@@ -56,6 +59,8 @@ System-independent quality-of-life tweaks for **Foundry VTT (v14)**, and the hom
 | **[Carolingian UI Theme Harmony](#carolingian-ui-theme-harmony)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Clear Targets Token Control Button](#clear-targets-token-control-button)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Disable Underground Token Hiding](#disable-underground-token-hiding)** | Canvas & Tokens | ❌ Disabled | No |
+| **[Hide NPC Damage & Healing Numbers](#hide-npc-damage--healing-numbers)** | Canvas & Tokens | ❌ Disabled | No |
+| **[Disable Token Ring Flashes](#disable-token-ring-flashes)** | Canvas & Tokens | ❌ Disabled | Personal only |
 | **[Enhanced Teleport Targeting UI](#enhanced-teleport-targeting-ui-automated-animations-blfx)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Fade Templates During Animations](#fade-templates-during-animations)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Boss Loot FX Animation Opacity](#boss-loot-fx-animation-opacity)** | Canvas & Tokens | ❌ Disabled | No |
@@ -97,6 +102,22 @@ Keeps the chat log scrolled to the bottom when new cards appear, trays expand, d
 
 ### Hide Private GM Rolls from Players
 Whispered, private and blind rolls made by the GM no longer show up for players as empty placeholder cards in the chat log. System modules can mark their own roll cards, so system rolls are hidden too.
+
+### Typing Indicator
+Shows "Name is typing…" above the chat input while others write a chat message, with up to two names and a count for more. It follows the chat input into the chat pop-out and into the notification area when the sidebar is collapsed, and it floats over the chat log, so the log never jumps. Nothing is shown while someone writes a whisper (`/w`, `/gm`, `/reply`) or a message in private, self or blind mode. With **Players See Who Is Typing** off, only GMs see it. Players can turn it off for themselves; they then neither see others typing nor show up as typing.
+
+### Chat Speaker Modes
+Decides who a message typed into the chat speaks as, with one mode for the GM (**GM Speaker Mode**) and one for players (**Player Speaker Mode**):
+* **Default**: Foundry's normal behaviour.
+* **Disable GM speaking as PC** (GM only, the GM's default): a message the GM types while a player character's token is selected comes from the GM instead of that character. In-character messages without another speaker become out-of-character, and `/ic` or `/emote` show Foundry's "no speaker" error.
+* **Force in-character**: messages come from the user's assigned character, out-of-character ones included. Whispers are left alone.
+* **Always out-of-character**: messages always come from the user, never from a token.
+* **Use assigned character when in-character**: in-character messages and emotes come from the assigned character instead of the selected token; out-of-character messages stay as they are.
+
+Only messages typed into the chat input are changed. Rolls (`/r`), macros, item and ability cards, and messages created by other modules keep their speaker.
+
+### Hide Messages from Hidden Tokens
+Rolls, item and ability cards and chat messages the GM creates for a hidden token are whispered to the GMs, so players don't learn about a hidden creature from the chat. In-character messages become out-of-character messages from the GM instead (the GM probably forgot to deselect the token). Messages the GM already whispered to someone keep their recipients.
 
 ### Actor Directory Disposition Dots
 Displays colored disposition dots (Friendly, Neutral, Hostile, Secret) next to actor names in the sidebar.
@@ -161,6 +182,12 @@ Adds a dedicated crosshair button to the canvas Token Controls toolbar, position
 
 ### Disable Underground Token Hiding
 Prevents tokens with negative elevation from disappearing behind the scene background layer.
+
+### Hide NPC Damage & Healing Numbers
+Players don't see the floating damage and healing numbers over tokens that no player owns, so they can't read a monster's hit points from them. **Numbers to Hide** picks damage, healing or both (default both; temporary hit points count as healing). Other floating text, such as status effects, still shows. Also covers **RPG Damage Numbers**, and with Nik's DnD5e Tweaks the damage and healing flash of dynamic token rings. GMs see everything as before. Changes apply right away.
+
+### Disable Token Ring Flashes
+Personal setting: dynamic token rings no longer flash on your screen, whether for damage, healing, targeting or anything else. For softer flashes instead of none, use Foundry's own **Photosensitive Mode** in Configure Settings.
 
 ### Enhanced Teleport Targeting UI (Automated Animations, BLFX)
 Improves teleport destination picking (*Misty Step*, *Dimension Door*) for Automated Animations teleport presets and Boss Loot FX (BLFX) teleports:
@@ -273,6 +300,7 @@ Hooks.once("niksTweaks.register", (api) => {
 * Reuse core's tab and section ids to place settings next to related ones, or add your own tab (give it an `order`; core uses 0, 10, 20, 30 and 100 for Utilities & Debug).
 * Extensions core reads: `contextMenuStyling` (`deleteLabels`, `duplicateLabels`, `violetLabels`: i18n keys of menu entries), `hidePrivateGMRolls` (`isRoll(message)`), `autoAddTokensToCombat` (`skipToken(tokenDocument)`), `carolingianHarmony` (`combatantClass(combatant)`), `readableTextSize` (`chat: true` when your stylesheet covers chat cards).
 * Sync Check: `api.syncCheck.check()` compares this client with the server; `api.syncCheck.checkUsers(userIds?)` (GM) asks connected users to do the same.
+* Hide NPC Damage & Healing Numbers (API_VERSION 6): `api.hideNpcHpNumbers.shouldHide(tokenDocument, "damage" | "healing")` tells whether this client should not show a damage or healing effect on that token. Use it for system effects that give away the same information as the numbers (Nik's DnD5e Tweaks: the token ring flash).
 * List settings (`list: true`, a comma-separated String) open the list editor. Add `choicePicker` to pick entries from known options instead: `{ getGroups: () => [{ label, value?, choices: [{ value, label, img?, children? }] }], mode?: "hide" | "select" | (readValue) => …, normalize?: (entry) => value|null, noun?, resetTitle? }`. `"hide"` shows eye icons (stored values are hidden), `"select"` checkboxes; a `mode` function gets `readValue(settingKey)` for the dashboard's unsaved value of another setting. Groups with a `value` get an "All …" toggle, and options under a picked group or option show as included. Entries that match no option are kept. Needs 14.7.0 (`api.API_VERSION` 2); older versions show the list editor.
 * Teleport picker (API_VERSION 3): `api.teleportTargeting.isActive()` and `await api.teleportTargeting.pickDestination({ sourceToken, itemName?, range?, checkCollision?, customImg?, customImgScale? })` → `{ x, y, rotation, distance, center }` (top-left `x`/`y`), `null` when cancelled, `undefined` when it couldn't start. Extension `teleportTargeting`: `{ getTeleportInfo: ({ sourceToken, source }) => ({ range, itemName }) }` supplies range (scene units) and name for BLFX teleports.
 * Helpers: `api.createContext({ moduleId, label, debugNamespace: "niks-foundry-tweaks" })` (logging, cached setting reads, feature checks following the shared Debug Mode) and `api.attachHudPositioning(element)` (keeps a floating banner centered on the visible canvas).
@@ -286,6 +314,8 @@ Hooks.once("niksTweaks.register", (api) => {
 * **Automated Animations**: Ghost token preview (Dynamic Token Rings included) for teleport presets.
 * **Boss Loot FX (BLFX)**: The same teleport banner and ghost preview replace BLFX's destination crosshair. Optional opacity for all BLFX animations.
 * **Sequencer**: Templates fade while a Sequencer animation plays on them.
+* **RPG Damage Numbers**: Hide NPC Damage & Healing Numbers also hides its numbers on NPC tokens for players.
+* **Cautious Gamemaster's Pack**: The Typing Indicator, Chat Speaker Modes, Hide Messages from Hidden Tokens, Hide NPC Damage & Healing Numbers and Disable Token Ring Flashes are based on its features (MIT license, by Shoyu Vanilla and Alan Davies) and do the same job, so they are locked in the dashboard while it is active. Its settings are not copied over. Its chat commands (`/desc`, `/as`) are not included.
 * **Nik's DnD5e Tweaks**: Requires this module from 14.70.0 on and adds its settings to the dashboard. With an older Nik's DnD5e Tweaks active, this module stays inactive (and tells the GM to update), so no feature runs twice.
 
 ---

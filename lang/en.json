@@ -5,6 +5,10 @@
   "NFT.ClearTargets.ButtonTitleGM": "Clear All Targets (All Players)",
   "NFT.ClearTargets.ButtonTitlePlayer": "Clear My Targets",
 
+  "NFT.TypingIndicator.One": "{user} is typing…",
+  "NFT.TypingIndicator.Two": "{user1} and {user2} are typing…",
+  "NFT.TypingIndicator.Many": "{user1}, {user2} and {count} more are typing…",
+
   "NFT.FolderCopyMove.Copy": "Copy to Folder…",
   "NFT.FolderCopyMove.Move": "Move to Folder…",
   "NFT.FolderCopyMove.CopyTitle": "Copy {name} to Folder",

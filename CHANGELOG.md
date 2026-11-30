@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.26.0] - 2026-11-30
+### Added
+- **Typing Indicator**: Shows "Name is typing…" above the chat input while others write a chat message. It also shows with the sidebar collapsed and in the chat pop-out, and the chat log doesn't jump when it appears. Whispers and private, self or blind messages never show it. The GM can limit it to GMs; players can turn it off for themselves. On by default.
+- **Chat Speaker Modes**: Decide who typed chat messages speak as, separately for the GM and for players: Default, Disable GM speaking as PC (GM only), Force in-character, Always out-of-character, or Use assigned character when in-character. Rolls and item or ability cards are never changed. The GM's default is Disable GM speaking as PC, so a message typed while a player character's token is selected no longer comes from that character; players stay on Default.
+- **Hide Messages from Hidden Tokens**: Rolls, cards and chat messages the GM creates for a hidden token are whispered to the GMs; in-character messages become out-of-character messages from the GM. On by default.
+- **Hide NPC Damage & Healing Numbers**: Players don't see the floating damage and healing numbers over tokens no player owns (damage, healing or both). Works with RPG Damage Numbers too, and with Nik's DnD5e Tweaks also hides the token ring flash. Off by default.
+- **Disable Token Ring Flashes**: Personal setting to stop dynamic token rings from flashing on your screen. Off by default.
+- These features are based on Cautious Gamemaster's Pack and are locked while it is active, so nothing runs twice. Its settings are not copied over.
+
 ## [14.25.2] - 2026-11-30
 ### Changed
 - **Foundry 14.371**: Verified with Foundry 14.371. Nothing else changes.

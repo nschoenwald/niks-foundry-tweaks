@@ -111,6 +111,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableTypingIndicator",
+                            introduced: "14.26.0",
+                            pairedWith: "enableTypingIndicator",
+                            name: "Typing Indicator",
+                            hint: "Shows who is typing a chat message, and tells the others when you type. Turn it off to do neither (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableClearSceneToggles",
                             introduced: "14.3.0",
                             pairedWith: "enableClearSceneToggles",
@@ -229,6 +239,18 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "client"
+                        },
+                        {
+                            key: "clientDisableTokenRingFlash",
+                            introduced: "14.26.0",
+                            docs: "disable-token-ring-flashes",
+                            keywords: ["dynamic token ring", "flash", "photosensitive", "accessibility", "blink"],
+                            name: "Disable Token Ring Flashes",
+                            hint: "Dynamic token rings no longer flash on your screen, whether for damage, healing, targeting or anything else. For softer flashes instead of none, use Foundry's Photosensitive Mode in Configure Settings.",
+                            type: "Boolean",
+                            default: false,
+                            scope: "client",
+                            unavailableWith: "cgmp"
                         }
                     ]
                 }
@@ -465,6 +487,77 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableTypingIndicator",
+                            introduced: "14.26.0",
+                            docs: "typing-indicator",
+                            keywords: ["typing", "chat", "notification", "is typing"],
+                            name: "Typing Indicator",
+                            hint: "Shows \"Name is typing…\" above the chat input while others write a chat message. Nothing is shown while someone writes a whisper or a private, self or blind message. Players can turn it off for themselves.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "cgmp"
+                        },
+                        {
+                            key: "typingIndicatorPlayersSee",
+                            introduced: "14.26.0",
+                            name: "Players See Who Is Typing",
+                            hint: "When off, only GMs see the typing indicator. Players' typing is still shown to the GMs.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableTypingIndicator"
+                        },
+                        {
+                            key: "gmSpeakerMode",
+                            introduced: "14.26.0",
+                            docs: "chat-speaker-modes",
+                            keywords: ["speaker", "in character", "out of character", "IC", "OOC", "speak as", "token selected"],
+                            name: "GM Speaker Mode",
+                            hint: "Who the GM's typed chat messages speak as. Disable GM speaking as PC: a message typed while a player character's token is selected comes from the GM instead. Force in-character: messages come from your assigned character, even out-of-character ones. Always out-of-character: messages always come from you, never from a token. Use assigned character when in-character: in-character messages come from your assigned character instead of the selected token. Rolls and cards are never changed.",
+                            type: "Select",
+                            default: "disableGmAsPc",
+                            choices: [
+                                { value: "default", label: "Default" },
+                                { value: "disableGmAsPc", label: "Disable GM speaking as PC" },
+                                { value: "forceInCharacter", label: "Force in-character" },
+                                { value: "alwaysOoc", label: "Always out-of-character" },
+                                { value: "assignedWhenInCharacter", label: "Use assigned character when in-character" }
+                            ],
+                            scope: "world",
+                            unavailableWith: "cgmp"
+                        },
+                        {
+                            key: "playerSpeakerMode",
+                            introduced: "14.26.0",
+                            docs: "chat-speaker-modes",
+                            keywords: ["speaker", "in character", "out of character", "IC", "OOC", "speak as", "assigned character"],
+                            name: "Player Speaker Mode",
+                            hint: "Who players' typed chat messages speak as. Force in-character: messages come from their assigned character, even out-of-character ones. Always out-of-character: messages always come from the player, never from a token. Use assigned character when in-character: in-character messages come from their assigned character instead of the selected token. Rolls and cards are never changed.",
+                            type: "Select",
+                            default: "default",
+                            choices: [
+                                { value: "default", label: "Default" },
+                                { value: "forceInCharacter", label: "Force in-character" },
+                                { value: "alwaysOoc", label: "Always out-of-character" },
+                                { value: "assignedWhenInCharacter", label: "Use assigned character when in-character" }
+                            ],
+                            scope: "world",
+                            unavailableWith: "cgmp"
+                        },
+                        {
+                            key: "enableHiddenTokenMessages",
+                            introduced: "14.26.0",
+                            docs: "hide-messages-from-hidden-tokens",
+                            keywords: ["hidden token", "blind", "whisper", "secret", "roll", "invisible"],
+                            name: "Hide Messages from Hidden Tokens",
+                            hint: "Rolls, cards and chat messages the GM creates for a hidden token are whispered to the GMs. In-character messages become out-of-character messages from the GM instead (the GM probably forgot to deselect the token). Messages the GM already whispered to someone keep their recipients.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "cgmp"
                         }
                     ]
                 }
@@ -504,6 +597,33 @@ export function getSettingsSchema() {
                             default: false,
                             scope: "world",
                             requiresReload: true
+                        },
+                        {
+                            key: "enableHideNpcHpNumbers",
+                            introduced: "14.26.0",
+                            docs: "hide-npc-damage--healing-numbers",
+                            keywords: ["scrolling text", "damage numbers", "floating numbers", "HP", "hit points", "NPC", "monster", "RPG Damage Numbers", "token ring"],
+                            name: "Hide NPC Damage & Healing Numbers",
+                            hint: "Players don't see the floating damage and healing numbers over tokens that no player owns, so they can't tell how hurt a monster is. Also covers RPG Damage Numbers, and with Nik's DnD5e Tweaks the damage and healing flash of dynamic token rings. GMs still see everything.",
+                            type: "Boolean",
+                            default: false,
+                            scope: "world",
+                            unavailableWith: "cgmp"
+                        },
+                        {
+                            key: "hideNpcHpNumbersMode",
+                            introduced: "14.26.0",
+                            name: "Numbers to Hide",
+                            hint: "Which numbers players don't see on NPC tokens. Temporary hit points count as healing.",
+                            type: "Select",
+                            default: "both",
+                            choices: [
+                                { value: "both", label: "Damage and healing" },
+                                { value: "damage", label: "Damage only" },
+                                { value: "healing", label: "Healing only" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableHideNpcHpNumbers"
                         }
                     ]
                 },

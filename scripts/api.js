@@ -45,6 +45,11 @@
  * `{ status: "ok"|"drift"|"error", differences }`. `syncCheck.checkUsers(userIds?)` (GM) asks connected users to do
  * the same and resolves their status by user id (API_VERSION 4, see `sync-check.js`).
  *
+ * `hideNpcHpNumbers.shouldHide(tokenDocument, kind)`: whether this client should not show a damage or healing effect
+ * (`kind`: "damage" | "healing") on that token, per Hide NPC Damage & Healing Numbers (false for GMs, player-owned
+ * tokens, or with the feature off). For system effects that reveal the same information as the numbers, such as
+ * dnd5e's token ring flash (API_VERSION 6, see `hide-npc-hp-numbers.js`).
+ *
  * Bump `API_VERSION` when something here changes in a way add-ons must know about.
  *
  * @introduced v14.0.0
@@ -52,6 +57,7 @@
  * @updated v14.9.0 (API_VERSION 3: `teleportTargeting` picker and extension)
  * @updated v14.17.0 (API_VERSION 4: `syncCheck`)
  * @updated v14.19.0 (API_VERSION 5: feature-first dashboard, `homeTab` setting option)
+ * @updated v14.26.0 (API_VERSION 6: `hideNpcHpNumbers.shouldHide`)
  */
 import { createContext } from "./utils/create-context.js";
 import { attachHudPositioning } from "./utils/hud-position-helper.js";
@@ -62,9 +68,10 @@ import {
 import { NiksTweaksSettingsApp } from "./settings-app.js";
 import { isTeleportTargetingActive, pickTeleportDestination } from "./features/canvas-tokens/autoanimations-teleport-ui.js";
 import { checkSync, requestSyncCheck } from "./features/utilities/sync-check.js";
+import { shouldHideHpNumber } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
 
 /** Version of the add-on contract. */
-export const API_VERSION = 5;
+export const API_VERSION = 6;
 
 /**
  * Build the API object.
@@ -99,6 +106,10 @@ export function createApi() {
         syncCheck: {
             check: () => checkSync(),
             checkUsers: (userIds) => requestSyncCheck(userIds)
+        },
+        // Hide NPC Damage & Healing Numbers
+        hideNpcHpNumbers: {
+            shouldHide: (tokenDocument, kind) => shouldHideHpNumber(tokenDocument, kind)
         }
     };
 }
