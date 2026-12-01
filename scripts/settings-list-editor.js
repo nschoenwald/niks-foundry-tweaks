@@ -6,6 +6,7 @@
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks, added there in v14.49.1)
  * @updated v14.4.0 (Optional dropdown per entry: settings with `listChoices` store entries as "name" or "name=choice")
  * @updated v14.26.1 (Add button disabled until a name is typed, instead of silently doing nothing)
+ * @updated v14.26.2 (Add button state set only by script, so a cached older script can't leave it disabled; state also synced on keyup and change)
  */
 
 /**
@@ -156,6 +157,9 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
     _onRender(context, options) {
         const input = this.#input;
         input?.addEventListener("input", () => this.#renderEntries());
+        // Some browsers / input methods skip "input" for certain edits: keep the Add button in sync anyway
+        input?.addEventListener("keyup", () => this.#syncAddButton());
+        input?.addEventListener("change", () => this.#syncAddButton());
         input?.addEventListener("keydown", (event) => {
             if (event.key !== "Enter") return;
             event.preventDefault();
@@ -183,6 +187,19 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
     }
 
     /**
+     * Enable the Add button only while the input holds a name. The template leaves it enabled and only this
+     * sets the state, so a browser running a cached older script never ends up with a dead button (issue #31).
+     */
+    #syncAddButton() {
+        const addBtn = this.element?.querySelector(".nft-list-editor-add-btn");
+        if (!addBtn) return;
+        addBtn.disabled = !(this.#input?.value ?? "").replaceAll(",", "").trim();
+        addBtn.title = addBtn.disabled
+            ? "Type a name in the field first, then click Add."
+            : "Add entry (Enter). Separate several entries with commas.";
+    }
+
+    /**
      * Rebuild the entry rows, filtered by the current input text.
      */
     #renderEntries() {
@@ -193,14 +210,7 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
         const emptyEl = root.querySelector(".nft-list-editor-empty");
         const query = (this.#input?.value ?? "").trim().toLocaleLowerCase();
 
-        // Add needs a typed name: an enabled button that ignored empty clicks looked broken (issue #31)
-        const addBtn = root.querySelector(".nft-list-editor-add-btn");
-        if (addBtn) {
-            addBtn.disabled = !query.replaceAll(",", "").trim();
-            addBtn.title = addBtn.disabled
-                ? "Type a name in the field first, then click Add."
-                : "Add entry (Enter). Separate several entries with commas.";
-        }
+        this.#syncAddButton();
 
         // Several comma-separated entries in the input are an "add" in progress, not a filter.
         const filter = query.includes(",") ? "" : query;
@@ -266,7 +276,11 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
     #addFromInput() {
         const input = this.#input;
         const added = parseListValue(input?.value ?? "");
-        if (!added.length) return;
+        if (!added.length) {
+            this.#syncAddButton();
+            input?.focus();
+            return;
+        }
 
         const keyOf = e => splitListEntry(e).name.toLocaleLowerCase();
         const existing = new Map(this.#entries.map(e => [keyOf(e), e]));

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.26.2] - 2026-12-01
+### Fixed
+- **List editor**: The Add button could stay greyed out after typing a name (only Enter worked). It now turns on as soon as you type.
+
 ## [14.26.1] - 2026-12-01
 ### Fixed
 - **List editor**: The Add button in list editors (for example Template Exceptions in Nik's DnD5e Tweaks) looked clickable while the name field was empty, but did nothing. It is now greyed out until you type a name, and the field says "Type a name to add or search…".
