@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.27.0] - 2026-12-01
+### Added
+- **Multi-Token Status & Movement**: With several tokens selected, a status effect or movement action picked in the Token HUD applies to all of them. Every selected token gets the same state as the one whose HUD you used, so tokens that started out different end up the same. Movement actions skip tokens that can't use them. On by default.
+- **Movement Action Text**: When a token's movement action changes, its name floats up from the token (Fly upwards in light blue, Burrow downwards in brown, and so on), only for tokens you can see. Players can turn it off for themselves. On by default.
+- Both are based on Multi Token Status and are locked while it is active. Unlike it, a click in the status palette that changes nothing (or only an exhaustion level) no longer causes the next unrelated effect, such as one from a spell, to be copied to every selected token.
+
+### Changed
+- **Copy & Move to Folder**, **Compact File Picker**, **Delayed Disconnect Warning**: Players no longer have a personal switch for these; the GM's setting applies to everyone. Players who had turned one off get it back.
+- **Disable Token Ring Flashes**: Removed. Dynamic token rings flash again for everyone who had turned it on.
+
 ## [14.26.2] - 2026-12-01
 ### Fixed
 - **List editor**: The Add button could stay greyed out after typing a name (only Enter worked). It now turns on as soon as you type.

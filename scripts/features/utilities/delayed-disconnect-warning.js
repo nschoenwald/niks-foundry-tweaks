@@ -61,7 +61,7 @@ export function initDelayedDisconnectWarning() {
 function _onNotify(wrapped, message, type, options) {
     if (_bypass || (typeof message !== "string")) return wrapped(message, type, options);
 
-    if ((message === DISCONNECT_MESSAGE) && isFeatureActive("enableDelayedDisconnectWarning", "clientEnableDelayedDisconnectWarning")) {
+    if ((message === DISCONNECT_MESSAGE) && isFeatureActive("enableDelayedDisconnectWarning")) {
         const delayMs = _getDelayMs();
         if (delayMs <= 0) return wrapped(message, type, options);
         if (_pendingTimer) clearTimeout(_pendingTimer);

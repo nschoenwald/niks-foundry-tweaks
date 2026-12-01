@@ -21,7 +21,7 @@ const FILE_PICKER = "foundry.applications.apps.FilePicker";
 let _patched = false;
 
 function _active() {
-    return isFeatureActive("enableCompactFilePicker", "clientEnableCompactFilePicker");
+    return isFeatureActive("enableCompactFilePicker");
 }
 
 function _getState() {

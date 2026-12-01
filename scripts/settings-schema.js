@@ -131,16 +131,6 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
-                            key: "clientEnableDelayedDisconnectWarning",
-                            introduced: "14.6.0",
-                            pairedWith: "enableDelayedDisconnectWarning",
-                            name: "Delayed Disconnect Warning",
-                            hint: "Only shows the lost connection warning on your screen when the connection stays lost for a few seconds (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
-                        },
-                        {
                             key: "clientEnableFilePickerThumbnails",
                             introduced: "14.13.0",
                             pairedWith: "enableFilePickerThumbnails",
@@ -160,26 +150,6 @@ export function getSettingsSchema() {
                             default: 1024,
                             scope: "client",
                             parentKey: "clientEnableFilePickerThumbnails"
-                        },
-                        {
-                            key: "clientEnableCompactFilePicker",
-                            introduced: "14.10.0",
-                            pairedWith: "enableCompactFilePicker",
-                            name: "Compact File Picker",
-                            hint: "Uses the compact, resizable file picker with the small tiles view on your screen (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
-                        },
-                        {
-                            key: "clientEnableFolderCopyMove",
-                            introduced: "14.4.0",
-                            pairedWith: "enableFolderCopyMove",
-                            name: "Copy & Move to Folder",
-                            hint: "Shows Copy to Folder and Move to Folder in the right-click menu of sidebar documents on your screen (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
                         },
                         {
                             key: "clientEnableExpandFoldersForPlayers",
@@ -241,16 +211,14 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
-                            key: "clientDisableTokenRingFlash",
-                            introduced: "14.26.0",
-                            docs: "disable-token-ring-flashes",
-                            keywords: ["dynamic token ring", "flash", "photosensitive", "accessibility", "blink"],
-                            name: "Disable Token Ring Flashes",
-                            hint: "Dynamic token rings no longer flash on your screen, whether for damage, healing, targeting or anything else. For softer flashes instead of none, use Foundry's Photosensitive Mode in Configure Settings.",
+                            key: "clientEnableMovementActionText",
+                            introduced: "14.27.0",
+                            pairedWith: "enableMovementActionText",
+                            name: "Movement Action Text",
+                            hint: "Shows the name of a token's new movement action floating up from it on your screen (if enabled by the GM).",
                             type: "Boolean",
-                            default: false,
-                            scope: "client",
-                            unavailableWith: "cgmp"
+                            default: true,
+                            scope: "client"
                         }
                     ]
                 }
@@ -356,7 +324,7 @@ export function getSettingsSchema() {
                             docs: "compact-file-picker",
                             keywords: ["file picker", "image browser", "tiles", "favorites", "resize"],
                             name: "Compact File Picker",
-                            hint: "Makes the file picker resizable (it remembers its size) and less tall: tabs, bucket, search and display mode buttons, and upload and selected file each take one row, and favorites show one line until you hover over them. Adds a Small Tiles view with tiles two thirds the size of the regular ones. Players can turn it off for themselves.",
+                            hint: "Makes the file picker resizable (it remembers its size) and less tall: tabs, bucket, search and display mode buttons, and upload and selected file each take one row, and favorites show one line until you hover over them. Adds a Small Tiles view with tiles two thirds the size of the regular ones.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -367,7 +335,7 @@ export function getSettingsSchema() {
                             docs: "copy--move-to-folder",
                             keywords: ["folder", "sidebar", "right-click", "duplicate", "compendium"],
                             name: "Copy & Move to Folder",
-                            hint: "Adds Copy to Folder and Move to Folder to the right-click menu of scenes, actors, items, journals, roll tables, cards, playlists and macros in the sidebar, and of entries in unlocked compendiums. Both open a list of the directory's folders. A copy keeps its name in another folder and is called \"Copy of …\" in the same folder. Players can use it on documents they own, and can turn it off for themselves.",
+                            hint: "Adds Copy to Folder and Move to Folder to the right-click menu of scenes, actors, items, journals, roll tables, cards, playlists and macros in the sidebar, and of entries in unlocked compendiums. Both open a list of the directory's folders. A copy keeps its name in another folder and is called \"Copy of …\" in the same folder. Players can use it on documents they own.",
                             type: "Boolean",
                             default: true,
                             scope: "world"
@@ -599,6 +567,30 @@ export function getSettingsSchema() {
                             requiresReload: true
                         },
                         {
+                            key: "enableMultiTokenHud",
+                            introduced: "14.27.0",
+                            docs: "multi-token-status--movement",
+                            keywords: ["Token HUD", "status effect", "condition", "movement action", "multiple tokens", "selected tokens", "Multi Token Status"],
+                            name: "Multi-Token Status & Movement",
+                            hint: "With several tokens selected, a status effect or movement action picked in the Token HUD applies to all of them. Each token gets the same state as the one whose HUD you used, so tokens that started out different end up the same.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "multistatus"
+                        },
+                        {
+                            key: "enableMovementActionText",
+                            introduced: "14.27.0",
+                            docs: "movement-action-text",
+                            keywords: ["movement action", "fly", "swim", "burrow", "climb", "scrolling text", "floating text"],
+                            name: "Movement Action Text",
+                            hint: "When a token's movement action changes (Walk, Fly, Swim, Burrow…), its name floats up from the token for everyone who can see it. Follows Foundry's Scrolling Status Text setting. Players can turn it off for themselves.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "multistatus"
+                        },
+                        {
                             key: "enableHideNpcHpNumbers",
                             introduced: "14.26.0",
                             docs: "hide-npc-damage--healing-numbers",
@@ -754,7 +746,7 @@ export function getSettingsSchema() {
                             docs: "delayed-disconnect-warning",
                             keywords: ["connection", "disconnect", "reconnect", "lost connection", "notification", "error"],
                             name: "Delayed Disconnect Warning",
-                            hint: "Only shows the \"You have lost connection to the server\" warning when the connection stays lost for a few seconds (set below). Short drops that reconnect right away show neither the warning nor the \"connection re-established\" message. Players can turn it off for themselves.",
+                            hint: "Only shows the \"You have lost connection to the server\" warning when the connection stays lost for a few seconds (set below). Short drops that reconnect right away show neither the warning nor the \"connection re-established\" message.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

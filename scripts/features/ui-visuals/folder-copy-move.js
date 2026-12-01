@@ -31,7 +31,7 @@ export function initFolderCopyMove() {
  * @returns {boolean}
  */
 function _active() {
-    return isFeatureActive("enableFolderCopyMove", "clientEnableFolderCopyMove");
+    return isFeatureActive("enableFolderCopyMove");
 }
 
 /**

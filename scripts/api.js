@@ -25,6 +25,9 @@
  * - `hidePrivateGMRolls`: `{ isRoll?: (message) => boolean }`
  * - `autoAddTokensToCombat`: `{ skipToken?: (tokenDocument) => boolean }`
  * - `carolingianHarmony`: `{ combatantClass?: (combatant) => string|null }`
+ * - `multiTokenStatus`: `{ skipStatus?: (statusId, event) => boolean, applyStatus?: ({ actor, statusId, active, overlay,
+ *   event }) => any }` (`applyStatus` returns null/undefined/false to leave the actor to core's `toggleStatusEffect`;
+ *   anything else, awaited if a Promise, means the add-on applied it; since 14.27.0, no API_VERSION change)
  * - `teleportTargeting`: `{ getTeleportInfo?: ({ sourceToken, source }) => { range?: number|null, itemName?: string } | null }`
  *   (range in scene units for teleports whose module doesn't tell it, e.g. BLFX; API_VERSION 3)
  *

@@ -50,8 +50,8 @@ System-independent quality-of-life tweaks for **Foundry VTT (v14)**, and the hom
 | **[Actor Directory Disposition Dots](#actor-directory-disposition-dots)** | UI & Visuals | ✅ Enabled | No |
 | **[Sidebar Multi-line Names](#sidebar-multi-line-names)** | UI & Visuals | ✅ Enabled | No |
 | **[Expand Sidebar Folders for Players](#expand-sidebar-folders-for-players)** | UI & Visuals | ✅ Enabled | Yes |
-| **[Copy & Move to Folder](#copy--move-to-folder)** | UI & Visuals | ✅ Enabled | Yes |
-| **[Compact File Picker](#compact-file-picker)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Copy & Move to Folder](#copy--move-to-folder)** | UI & Visuals | ✅ Enabled | No |
+| **[Compact File Picker](#compact-file-picker)** | UI & Visuals | ✅ Enabled | No |
 | **[File Picker Thumbnails](#file-picker-thumbnails)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Sync Browser Tab Title](#sync-browser-tab-title)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Toolbar Limitation](#toolbar-limitation)** | UI & Visuals | ✅ Enabled | Yes |
@@ -59,14 +59,15 @@ System-independent quality-of-life tweaks for **Foundry VTT (v14)**, and the hom
 | **[Carolingian UI Theme Harmony](#carolingian-ui-theme-harmony)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Clear Targets Token Control Button](#clear-targets-token-control-button)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Disable Underground Token Hiding](#disable-underground-token-hiding)** | Canvas & Tokens | ❌ Disabled | No |
+| **[Multi-Token Status & Movement](#multi-token-status--movement)** | Canvas & Tokens | ✅ Enabled | No |
+| **[Movement Action Text](#movement-action-text)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Hide NPC Damage & Healing Numbers](#hide-npc-damage--healing-numbers)** | Canvas & Tokens | ❌ Disabled | No |
-| **[Disable Token Ring Flashes](#disable-token-ring-flashes)** | Canvas & Tokens | ❌ Disabled | Personal only |
 | **[Enhanced Teleport Targeting UI](#enhanced-teleport-targeting-ui-automated-animations-blfx)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Fade Templates During Animations](#fade-templates-during-animations)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Boss Loot FX Animation Opacity](#boss-loot-fx-animation-opacity)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Auto-Add Tokens to Combat](#auto-add-tokens-to-combat)** | Combat Flow | ✅ Enabled | No |
 | **[Auto-Unpause When Logging In](#auto-unpause-when-logging-in)** | Utilities | ❌ Disabled | Yes (GM) |
-| **[Delayed Disconnect Warning](#delayed-disconnect-warning)** | Utilities | ✅ Enabled | Yes |
+| **[Delayed Disconnect Warning](#delayed-disconnect-warning)** | Utilities | ✅ Enabled | No |
 | **[Sync Check](#sync-check)** | Utilities | ✅ Enabled | No |
 | **[Debug Mode](#debug-mode)** | Utilities | ❌ Disabled | No |
 
@@ -135,7 +136,7 @@ Adds **Copy to Folder…** and **Move to Folder…** to the right-click menu of 
 - **Copy** creates a copy in the chosen folder, like Duplicate. In another folder the copy keeps its name; in the same folder it is called "Copy of …".
 - Players see the entries for documents they own (Copy also needs permission to create that kind of document). In compendiums, only the GM sees them, and only while the compendium is unlocked. The entries only appear when the directory has folders.
 
-The GM can turn the feature off; players can turn it off for themselves.
+The GM can turn the feature off.
 
 ### Compact File Picker
 Fits more files into Foundry's file picker (the Image Browser and the other file and folder pickers):
@@ -149,7 +150,7 @@ Fits more files into Foundry's file picker (the Image Browser and the other file
 
 See also [File Picker Thumbnails](#file-picker-thumbnails), which makes folders with many large images much faster.
 
-The GM can turn the feature off; players can turn it off for themselves.
+The GM can turn the feature off.
 
 ### File Picker Thumbnails
 Foundry's file picker shows every image at full size and lets the browser shrink it, so a folder of large portraits or maps downloads and decodes megabytes of images just to show small tiles. With this feature, the Tiles, Small Tiles and Thumbnails views show real thumbnails instead:
@@ -183,11 +184,14 @@ Adds a dedicated crosshair button to the canvas Token Controls toolbar, position
 ### Disable Underground Token Hiding
 Prevents tokens with negative elevation from disappearing behind the scene background layer.
 
+### Multi-Token Status & Movement
+With several tokens selected, a status effect or movement action picked in the Token HUD applies to all of them, like Foundry already does for the combat toggle and the level. Every selected token gets the state of the token whose HUD you used (on, off, or on as an overlay with right-click), so tokens that started out different end up the same. Tokens of the same actor are changed once, and a movement action skips tokens that can't use it (e.g. Fly without a flying speed). Only applies when the token whose HUD you opened is itself selected. With Nik's DnD5e Tweaks, exhaustion goes up or down one level on every selected token, and Concentrating only changes the HUD's token.
+
+### Movement Action Text
+When a token's movement action changes (Walk, Fly, Swim, Burrow, …), its name floats up from the token, colored and moving in the action's direction (Fly upwards in light blue, Burrow downwards in brown). Only shown for tokens you can see on the scene you're viewing, and only while Foundry's **Scrolling Status Text** setting is on. Players can turn it off for themselves.
+
 ### Hide NPC Damage & Healing Numbers
 Players don't see the floating damage and healing numbers over tokens that no player owns, so they can't read a monster's hit points from them. **Numbers to Hide** picks damage, healing or both (default both; temporary hit points count as healing). Other floating text, such as status effects, still shows. Also covers **RPG Damage Numbers**, and with Nik's DnD5e Tweaks the damage and healing flash of dynamic token rings. GMs see everything as before. Changes apply right away.
-
-### Disable Token Ring Flashes
-Personal setting: dynamic token rings no longer flash on your screen, whether for damage, healing, targeting or anything else. For softer flashes instead of none, use Foundry's own **Photosensitive Mode** in Configure Settings.
 
 ### Enhanced Teleport Targeting UI (Automated Animations, BLFX)
 Improves teleport destination picking (*Misty Step*, *Dimension Door*) for Automated Animations teleport presets and Boss Loot FX (BLFX) teleports:
@@ -220,7 +224,7 @@ Tokens created or dragged onto a scene while that scene has a combat are added t
 Per-user GM setting to automatically unpause the world upon login (**Always**, **When no players connected**, or **Never**).
 
 ### Delayed Disconnect Warning
-Foundry shows "You have lost connection to the server" the moment the connection drops, followed by "Server connection re-established" a second later on a short hiccup. With this feature the warning only appears when the connection stays lost for a few seconds: 5 by default, adjustable from 0 to 60 with **Disconnect Warning Delay (Seconds)**. Drops that reconnect sooner show neither message. Longer outages behave as in core (warning, then the page reloads once the connection is back). Foundry reloads the page whenever a reconnect takes 5 seconds or longer, so with a longer delay such a reload can happen without any warning. Players can turn it off for themselves.
+Foundry shows "You have lost connection to the server" the moment the connection drops, followed by "Server connection re-established" a second later on a short hiccup. With this feature the warning only appears when the connection stays lost for a few seconds: 5 by default, adjustable from 0 to 60 with **Disconnect Warning Delay (Seconds)**. Drops that reconnect sooner show neither message. Longer outages behave as in core (warning, then the page reloads once the connection is back). Foundry reloads the page whenever a reconnect takes 5 seconds or longer, so with a longer delay such a reload can happen without any warning.
 
 ### Sync Check
 Every change in Foundry (an effect added, HP lost, a token moved) goes through the server, which passes it on to everyone connected. Someone who is disconnected at that moment never receives it, and Foundry doesn't send it again later. When a connection is lost for 5 seconds or longer, Foundry reloads the page once it is back, which catches up. After a shorter drop it doesn't, so that player can keep seeing an outdated state, e.g. an effect only they still see, or one everyone else sees but they don't.
@@ -300,6 +304,7 @@ Hooks.once("niksTweaks.register", (api) => {
 * Reuse core's tab and section ids to place settings next to related ones, or add your own tab (give it an `order`; core uses 0, 10, 20, 30 and 100 for Utilities & Debug).
 * Extensions core reads: `contextMenuStyling` (`deleteLabels`, `duplicateLabels`, `violetLabels`: i18n keys of menu entries), `hidePrivateGMRolls` (`isRoll(message)`), `autoAddTokensToCombat` (`skipToken(tokenDocument)`), `carolingianHarmony` (`combatantClass(combatant)`), `readableTextSize` (`chat: true` when your stylesheet covers chat cards).
 * Sync Check: `api.syncCheck.check()` compares this client with the server; `api.syncCheck.checkUsers(userIds?)` (GM) asks connected users to do the same.
+* Multi-Token Status & Movement: extension `multiTokenStatus` with `skipStatus(statusId, event)` (true leaves the other selected tokens alone for that status) and `applyStatus({ actor, statusId, active, overlay, event })` (return anything but null/undefined/false, a Promise is awaited, when you applied the status to that actor yourself; otherwise core calls `actor.toggleStatusEffect(statusId, { active, overlay })`).
 * Hide NPC Damage & Healing Numbers (API_VERSION 6): `api.hideNpcHpNumbers.shouldHide(tokenDocument, "damage" | "healing")` tells whether this client should not show a damage or healing effect on that token. Use it for system effects that give away the same information as the numbers (Nik's DnD5e Tweaks: the token ring flash).
 * List settings (`list: true`, a comma-separated String) open the list editor. Add `choicePicker` to pick entries from known options instead: `{ getGroups: () => [{ label, value?, choices: [{ value, label, img?, children? }] }], mode?: "hide" | "select" | (readValue) => …, normalize?: (entry) => value|null, noun?, resetTitle? }`. `"hide"` shows eye icons (stored values are hidden), `"select"` checkboxes; a `mode` function gets `readValue(settingKey)` for the dashboard's unsaved value of another setting. Groups with a `value` get an "All …" toggle, and options under a picked group or option show as included. Entries that match no option are kept. Needs 14.7.0 (`api.API_VERSION` 2); older versions show the list editor.
 * Teleport picker (API_VERSION 3): `api.teleportTargeting.isActive()` and `await api.teleportTargeting.pickDestination({ sourceToken, itemName?, range?, checkCollision?, customImg?, customImgScale? })` → `{ x, y, rotation, distance, center }` (top-left `x`/`y`), `null` when cancelled, `undefined` when it couldn't start. Extension `teleportTargeting`: `{ getTeleportInfo: ({ sourceToken, source }) => ({ range, itemName }) }` supplies range (scene units) and name for BLFX teleports.
@@ -315,7 +320,8 @@ Hooks.once("niksTweaks.register", (api) => {
 * **Boss Loot FX (BLFX)**: The same teleport banner and ghost preview replace BLFX's destination crosshair. Optional opacity for all BLFX animations.
 * **Sequencer**: Templates fade while a Sequencer animation plays on them.
 * **RPG Damage Numbers**: Hide NPC Damage & Healing Numbers also hides its numbers on NPC tokens for players.
-* **Cautious Gamemaster's Pack**: The Typing Indicator, Chat Speaker Modes, Hide Messages from Hidden Tokens, Hide NPC Damage & Healing Numbers and Disable Token Ring Flashes are based on its features (MIT license, by Shoyu Vanilla and Alan Davies) and do the same job, so they are locked in the dashboard while it is active. Its settings are not copied over. Its chat commands (`/desc`, `/as`) are not included.
+* **Multi Token Status**: Multi-Token Status & Movement and Movement Action Text are based on it (MIT license, by Alan Davies) and do the same job, so they are locked in the dashboard while it is active.
+* **Cautious Gamemaster's Pack**: The Typing Indicator, Chat Speaker Modes, Hide Messages from Hidden Tokens and Hide NPC Damage & Healing Numbers are based on its features (MIT license, by Shoyu Vanilla and Alan Davies) and do the same job, so they are locked in the dashboard while it is active. Its settings are not copied over. Its chat commands (`/desc`, `/as`) are not included.
 * **Nik's DnD5e Tweaks**: Requires this module from 14.70.0 on and adds its settings to the dashboard. With an older Nik's DnD5e Tweaks active, this module stays inactive (and tells the GM to update), so no feature runs twice.
 
 ---

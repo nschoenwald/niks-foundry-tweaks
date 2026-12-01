@@ -31,7 +31,8 @@ import { initAutoanimationsTeleportUI } from "./features/canvas-tokens/autoanima
 import { initTemplateFadeDuringAnimations, updateTemplateFade } from "./features/canvas-tokens/template-fade-during-animations.js";
 import { initBlfxAnimationOpacity } from "./features/canvas-tokens/blfx-animation-opacity.js";
 import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
-import { initDisableTokenRingFlash } from "./features/canvas-tokens/disable-token-ring-flash.js";
+import { initMultiTokenHud } from "./features/canvas-tokens/multi-token-hud.js";
+import { initMovementActionText } from "./features/canvas-tokens/movement-action-text.js";
 import { initAutoAddTokensToCombat } from "./features/combat/auto-add-tokens-to-combat.js";
 
 // Utilities and patches
@@ -163,16 +164,6 @@ Hooks.once("init", () => {
         onChange: () => updateClearSceneToggles()
     });
 
-    game.settings.register(MODULE_ID, "clientEnableCompactFilePicker", {
-        name: "Compact File Picker (Personal)",
-        hint: "Uses the compact, resizable file picker (if enabled by the GM).",
-        scope: "client",
-        config: false,
-        type: Boolean,
-        default: true,
-        onChange: () => initCompactFilePicker()
-    });
-
     game.settings.register(MODULE_ID, "clientEnableFilePickerThumbnails", {
         name: "File Picker Thumbnails (Personal)",
         hint: "Shows small cached thumbnails in the file picker (if enabled by the GM).",
@@ -201,15 +192,6 @@ Hooks.once("init", () => {
         default: {}
     });
 
-    game.settings.register(MODULE_ID, "clientEnableFolderCopyMove", {
-        name: "Copy & Move to Folder (Personal)",
-        hint: "Shows Copy to Folder and Move to Folder in the right-click menu of sidebar documents (if enabled by the GM).",
-        scope: "client",
-        config: false,
-        type: Boolean,
-        default: true
-    });
-
     game.settings.register(MODULE_ID, "clientEnableExpandFoldersForPlayers", {
         name: "Expand Sidebar Folders (Personal)",
         hint: "Starts with all folders in the sidebar open (if enabled by the GM).",
@@ -218,15 +200,6 @@ Hooks.once("init", () => {
         type: Boolean,
         default: true,
         onChange: () => updateExpandFoldersForPlayers()
-    });
-
-    game.settings.register(MODULE_ID, "clientEnableDelayedDisconnectWarning", {
-        name: "Delayed Disconnect Warning (Personal)",
-        hint: "Only shows the lost connection warning when the connection stays lost for a few seconds (if enabled by the GM).",
-        scope: "client",
-        config: false,
-        type: Boolean,
-        default: true
     });
 
     game.settings.register(MODULE_ID, "clientEnableAutoanimationsTeleportUI", {
@@ -273,13 +246,13 @@ Hooks.once("init", () => {
         onChange: () => updateTypingIndicator()
     });
 
-    game.settings.register(MODULE_ID, "clientDisableTokenRingFlash", {
-        name: "Disable Token Ring Flashes (Personal)",
-        hint: "Dynamic token rings no longer flash on your screen (damage, healing, targeting).",
+    game.settings.register(MODULE_ID, "clientEnableMovementActionText", {
+        name: "Movement Action Text (Personal)",
+        hint: "Shows the name of a token's new movement action floating up from it (if enabled by the GM).",
         scope: "client",
         config: false,
         type: Boolean,
-        default: false
+        default: true
     });
 
     game.settings.register(MODULE_ID, "clientReadableTextSize", {
@@ -454,6 +427,24 @@ Hooks.once("init", () => {
         type: String,
         default: "both",
         choices: { both: "both", damage: "damage", healing: "healing" },
+        restricted: true
+    });
+
+    game.settings.register(MODULE_ID, "enableMultiTokenHud", {
+        name: "Multi-Token Status & Movement",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: true,
+        restricted: true
+    });
+
+    game.settings.register(MODULE_ID, "enableMovementActionText", {
+        name: "Movement Action Text",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: true,
         restricted: true
     });
 
@@ -776,6 +767,10 @@ Hooks.once("init", () => {
             label: "Cautious Gamemaster's Pack",
             isActive: () => ["CautiousGamemastersPack", "cautious-gamemasters-pack-2"]
                 .some(id => game.modules.get(id)?.active)
+        },
+        multistatus: {
+            label: "Multi Token Status",
+            isActive: () => Boolean(game.modules.get("multistatus")?.active)
         }
     });
 
@@ -819,7 +814,8 @@ Hooks.once("setup", () => {
     initBlfxAnimationOpacity();
     initClearTargets();
     initHideNpcHpNumbers();
-    initDisableTokenRingFlash();
+    initMultiTokenHud();
+    initMovementActionText();
 
     // Utilities and fixes
     initAutoUnpauseOnLogin();
