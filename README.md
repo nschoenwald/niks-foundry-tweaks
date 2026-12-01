@@ -61,6 +61,7 @@ System-independent quality-of-life tweaks for **Foundry VTT (v14)**, and the hom
 | **[Disable Underground Token Hiding](#disable-underground-token-hiding)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Multi-Token Status & Movement](#multi-token-status--movement)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Movement Action Text](#movement-action-text)** | Canvas & Tokens | ✅ Enabled | Yes |
+| **[Reveal Observable Tokens](#reveal-observable-tokens)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Hide NPC Damage & Healing Numbers](#hide-npc-damage--healing-numbers)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Enhanced Teleport Targeting UI](#enhanced-teleport-targeting-ui-automated-animations-blfx)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Fade Templates During Animations](#fade-templates-during-animations)** | Canvas & Tokens | ✅ Enabled | Yes |
@@ -189,6 +190,9 @@ With several tokens selected, a status effect or movement action picked in the T
 
 ### Movement Action Text
 When a token's movement action changes (Walk, Fly, Swim, Burrow, …), its name floats up from the token, colored and moving in the action's direction (Fly upwards in light blue, Burrow downwards in brown). Only shown for tokens you can see on the scene you're viewing, and only while Foundry's **Scrolling Status Text** setting is on. Players can turn it off for themselves.
+
+### Reveal Observable Tokens
+Players always see the tokens of actors they have Observer or Owner permission for (such as a companion, a familiar or another player's character), even where their own vision doesn't reach. Tokens they couldn't see otherwise get a hatched overlay, so it's clear they are only shown because of the permission. **Required Permission** picks "Observer or Owner" (default) or "Owner only". Tokens the GM has hidden, tokens on other levels and tokens filtered out stay hidden, and a token seen through a detection mode (tremorsense, see invisibility) keeps that mode's look. GMs see everything as before. Changes apply right away.
 
 ### Hide NPC Damage & Healing Numbers
 Players don't see the floating damage and healing numbers over tokens that no player owns, so they can't read a monster's hit points from them. **Numbers to Hide** picks damage, healing or both (default both; temporary hit points count as healing). Other floating text, such as status effects, still shows. Also covers **RPG Damage Numbers**, and with Nik's DnD5e Tweaks the damage and healing flash of dynamic token rings. GMs see everything as before. Changes apply right away.
@@ -321,6 +325,7 @@ Hooks.once("niksTweaks.register", (api) => {
 * **Sequencer**: Templates fade while a Sequencer animation plays on them.
 * **RPG Damage Numbers**: Hide NPC Damage & Healing Numbers also hides its numbers on NPC tokens for players.
 * **Multi Token Status**: Multi-Token Status & Movement and Movement Action Text are based on it (MIT license, by Alan Davies) and do the same job, so they are locked in the dashboard while it is active.
+* **Reveal Observable Tokens**: Reveal Observable Tokens is based on it (MIT license, by dev7355608) and does the same job, so it is locked in the dashboard while that module is active.
 * **Cautious Gamemaster's Pack**: The Typing Indicator, Chat Speaker Modes, Hide Messages from Hidden Tokens and Hide NPC Damage & Healing Numbers are based on its features (MIT license, by Shoyu Vanilla and Alan Davies) and do the same job, so they are locked in the dashboard while it is active. Its settings are not copied over. Its chat commands (`/desc`, `/as`) are not included.
 * **Nik's DnD5e Tweaks**: Requires this module from 14.70.0 on and adds its settings to the dashboard. With an older Nik's DnD5e Tweaks active, this module stays inactive (and tells the GM to update), so no feature runs twice.
 

@@ -591,6 +591,32 @@ export function getSettingsSchema() {
                             unavailableWith: "multistatus"
                         },
                         {
+                            key: "enableRevealObservableTokens",
+                            introduced: "14.28.0",
+                            docs: "reveal-observable-tokens",
+                            keywords: ["vision", "visibility", "observer", "owner", "permission", "fog", "hidden", "companion", "familiar", "hatched"],
+                            name: "Reveal Observable Tokens",
+                            hint: "Players always see the tokens of actors they can observe, even where their vision doesn't reach. Tokens they couldn't see otherwise are hatched. Tokens hidden by the GM stay hidden.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "reveal-observable-tokens"
+                        },
+                        {
+                            key: "revealObservableTokensLevel",
+                            introduced: "14.28.0",
+                            name: "Required Permission",
+                            hint: "The permission a player needs on the actor for its tokens to be revealed.",
+                            type: "Select",
+                            default: "OBSERVER",
+                            choices: [
+                                { value: "OBSERVER", label: "Observer or Owner" },
+                                { value: "OWNER", label: "Owner only" }
+                            ],
+                            scope: "world",
+                            parentKey: "enableRevealObservableTokens"
+                        },
+                        {
                             key: "enableHideNpcHpNumbers",
                             introduced: "14.26.0",
                             docs: "hide-npc-damage--healing-numbers",

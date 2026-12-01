@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.28.0] - 2026-12-01
+### Added
+- **Reveal Observable Tokens**: Players always see the tokens of actors they can observe (or, if you choose, only those they own), even where their vision doesn't reach. Tokens they couldn't see otherwise are hatched. Tokens you have hidden stay hidden. Based on Reveal Observable Tokens and locked while it is active. Unlike it, a token seen through tremorsense or see invisibility keeps its outline, the token no longer shows twice while its Token Config is open, and the setting applies without a reload. On by default.
+
 ## [14.27.0] - 2026-12-01
 ### Added
 - **Multi-Token Status & Movement**: With several tokens selected, a status effect or movement action picked in the Token HUD applies to all of them. Every selected token gets the same state as the one whose HUD you used, so tokens that started out different end up the same. Movement actions skip tokens that can't use them. On by default.

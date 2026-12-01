@@ -33,6 +33,7 @@ import { initBlfxAnimationOpacity } from "./features/canvas-tokens/blfx-animatio
 import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
 import { initMultiTokenHud } from "./features/canvas-tokens/multi-token-hud.js";
 import { initMovementActionText } from "./features/canvas-tokens/movement-action-text.js";
+import { initRevealObservableTokens, refreshRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
 import { initAutoAddTokensToCombat } from "./features/combat/auto-add-tokens-to-combat.js";
 
 // Utilities and patches
@@ -448,6 +449,27 @@ Hooks.once("init", () => {
         restricted: true
     });
 
+    game.settings.register(MODULE_ID, "enableRevealObservableTokens", {
+        name: "Reveal Observable Tokens",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: true,
+        restricted: true,
+        onChange: () => refreshRevealObservableTokens()
+    });
+
+    game.settings.register(MODULE_ID, "revealObservableTokensLevel", {
+        name: "Reveal Observable Tokens: Permission",
+        scope: "world",
+        config: false,
+        type: String,
+        default: "OBSERVER",
+        choices: { OBSERVER: "OBSERVER", OWNER: "OWNER" },
+        restricted: true,
+        onChange: () => refreshRevealObservableTokens()
+    });
+
     game.settings.register(MODULE_ID, "enableActorDispositionColors", {
         name: "Actor Directory Disposition Dots",
         hint: "Adds a colored dot next to each actor name in the Actors sidebar to indicate their default token disposition (Friendly, Neutral, Hostile, or Secret).",
@@ -771,6 +793,10 @@ Hooks.once("init", () => {
         multistatus: {
             label: "Multi Token Status",
             isActive: () => Boolean(game.modules.get("multistatus")?.active)
+        },
+        "reveal-observable-tokens": {
+            label: "Reveal Observable Tokens",
+            isActive: () => Boolean(game.modules.get("reveal-observable-tokens")?.active)
         }
     });
 
@@ -816,6 +842,7 @@ Hooks.once("setup", () => {
     initHideNpcHpNumbers();
     initMultiTokenHud();
     initMovementActionText();
+    initRevealObservableTokens();
 
     // Utilities and fixes
     initAutoUnpauseOnLogin();
