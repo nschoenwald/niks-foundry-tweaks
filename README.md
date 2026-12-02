@@ -304,6 +304,7 @@ Hooks.once("niksTweaks.register", (api) => {
 ```
 
 * Register the settings themselves with `game.settings.register` as usual; the schema only describes how the dashboard shows them.
+* `Select` entries list their options as `choices: [{ value, label }]`. Since 14.28.1 the `{ value: label }` object that `game.settings.register` takes is accepted too and converted.
 * Your module doesn't need its own Configure Settings entry: the dashboard opens from Nik's Foundry Tweaks. If you want one anyway, register a menu with `type: api.SettingsApp` under the key `settingsDashboard` (it then shows the "N new" count too).
 * Reuse core's tab and section ids to place settings next to related ones, or add your own tab (give it an `order`; core uses 0, 10, 20, 30 and 100 for Utilities & Debug).
 * Extensions core reads: `contextMenuStyling` (`deleteLabels`, `duplicateLabels`, `violetLabels`: i18n keys of menu entries), `hidePrivateGMRolls` (`isRoll(message)`), `autoAddTokensToCombat` (`skipToken(tokenDocument)`), `carolingianHarmony` (`combatantClass(combatant)`), `readableTextSize` (`chat: true` when your stylesheet covers chat cards).

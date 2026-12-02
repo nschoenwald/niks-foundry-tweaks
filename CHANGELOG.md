@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.28.1] - 2026-12-02
+### Fixed
+- **Settings Dashboard**: The Configure window no longer fails to open when an add-on module (such as Nik's DnD5e Tweaks 14.133.0 and later) describes a dropdown setting in a format the dashboard didn't expect.
+
 ## [14.28.0] - 2026-12-01
 ### Added
 - **Reveal Observable Tokens**: Players always see the tokens of actors they can observe (or, if you choose, only those they own), even where their vision doesn't reach. Tokens they couldn't see otherwise are hatched. Tokens you have hidden stay hidden. Based on Reveal Observable Tokens and locked while it is active. Unlike it, a token seen through tremorsense or see invisibility keeps its outline, the token no longer shows twice while its Token Config is open, and the setting applies without a reload. On by default.

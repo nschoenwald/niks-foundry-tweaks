@@ -12,6 +12,7 @@
  * (labels, predicates) through `extend(featureId, data)`.
  *
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks 14.69.0)
+ * @updated v14.28.1 (Select `choices` given as an object are converted to the array form)
  */
 
 /** @type {Map<string, {id: string, title: string, docsUrl: string, badge: string}>} */
@@ -82,6 +83,20 @@ function qualify(moduleId, key) {
 }
 
 /**
+ * Dashboard choices are `[{ value, label }]`. Also accept the `{ value: label }` object that
+ * `game.settings.register` uses, so one add-on entry in that form can't break the whole dashboard.
+ * @param {*} choices
+ * @returns {{value: string, label: string}[]}
+ */
+function normalizeChoices(choices) {
+    if (Array.isArray(choices)) return choices;
+    if (choices && (typeof choices === "object")) {
+        return Object.entries(choices).map(([value, label]) => ({ value, label: String(label) }));
+    }
+    return [];
+}
+
+/**
  * Add a module's schema. Tabs and sections with the same id as existing ones are merged into them; the first
  * registration keeps its label, icon, description and `order`. Tabs are shown by `order` (core: Personal
  * Preferences 0, UI & Visuals 10, Canvas & Tokens 20, Combat Flow 30, Utilities & Debug 100).
@@ -105,6 +120,7 @@ export function registerSettings(moduleId, schema) {
             for (const data of secData.settings ?? []) {
                 const entry = {
                     ...data,
+                    ...(("choices" in data) ? { choices: normalizeChoices(data.choices) } : {}),
                     module: moduleId,
                     settingKey: data.key,
                     key: qualify(moduleId, data.key),
