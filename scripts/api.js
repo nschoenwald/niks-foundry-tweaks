@@ -53,6 +53,10 @@
  * tokens, or with the feature off). For system effects that reveal the same information as the numbers, such as
  * dnd5e's token ring flash (API_VERSION 6, see `hide-npc-hp-numbers.js`).
  *
+ * `patchDeletedTokenRegionExit(behaviorType)`: the fix of "Region Effects on Deleted Tokens" for a system's own copy of
+ * core's Apply Active Effect region behavior: its token-exit handler is skipped for deleted unlinked tokens. Returns
+ * whether the handler is patched (API_VERSION 7, see `fix-region-effect-deleted-token.js`).
+ *
  * Bump `API_VERSION` when something here changes in a way add-ons must know about.
  *
  * @introduced v14.0.0
@@ -61,6 +65,7 @@
  * @updated v14.17.0 (API_VERSION 4: `syncCheck`)
  * @updated v14.19.0 (API_VERSION 5: feature-first dashboard, `homeTab` setting option)
  * @updated v14.26.0 (API_VERSION 6: `hideNpcHpNumbers.shouldHide`)
+ * @updated v14.29.0 (API_VERSION 7: `patchDeletedTokenRegionExit`)
  */
 import { createContext } from "./utils/create-context.js";
 import { attachHudPositioning } from "./utils/hud-position-helper.js";
@@ -72,9 +77,10 @@ import { NiksTweaksSettingsApp } from "./settings-app.js";
 import { isTeleportTargetingActive, pickTeleportDestination } from "./features/canvas-tokens/autoanimations-teleport-ui.js";
 import { checkSync, requestSyncCheck } from "./features/utilities/sync-check.js";
 import { shouldHideHpNumber } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
+import { patchDeletedTokenRegionExit } from "./features/patches/fix-region-effect-deleted-token.js";
 
 /** Version of the add-on contract. */
-export const API_VERSION = 6;
+export const API_VERSION = 7;
 
 /**
  * Build the API object.
@@ -113,6 +119,9 @@ export function createApi() {
         // Hide NPC Damage & Healing Numbers
         hideNpcHpNumbers: {
             shouldHide: (tokenDocument, kind) => shouldHideHpNumber(tokenDocument, kind)
-        }
+        },
+        // Region Effects on Deleted Tokens, for a system's copy of the Apply Active Effect behavior
+        patchDeletedTokenRegionExit
+
     };
 }

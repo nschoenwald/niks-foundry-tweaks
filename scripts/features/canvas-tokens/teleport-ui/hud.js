@@ -3,6 +3,7 @@
  * Part of the feature in `../autoanimations-teleport-ui.js`.
  *
  * @introduced v14.24.0 (split out of autoanimations-teleport-ui.js)
+ * @updated v14.29.0 (Range badge text is translatable)
  */
 
 /**
@@ -111,10 +112,10 @@ export function updateHudVisuals(hud, { distance, range, isValid, inRange, isBlo
         badge.innerHTML = `<i class="fa-solid fa-location-dot"></i><span>${text}</span>`;
     } else if (!inRange) {
         badge.className = "nft-teleport-status-badge out-of-range";
-        badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${text} (Out of Range)</span>`;
+        badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${game.i18n.format("NFT.Teleport.OutOfRange", { distance: text })}</span>`;
     } else if (isBlocked) {
         badge.className = "nft-teleport-status-badge blocked";
-        badge.innerHTML = `<i class="fa-solid fa-ban"></i><span>Path Blocked</span>`;
+        badge.innerHTML = `<i class="fa-solid fa-ban"></i><span>${game.i18n.localize("NFT.Teleport.PathBlocked")}</span>`;
     }
 }
 

@@ -8,8 +8,10 @@
  * @updated v14.17.0 (checks against the server, message only on confirmed differences, GM check, API)
  * @updated v14.18.0 (Sync Now: players can repair actors, items and effects without reloading)
  * @updated v14.22.0 (checks after the tab was in the background run at most every 5 minutes)
+ * @updated v14.29.0 (socket router)
  */
 import { MODULE_ID, getSetting, debug, log } from "../../context.js";
+import { registerSocketHandlers } from "../../utils/socket-router.js";
 
 /**
  * Sync Check
@@ -518,7 +520,7 @@ function _showSummary(results) {
  * @param {object} data
  * @param {string} senderId  Set by the server
  */
-export function onSyncCheckSocket(data, senderId) {
+function onSyncCheckSocket(data, senderId) {
     if (data?.action === "syncCheckReply") {
         _pendingRequests.get(data.requestId)?.(senderId, data.status);
         return;
@@ -529,6 +531,8 @@ export function onSyncCheckSocket(data, senderId) {
         game.socket.emit(`module.${MODULE_ID}`, { action: "syncCheckReply", requestId: data.requestId, status }, { recipients: [senderId] });
     });
 }
+
+registerSocketHandlers("Sync Check", ["syncCheckRequest", "syncCheckReply"], onSyncCheckSocket);
 
 /* -------------------------------------------- */
 /*  Setup                                       */

@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.29.0] - 2026-12-06
+### Changed
+- **Requirements**: Needs Foundry VTT 14.371 or newer. The fixes for the token resource bar and for canvas performance on Macs are removed, since Foundry fixed both in 14.370 and 14.371.
+- **Settings Dashboard**: Saving many changes at once is faster, and the reload prompt now appears once instead of after each setting.
+- **Typing Indicator**: When players can't see who is typing, their typing status is only sent to the GM.
+- **Teleport Targeting**: The "Out of Range" and "Path Blocked" labels are translated.
+
+### Fixed
+- **Settings Migration**: If moving settings over from an older version fails, the GM gets an error message and it is tried again at the next start, instead of being silently marked as done.
+
 ## [14.28.1] - 2026-12-02
 ### Fixed
 - **Settings Dashboard**: The Configure window no longer fails to open when an add-on module (such as Nik's DnD5e Tweaks 14.133.0 and later) describes a dropdown setting in a format the dashboard didn't expect.

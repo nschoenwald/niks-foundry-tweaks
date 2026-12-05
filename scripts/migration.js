@@ -11,6 +11,7 @@
  * - The old values are left in place, so going back to an older Nik's DnD5e Tweaks still works.
  *
  * @introduced v14.0.0
+ * @updated v14.29.0 (a failed world migration is reported and retried at the next start instead of stopping `ready`)
  */
 import { MODULE_ID, log } from "./context.js";
 
@@ -102,6 +103,17 @@ function _readSourceLastSeen(store) {
  * Copy world- and user-scoped settings. Runs once per world, on the active GM, during `ready`.
  */
 export async function migrateWorldSettings() {
+    try {
+        await _migrateWorldSettings();
+    } catch (err) {
+        // The version stays unchanged, so the next start tries again
+        console.error(`${MODULE_ID} | Settings migration from Nik's DnD5e Tweaks failed`, err);
+        ui.notifications.error("NFT.Migration.Failed", { localize: true });
+    }
+}
+
+/** @see migrateWorldSettings */
+async function _migrateWorldSettings() {
     if ((game.settings.get(MODULE_ID, "migrationVersion") ?? 0) >= MIGRATION_VERSION) return;
 
     const storage = game.settings.storage.get("world");

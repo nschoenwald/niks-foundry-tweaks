@@ -5,6 +5,7 @@
  *
  * @introduced v14.21.0
  * @updated niks-dnd5e-tweaks v14.115.4 (first shipped there for core's and D&D 5e's behavior)
+ * @updated v14.29.0 (`api.patchDeletedTokenRegionExit` applies the same fix to a system's own copy of the behavior)
  */
 import { MODULE_ID, log } from "../../context.js";
 
@@ -23,7 +24,7 @@ import { MODULE_ID, log } from "../../context.js";
  * Linked tokens keep the handler, because the world actor still carries the effect and it must be removed.
  * The handler lives in the behavior type's static `events` object (dispatched by `RegionBehavior#_handleRegionEvent`
  * through `system.constructor.events[name]`), so that entry is wrapped. Systems with their own copy of the behavior
- * patch it in their add-on (niks-dnd5e-tweaks: `dnd5e.applyActiveEffect`).
+ * hand it to `api.patchDeletedTokenRegionExit` (niks-dnd5e-tweaks: `dnd5e.applyActiveEffect`).
  */
 const PATCHED = Symbol(`${MODULE_ID}.deletedTokenExit`);
 
@@ -37,16 +38,29 @@ function _isDeletedUnlinkedToken(event) {
     return !!token && !token.actorLink && !!token.parent && !token.parent.tokens?.has(token.id);
 }
 
-export function initFixRegionEffectDeletedToken() {
-    const events = CONFIG.RegionBehavior?.dataModels?.applyActiveEffect?.events;
+/**
+ * Skip a behavior type's token-exit handler for deleted unlinked tokens. Exposed as
+ * `api.patchDeletedTokenRegionExit(behaviorType)` for systems with their own copy of the behavior.
+ * @param {typeof foundry.data.regionBehaviors.RegionBehaviorType} behaviorType
+ * @returns {boolean}  Whether the handler is patched now (also true when it already was).
+ */
+export function patchDeletedTokenRegionExit(behaviorType) {
+    const events = behaviorType?.events;
     const exit = CONST.REGION_EVENTS.TOKEN_EXIT;
     const original = events?.[exit];
-    if ((typeof original !== "function") || original[PATCHED]) return;
+    if (typeof original !== "function") return false;
+    if (original[PATCHED]) return true;
     const wrapped = async function(event) {
         if (_isDeletedUnlinkedToken(event)) return;
         return original.call(this, event);
     };
     wrapped[PATCHED] = true;
     events[exit] = wrapped;
-    log("Fix: Region Effects on Deleted Tokens | Patched the Apply Active Effect behavior.");
+    return true;
+}
+
+export function initFixRegionEffectDeletedToken() {
+    if (patchDeletedTokenRegionExit(CONFIG.RegionBehavior?.dataModels?.applyActiveEffect)) {
+        log("Fix: Region Effects on Deleted Tokens | Patched the Apply Active Effect behavior.");
+    }
 }

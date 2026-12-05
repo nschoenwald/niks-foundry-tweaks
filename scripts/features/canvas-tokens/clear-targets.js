@@ -16,8 +16,10 @@
  * @updated niks-dnd5e-tweaks v14.41.1
  * @updated v14.21.1 (socket messages are checked against the sender id from the server)
  * @updated v14.24.1 (removed V13 array / jQuery handling)
+ * @updated v14.29.0 (socket router, one clearing routine)
  */
 import { MODULE_ID, debug, log, isFeatureActive } from "../../context.js";
+import { registerSocketHandlers } from "../../utils/socket-router.js";
 
 /**
  * Helper to identify core target selection tool ("target" / "CONTROLS.TargetSelect").
@@ -104,6 +106,23 @@ export function initClearTargets() {
 }
 
 /**
+ * Clear the targets of every user on this client: this user's through the TokenLayer API (which broadcasts the
+ * user activity), the others' locally, then refresh any target indicator that is left.
+ */
+function _clearAllTargetsLocally() {
+    canvas.tokens.setTargets([]);
+    for (const user of game.users) {
+        if (user !== game.user) user._onUpdateTokenTargets([]);
+    }
+    for (const token of canvas.tokens.placeables) {
+        if (!(token.targeted?.size > 0)) continue;
+        token.targeted.clear();
+        token.renderFlags.set({ refreshTarget: true });
+        if (token.hasActiveHUD) token.layer.hud.render();
+    }
+}
+
+/**
  * Clear targets for the active user. If the user is a GM, clears targets for all users
  * locally and broadcasts a socket message to all connected clients.
  *
@@ -113,39 +132,16 @@ export function initClearTargets() {
 export function clearTargets({ broadcast = true } = {}) {
     if (!canvas.ready || !canvas.tokens) return;
 
-    if (game.user.isGM) {
-        debug("Clear Targets | GM clearing all targets across all users");
-
-        // 1. Clear GM's own targets via Foundry V14 TokenLayer API (broadcasts userActivity)
-        canvas.tokens.setTargets([]);
-
-        // 2. Clear all other users' targets on this client
-        for (const user of game.users) {
-            if (user === game.user) continue;
-            user._onUpdateTokenTargets([]);
-        }
-
-        // 3. Ensure any lingering placeable target indicators are fully cleared and refreshed
-        for (const token of canvas.tokens.placeables) {
-            if (token.targeted?.size > 0) {
-                token.targeted.clear();
-                token.renderFlags.set({ refreshTarget: true });
-                if (token.hasActiveHUD) token.layer.hud.render();
-            }
-        }
-
-        // 4. Broadcast to connected player clients via module socket
-        if (broadcast) {
-            game.socket.emit(`module.${MODULE_ID}`, {
-                action: "clearTargets",
-                senderId: game.user.id
-            });
-        }
-    } else {
+    if (!game.user.isGM) {
         debug("Clear Targets | Player clearing own targets");
-        // Clear own targets via Foundry V14 TokenLayer API (broadcasts userActivity to other clients)
+        // Broadcasts the user activity to the other clients
         canvas.tokens.setTargets([]);
+        return;
     }
+
+    debug("Clear Targets | GM clearing all targets across all users");
+    _clearAllTargetsLocally();
+    if (broadcast) game.socket.emit(`module.${MODULE_ID}`, { action: "clearTargets" });
 }
 
 /**
@@ -154,34 +150,15 @@ export function clearTargets({ broadcast = true } = {}) {
  * @param {object} data
  * @param {string} senderId  The sender's id, passed by the server (a `senderId` in the payload could be anyone's).
  */
-export function onClearTargetsSocket(data, senderId) {
-    if (data?.action !== "clearTargets") return;
-
-    // Security: Only accept clearTargets commands issued by a GM
+function _onClearTargetsSocket(data, senderId) {
+    // Only a GM may clear everyone's targets
     if (!game.users.get(senderId)?.isGM) {
         log(`Clear Targets | Ignored clearTargets socket message from non-GM user ${senderId}`);
         return;
     }
-
     debug("Clear Targets | Received clearTargets socket message from GM; clearing targets");
-
     if (!canvas.ready || !canvas.tokens) return;
-
-    // Clear own targets via Foundry V14 TokenLayer API
-    canvas.tokens.setTargets([]);
-
-    // Clear all other users' targets locally on this client
-    for (const user of game.users) {
-        if (user === game.user) continue;
-        user._onUpdateTokenTargets([]);
-    }
-
-    // Ensure placeables refresh target indicators
-    for (const token of canvas.tokens.placeables) {
-        if (token.targeted?.size > 0) {
-            token.targeted.clear();
-            token.renderFlags.set({ refreshTarget: true });
-            if (token.hasActiveHUD) token.layer.hud.render();
-        }
-    }
+    _clearAllTargetsLocally();
 }
+
+registerSocketHandlers("Clear Targets", ["clearTargets"], _onClearTargetsSocket);

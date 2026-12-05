@@ -6,7 +6,7 @@
 [![Latest Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-foundry-tweaks/latest/module.zip?label=latest%20downloads)](https://github.com/nschoenwald/niks-foundry-tweaks/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-foundry-tweaks/module.zip?label=total%20downloads)](https://github.com/nschoenwald/niks-foundry-tweaks/releases)
 
-System-independent quality-of-life tweaks for **Foundry VTT (v14)**, and the home of the **Nik's Tweaks settings dashboard**, which system modules like [Nik's DnD5e Tweaks](https://github.com/nschoenwald/niks-dnd5e-tweaks) share.
+System-independent quality-of-life tweaks for **Foundry VTT (v14, build 14.371 or newer)**, and the home of the **Nik's Tweaks settings dashboard**, which system modules like [Nik's DnD5e Tweaks](https://github.com/nschoenwald/niks-dnd5e-tweaks) share.
 
 ---
 
@@ -249,12 +249,10 @@ Enables diagnostic logging in the browser console, for this module and every Nik
 ## 🛠️ Silent Core Patches
 
 Patches are zero-configuration, always-on fixes for confirmed upstream Foundry bugs:
-* **Token Resource Bar Refresh**: Fixes an upstream Foundry VTT V14 core issue where the first HP change of an unlinked token in a session (e.g. via the Token HUD) did not visually update its resource bar. Only applies to Foundry 14.369 and lower (fixed upstream in 14.370).
 * **Placeables Sidebar Recovery**: Fixes an upstream Foundry VTT V14 core issue where one failed render of the Placeables sidebar's token list (for example caused by another module) pushed the sidebar to the left and broke it until reload, with the console error `Cannot read properties of null (reading 'replaceWith')`. The sidebar now recovers on its next update.
 * **Region Effects on Deleted Tokens**: Fixes an upstream Foundry VTT V14 core issue where deleting an unlinked token (such as a slain enemy) that stood in a region with an **Apply Active Effect** behavior showed the error "undefined id [...] does not exist in the EmbeddedCollection collection". Foundry tried to remove the effect from the token after it was already deleted. Unlinked tokens are now skipped there; linked tokens still lose the effect as before.
 * **File Picker Current File**: Fixes an upstream Foundry VTT V14 core issue where the file picker never highlighted the file that is currently set when it opens, e.g. a token's current image. The file is now marked (and scrolled to the middle of the list) until you pick another one. Turns itself off once Foundry fixes it.
 * **Unlinked Token Delta**: Works around an upstream Foundry VTT V14 core issue where damage and other changes to an unlinked token (such as a monster) were lost after a reload once the token got its first Active Effect, for example a status from the Token HUD or D&D 5e's automatic "Bloodied" at half HP. Tokens are now created with their own actor data from the start, as Foundry already does for tokens with a custom name. Applies to tokens placed while the module is active; tokens already on a scene are not covered.
-* **macOS Canvas Performance**: Fixes an upstream Foundry VTT V14 / PIXI issue ([#14967](https://github.com/foundryvtt/foundryvtt/issues/14967)) where canvas FPS on Macs dropped steeply as tokens were added to a scene (around 20 FPS at 80 tokens). Only applies on macOS and to Foundry 14.370 and lower (fixed upstream in 14.371); Windows and Linux are unaffected by the bug and left alone.
 
 ---
 
@@ -313,6 +311,7 @@ Hooks.once("niksTweaks.register", (api) => {
 * Hide NPC Damage & Healing Numbers (API_VERSION 6): `api.hideNpcHpNumbers.shouldHide(tokenDocument, "damage" | "healing")` tells whether this client should not show a damage or healing effect on that token. Use it for system effects that give away the same information as the numbers (Nik's DnD5e Tweaks: the token ring flash).
 * List settings (`list: true`, a comma-separated String) open the list editor. Add `choicePicker` to pick entries from known options instead: `{ getGroups: () => [{ label, value?, choices: [{ value, label, img?, children? }] }], mode?: "hide" | "select" | (readValue) => …, normalize?: (entry) => value|null, noun?, resetTitle? }`. `"hide"` shows eye icons (stored values are hidden), `"select"` checkboxes; a `mode` function gets `readValue(settingKey)` for the dashboard's unsaved value of another setting. Groups with a `value` get an "All …" toggle, and options under a picked group or option show as included. Entries that match no option are kept. Needs 14.7.0 (`api.API_VERSION` 2); older versions show the list editor.
 * Teleport picker (API_VERSION 3): `api.teleportTargeting.isActive()` and `await api.teleportTargeting.pickDestination({ sourceToken, itemName?, range?, checkCollision?, customImg?, customImgScale? })` → `{ x, y, rotation, distance, center }` (top-left `x`/`y`), `null` when cancelled, `undefined` when it couldn't start. Extension `teleportTargeting`: `{ getTeleportInfo: ({ sourceToken, source }) => ({ range, itemName }) }` supplies range (scene units) and name for BLFX teleports.
+* Region effect fix (API_VERSION 7): `api.patchDeletedTokenRegionExit(behaviorType)` applies the Region Effects on Deleted Tokens fix to another Apply Active Effect behavior type (a system's subclass with its own `_handleRegionEvent`), e.g. `CONFIG.RegionBehavior.dataModels["mysystem.applyActiveEffect"]`. Returns whether it patched.
 * Helpers: `api.createContext({ moduleId, label, debugNamespace: "niks-foundry-tweaks" })` (logging, cached setting reads, feature checks following the shared Debug Mode) and `api.attachHudPositioning(element)` (keeps a floating banner centered on the visible canvas).
 
 ---

@@ -68,6 +68,7 @@
   "NFT.Dashboard.UnsavedKeep": "Keep Editing",
   "NFT.Dashboard.SettingUnavailable": "That setting isn't available to you here.",
   "NFT.Dashboard.Saved": "Nik's Tweaks settings saved.",
+  "NFT.Migration.Failed": "Nik's Foundry Tweaks couldn't copy the settings from Nik's DnD5e Tweaks. It tries again at the next start; details are in the console (F12).",
   "NFT.Dashboard.ResetTitle": "Reset Settings to Default",
   "NFT.Dashboard.ResetConfirmAll": "Reset all <strong>Nik's Tweaks</strong> settings to their default values?",
   "NFT.Dashboard.ResetConfirmPersonal": "Reset your personal <strong>Nik's Tweaks</strong> preferences to their default values?",
@@ -79,5 +80,7 @@
   "NFT.Dashboard.ImportConfirm": "Found <strong>{count}</strong> settings in <em>{file}</em>. Import and apply them to your world now? Only settings of Nik's Tweaks modules are imported.",
   "NFT.Dashboard.ImportInvalid": "Invalid file: this is not a Nik's Tweaks settings export.",
   "NFT.Dashboard.Imported": "Imported {count} settings from {file}.",
-  "NFT.Dashboard.ImportFailed": "Could not read the settings file: {error}"
+  "NFT.Dashboard.ImportFailed": "Could not read the settings file: {error}",
+  "NFT.Teleport.OutOfRange": "{distance} (Out of Range)",
+  "NFT.Teleport.PathBlocked": "Path Blocked"
 }

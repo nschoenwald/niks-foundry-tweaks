@@ -11,12 +11,15 @@
  *     area (`ChatLog#_toggleNotifications`). The listener is bound to that element once, and the indicator follows it
  *     through the `renderChatInput` hook, so it also shows with the sidebar collapsed.
  *   - The indicator is positioned absolutely, so showing it never changes the height of the chat log.
- *   - Packets go through the module socket router in `main.js`, which passes the real sender id.
+ *   - Packets go through the module socket router, which passes the real sender id. When players may not see who is
+ *     typing, they go to the GMs only.
  *
  * @introduced v14.26.0
+ * @updated v14.29.0 (packets only go to users who may see them; socket router)
  */
 import { MODULE_ID, getSetting, isFeatureActive } from "../../context.js";
 import { getUnavailableWith } from "../../settings-registry.js";
+import { registerSocketHandlers } from "../../utils/socket-router.js";
 
 /** While typing, send a heartbeat this often. */
 const HEARTBEAT_MS = 2000;
@@ -74,7 +77,13 @@ function canSeeOthers() {
  * @param {boolean} typing
  */
 function emit(typing) {
-    game.socket.emit(`module.${MODULE_ID}`, { action: "typing", typing });
+    const data = { action: "typing", typing };
+    if (getSetting("typingIndicatorPlayersSee")) {
+        game.socket.emit(`module.${MODULE_ID}`, data);
+        return;
+    }
+    const recipients = game.users.filter(u => u.isGM && u.active && !u.isSelf).map(u => u.id);
+    if (recipients.length) game.socket.emit(`module.${MODULE_ID}`, data, { recipients });
 }
 
 /**
@@ -137,11 +146,11 @@ function onInput(event) {
 /* -------------------------------------------- */
 
 /**
- * Socket handler, called by the module socket router in `main.js`.
+ * Socket handler, called by the module socket router.
  * @param {{typing: boolean}} data
  * @param {string} senderId  The real sender, passed by the server.
  */
-export function onTypingSocket(data, senderId) {
+function onTypingSocket(data, senderId) {
     if (!senderId || (senderId === game.user.id)) return;
     if (!data?.typing) return removeUser(senderId);
     if (!canSeeOthers()) return;
@@ -241,3 +250,5 @@ export function initTypingIndicator() {
     const input = document.getElementById("chat-message");
     if (input) attach(input);
 }
+
+registerSocketHandlers("Typing Indicator", ["typing"], onTypingSocket);

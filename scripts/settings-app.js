@@ -50,12 +50,53 @@ function readOwn(key, fallback) {
 }
 
 /**
- * Store a dashboard entry's value.
- * @param {object} setting  Registry entry.
- * @param {*} value
+ * Store several settings at once.
+ *
+ * World and user settings with a plain type are written as one batch of Setting documents (one server request each
+ * for updates and creations) instead of one `game.settings.set` round trip per key. Their `onChange` handlers still
+ * run, from `Setting#_onUpdate` / `_onCreate`. Client settings, and settings typed with a DataField or DataModel
+ * (which need Foundry's own cleaning), go through `game.settings.set`.
+ *
+ * @param {{module: string, key: string, value: any}[]} changes
+ * @returns {Promise<{reload: boolean, worldReload: boolean}>}  Whether a changed setting needs a reload, and whether
+ *   one of them is world-scoped (then every client has to reload).
  */
-function writeSetting(setting, value) {
-    return game.settings.set(setting.module, setting.settingKey, value);
+async function writeSettings(changes) {
+    const updates = [];
+    const creates = [];
+    const single = [];
+    let reload = false;
+    let worldReload = false;
+    for (const { module, key, value } of changes) {
+        const config = game.settings.settings.get(`${module}.${key}`);
+        if (!config) continue;
+        if (config.requiresReload) {
+            reload = true;
+            if (config.scope !== "client") worldReload = true;
+        }
+        const typed = (config.type instanceof foundry.data.fields.DataField)
+            || foundry.utils.isSubclass(config.type, foundry.abstract.DataModel);
+        if ((config.scope === "client") || typed) {
+            single.push({ module, key, value });
+            continue;
+        }
+        const json = JSON.stringify(value === undefined ? config.default : value);
+        const current = game.settings.get(module, key, { document: true });
+        if (current?._id) updates.push({ _id: current.id, value: json });
+        else creates.push({ key: `${module}.${key}`, user: (config.scope === "user") ? game.userId : null, value: json });
+    }
+    if (updates.length) await CONFIG.Setting.documentClass.updateDocuments(updates);
+    if (creates.length) await CONFIG.Setting.documentClass.createDocuments(creates);
+    for (const { module, key, value } of single) await game.settings.set(module, key, value);
+    return { reload, worldReload };
+}
+
+/**
+ * Ask to reload after settings that need it changed. A world setting reloads every connected client.
+ * @param {{reload: boolean, worldReload: boolean}} result  From `writeSettings`.
+ */
+function confirmReload({ reload, worldReload }) {
+    if (reload) foundry.applications.settings.SettingsConfig.reloadConfirm({ world: worldReload });
 }
 
 /**
@@ -1275,8 +1316,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
      */
     static async #onSubmit(event, form, formData) {
         const canModify = game.user.can("SETTINGS_MODIFY");
-        let hasChanges = false;
-        let requiresReload = false;
+        const changes = [];
 
         // Iterate through all settings in schema
         for (const tab of NiksTweaksSettingsApp.SETTINGS_SCHEMA) {
@@ -1299,20 +1339,15 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                     if (formVal === undefined) continue;
 
                     const currentVal = readSetting(s, s.default);
-                    if (formVal !== currentVal) {
-                        await writeSetting(s, formVal);
-                        hasChanges = true;
-                        if (s.requiresReload) requiresReload = true;
-                    }
+                    if (formVal !== currentVal) changes.push({ module: s.module, key: s.settingKey, value: formVal });
                 }
             }
         }
 
-        if (hasChanges) {
+        if (changes.length) {
+            const result = await writeSettings(changes);
             ui.notifications.info("NFT.Dashboard.Saved", { localize: true });
-            if (requiresReload) {
-                foundry.applications.settings.SettingsConfig.reloadConfirm();
-            }
+            confirmReload(result);
         }
     }
 
@@ -1330,7 +1365,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
 
         if (!confirmed) return;
 
-        let requiresReload = false;
+        const changes = [];
         for (const tab of NiksTweaksSettingsApp.SETTINGS_SCHEMA) {
             for (const sec of tab.sections) {
                 for (const s of sec.settings) {
@@ -1338,18 +1373,14 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                     if (s.requiresModule && !game.modules.get(s.requiresModule)?.active) continue;
                     if (typeof s.condition === "function" && !s.condition()) continue;
                     const currentVal = readSetting(s, s.default);
-                    if (currentVal !== s.default) {
-                        await writeSetting(s, s.default);
-                        if (s.requiresReload) requiresReload = true;
-                    }
+                    if (currentVal !== s.default) changes.push({ module: s.module, key: s.settingKey, value: s.default });
                 }
             }
         }
 
+        const result = await writeSettings(changes);
         ui.notifications.info(canModify ? "NFT.Dashboard.ResetDoneAll" : "NFT.Dashboard.ResetDonePersonal", { localize: true });
-        if (requiresReload) {
-            foundry.applications.settings.SettingsConfig.reloadConfirm();
-        }
+        confirmReload(result);
 
         this.render();
     }
@@ -1447,8 +1478,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
 
             if (!confirmed) return;
 
-            let requiresReload = false;
-            let appliedCount = 0;
+            const changes = [];
 
             // Only settings shown in this dashboard can be imported: a file naming other modules (or core) must not
             // change their settings.
@@ -1457,23 +1487,16 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             for (const [moduleId, settings] of Object.entries(modules)) {
                 for (const [key, rawValue] of Object.entries(settings)) {
                     const entry = allowed.get(`${moduleId}.${key}`);
-                    const settingConfig = game.settings.settings.get(`${moduleId}.${key}`);
-                    if (!entry || !settingConfig) continue;
+                    if (!entry || !game.settings.settings.has(`${moduleId}.${key}`)) continue;
                     const value = coerceSettingValue(entry, entry.list ? normalizeListValue(rawValue) : rawValue);
                     if (value === undefined) continue;
-                    const current = game.settings.get(moduleId, key);
-                    if (current !== value) {
-                        await game.settings.set(moduleId, key, value);
-                        appliedCount++;
-                        if (settingConfig.requiresReload) requiresReload = true;
-                    }
+                    if (game.settings.get(moduleId, key) !== value) changes.push({ module: moduleId, key, value });
                 }
             }
 
-            ui.notifications.info(game.i18n.format("NFT.Dashboard.Imported", { count: appliedCount, file: file.name }));
-            if (requiresReload) {
-                foundry.applications.settings.SettingsConfig.reloadConfirm();
-            }
+            const result = await writeSettings(changes);
+            ui.notifications.info(game.i18n.format("NFT.Dashboard.Imported", { count: changes.length, file: file.name }));
+            confirmReload(result);
             this.render();
         } catch (err) {
             log("Failed to import settings file", err);
