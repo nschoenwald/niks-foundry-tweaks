@@ -86,8 +86,8 @@
         </div>
         <div class="nft-filter-bar" role="toolbar" aria-label="Show only">
             {{#each filters}}
-            <button type="button" class="nft-filter-chip" data-action="toggleFilter" data-filter="{{this.id}}" aria-pressed="false" data-tooltip="{{this.tooltip}}" hidden>
-                {{this.label}} <span class="nft-filter-count">0</span>
+            <button type="button" class="nft-filter-chip {{#if this.kind}}nft-filter-kind{{/if}} {{#if this.firstKind}}nft-filter-kind-first{{/if}}" data-action="toggleFilter" data-filter="{{this.id}}" aria-pressed="false" data-tooltip="{{this.tooltip}}" hidden>
+                {{#if this.icon}}<i class="{{this.icon}}" inert></i>{{/if}} {{this.label}} <span class="nft-filter-count">0</span>
             </button>
             {{/each}}
         </div>
@@ -124,13 +124,19 @@
 
                 {{#each this.sections}}
                 <div class="nft-section" data-section="{{this.id}}">
-                    <h3 class="nft-section-title"><span>{{this.title}}</span></h3>
+                    <h3 class="nft-section-title">
+                        <span>{{this.title}}</span>
+                        <button type="button" class="nft-link nft-section-toggle" data-action="toggleSection" data-section="{{this.id}}" hidden>
+                            <i class="fa-solid fa-toggle-off" inert></i> <span class="nft-section-toggle-label">Turn all off</span>
+                        </button>
+                    </h3>
                     {{#each this.features}}
                     <article class="nft-feature {{#if this.open}}nft-open{{/if}} {{#if this.unavailable}}nft-unavailable{{/if}}"
                              data-feature="{{this.key}}"
                              data-new="{{#if this.isNew}}true{{else}}false{{/if}}"
                              data-reload="{{#if this.requiresReload}}true{{else}}false{{/if}}"
                              data-search-text="{{this.searchText}}"
+                             data-kind="{{this.kind}}"
                              {{#if this.row}}data-row-key="{{this.row.key}}"{{/if}}
                              {{#if this.primaryKey}}data-primary="{{this.primaryKey}}"{{/if}}>
                         <div class="nft-feature-row">
@@ -144,6 +150,7 @@
                                     {{#if this.requiresReload}}<span class="nft-badge reload" data-tooltip="Takes effect after reloading">Needs reload</span>{{/if}}
                                     {{#if this.personalOnly}}{{#if @root.canModify}}<span class="nft-badge personal" data-tooltip="Each user sets this for their own screen">Just for you</span>{{/if}}{{/if}}
                                     <span class="nft-badge personal-off" data-tooltip="You turned this off for your own screen" hidden>Off for you</span>
+                                    {{#if this.kind}}<span class="nft-kind nft-kind-{{this.kind}}" data-tooltip="{{this.kindTooltip}}"><i class="{{this.kindIcon}}" inert></i> {{this.kindLabel}}</span>{{/if}}
                                     {{#if this.optionCount}}<span class="nft-option-count">{{this.optionCount}} {{#if (eq this.optionCount 1)}}option{{else}}options{{/if}}</span>{{/if}}
                                 </span>
                                 <span class="nft-feature-summary">{{this.summary}}</span>
@@ -205,7 +212,23 @@
 
     <footer class="nft-dashboard-footer">
         <div class="nft-footer-left">
-            <div class="nft-more-menu">
+            {{#if presets.length}}
+            <div class="nft-more-menu nft-preset-menu" data-menu="presets">
+                <button type="button" class="nft-btn secondary nft-more-toggle" data-action="togglePresets" aria-expanded="false" aria-haspopup="menu" data-tooltip="Fill in the main switches from a starting point. Nothing is stored until you save.">
+                    <i class="fa-solid fa-layer-group" inert></i> Presets
+                </button>
+                <div class="nft-more-pop nft-preset-pop" role="menu" hidden>
+                    <p class="nft-preset-intro">Switches every feature on or off by its kind. Options inside features stay as they are. Review, then Save.</p>
+                    {{#each presets}}
+                    <button type="button" role="menuitem" data-action="applyPreset" data-preset="{{this.id}}">
+                        <i class="{{this.icon}}" inert></i>
+                        <span class="nft-preset-text"><strong>{{this.label}}</strong><small>{{this.description}}</small></span>
+                    </button>
+                    {{/each}}
+                </div>
+            </div>
+            {{/if}}
+            <div class="nft-more-menu" data-menu="more">
                 <button type="button" class="nft-btn secondary nft-more-toggle" data-action="toggleMore" aria-expanded="false" aria-haspopup="menu">
                     <i class="fa-solid fa-ellipsis" inert></i> More
                 </button>

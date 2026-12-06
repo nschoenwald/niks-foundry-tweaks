@@ -9,6 +9,7 @@
  * `requiresModule`, `condition`, `list`, `statusPicker`, `choicePicker` (see `settings-choice-picker.js`).
  *
  * @introduced v14.0.0
+ * @updated v14.30.0 (every feature has a `kind`; Fixes section; speaker modes name their `offValue`)
  */
 import { getExtensions } from "./settings-registry.js";
 
@@ -163,6 +164,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableToolbarLimitation",
+                            kind: "interface",
                             introduced: "14.0.0",
                             homeTab: "uiVisuals",
                             docs: "toolbar-limitation",
@@ -238,6 +240,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableSceneNavName",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "sync-browser-tab-title",
                             keywords: ["browser title"],
@@ -249,6 +252,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableActorDispositionColors",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "actor-directory-disposition-dots",
                             keywords: ["friendly", "hostile", "neutral", "sidebar"],
@@ -260,6 +264,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "readableTextSize",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "readable-text-size",
                             keywords: ["font size", "accessibility", "bigger text", "line height"],
@@ -276,6 +281,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "readableTextSizeChat",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "readable-text-size",
                             name: "Readable Text Size in Chat Cards",
@@ -287,6 +293,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSidebarNameWrap",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "sidebar-multi-line-names",
                             keywords: ["long names", "sidebar"],
@@ -298,6 +305,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableExpandFoldersForPlayers",
+                            kind: "interface",
                             introduced: "14.25.0",
                             docs: "expand-sidebar-folders-for-players",
                             keywords: ["folder", "sidebar", "collapse", "open", "directory", "compendium"],
@@ -309,6 +317,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableFilePickerThumbnails",
+                            kind: "interface",
                             introduced: "14.13.0",
                             docs: "file-picker-thumbnails",
                             keywords: ["file picker", "image browser", "thumbnails", "performance", "s3"],
@@ -320,6 +329,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableCompactFilePicker",
+                            kind: "interface",
                             introduced: "14.10.0",
                             docs: "compact-file-picker",
                             keywords: ["file picker", "image browser", "tiles", "favorites", "resize"],
@@ -331,6 +341,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableFolderCopyMove",
+                            kind: "interface",
                             introduced: "14.4.0",
                             docs: "copy--move-to-folder",
                             keywords: ["folder", "sidebar", "right-click", "duplicate", "compendium"],
@@ -342,6 +353,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableClearSceneToggles",
+                            kind: "interface",
                             introduced: "14.3.0",
                             docs: "clearer-scene-control-toggles",
                             keywords: ["scene controls", "toolbar", "toggle", "snap to grid", "accessibility"],
@@ -364,6 +376,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableContextMenuStyling",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "context-menu-styling",
                             keywords: ["right-click", "delete"],
@@ -375,6 +388,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableCarolingianTheme",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "carolingian-ui-theme-harmony",
                             name: "Carolingian UI Theme Harmony",
@@ -393,6 +407,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableCleanSheetTitles",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "clean-sheet-window-titles",
                             keywords: ["window title"],
@@ -419,6 +434,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableSheetPopoutButton",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "sheet-pop-out-button",
                             name: "Sheet Pop-out Button",
@@ -435,18 +451,8 @@ export function getSettingsSchema() {
                     icon: "fa-solid fa-comments",
                     settings: [
                         {
-                            key: "enableChatScrollFix",
-                            introduced: "14.0.0",
-                            docs: "reliable-chat-log-auto-scroll",
-                            keywords: ["scroll", "chat log"],
-                            name: "Reliable Chat Log Auto-Scroll",
-                            hint: "Fixes the chat log failing to scroll completely to the bottom when new cards appear or expand. Keeps the chat log pinned during CSS transitions, asynchronous target resolution, collapsible tray toggles, and card updates.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world"
-                        },
-                        {
                             key: "enableHidePrivateGMRolls",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "hide-private-gm-rolls-from-players",
                             keywords: ["whisper", "blind roll", "secret roll"],
@@ -458,6 +464,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableTypingIndicator",
+                            kind: "interface",
                             introduced: "14.26.0",
                             docs: "typing-indicator",
                             keywords: ["typing", "chat", "notification", "is typing"],
@@ -480,6 +487,8 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "gmSpeakerMode",
+                            offValue: "default",
+                            kind: "workflow",
                             introduced: "14.26.0",
                             docs: "chat-speaker-modes",
                             keywords: ["speaker", "in character", "out of character", "IC", "OOC", "speak as", "token selected"],
@@ -499,6 +508,8 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "playerSpeakerMode",
+                            offValue: "default",
+                            kind: "workflow",
                             introduced: "14.26.0",
                             docs: "chat-speaker-modes",
                             keywords: ["speaker", "in character", "out of character", "IC", "OOC", "speak as", "assigned character"],
@@ -517,6 +528,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableHiddenTokenMessages",
+                            kind: "workflow",
                             introduced: "14.26.0",
                             docs: "hide-messages-from-hidden-tokens",
                             keywords: ["hidden token", "blind", "whisper", "secret", "roll", "invisible"],
@@ -545,6 +557,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableClearTargetsButton",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "clear-targets-token-control-button",
                             keywords: ["untarget", "deselect"],
@@ -556,6 +569,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "disableUndergroundTokenHiding",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "disable-underground-token-hiding",
                             keywords: ["elevation", "burrow"],
@@ -568,6 +582,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableMultiTokenHud",
+                            kind: "workflow",
                             introduced: "14.27.0",
                             docs: "multi-token-status--movement",
                             keywords: ["Token HUD", "status effect", "condition", "movement action", "multiple tokens", "selected tokens", "Multi Token Status"],
@@ -580,6 +595,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableMovementActionText",
+                            kind: "interface",
                             introduced: "14.27.0",
                             docs: "movement-action-text",
                             keywords: ["movement action", "fly", "swim", "burrow", "climb", "scrolling text", "floating text"],
@@ -592,6 +608,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableRevealObservableTokens",
+                            kind: "workflow",
                             introduced: "14.28.0",
                             docs: "reveal-observable-tokens",
                             keywords: ["vision", "visibility", "observer", "owner", "permission", "fog", "hidden", "companion", "familiar", "hatched"],
@@ -618,6 +635,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableHideNpcHpNumbers",
+                            kind: "interface",
                             introduced: "14.26.0",
                             docs: "hide-npc-damage--healing-numbers",
                             keywords: ["scrolling text", "damage numbers", "floating numbers", "HP", "hit points", "NPC", "monster", "RPG Damage Numbers", "token ring"],
@@ -652,6 +670,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableAutoanimationsTeleportUI",
+                            kind: "interface",
                             introduced: "14.0.0",
                             docs: "enhanced-teleport-targeting-ui-automated-animations-blfx",
                             keywords: ["Misty Step", "Dimension Door", "teleport", "Automated Animations", "BLFX", "Boss Loot"],
@@ -663,6 +682,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableTemplateFadeDuringAnimations",
+                            kind: "interface",
                             introduced: "14.16.0",
                             docs: "fade-templates-during-animations",
                             keywords: ["template", "region", "opacity", "transparent", "Sequencer", "Automated Animations", "BLFX", "Boss Loot"],
@@ -685,6 +705,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableBlfxAnimationOpacity",
+                            kind: "interface",
                             introduced: "14.20.0",
                             docs: "boss-loot-fx-animation-opacity",
                             keywords: ["BLFX", "Boss Loot", "opacity", "transparent", "alpha", "Sequencer", "animation"],
@@ -725,6 +746,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "enableAutoAddTokensToCombat",
+                            kind: "workflow",
                             introduced: "14.0.0",
                             docs: "auto-add-tokens-to-combat",
                             keywords: ["combat tracker", "encounter", "reinforcements"],
@@ -752,6 +774,7 @@ export function getSettingsSchema() {
                     settings: [
                         {
                             key: "autoUnpauseOnLogin",
+                            kind: "workflow",
                             introduced: "14.0.0",
                             docs: "auto-unpause-when-logging-in",
                             keywords: ["pause", "game paused"],
@@ -768,6 +791,7 @@ export function getSettingsSchema() {
                         },
                         {
                             key: "enableDelayedDisconnectWarning",
+                            kind: "interface",
                             introduced: "14.6.0",
                             docs: "delayed-disconnect-warning",
                             keywords: ["connection", "disconnect", "reconnect", "lost connection", "notification", "error"],
@@ -776,9 +800,29 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        }
+                    ]
+                },
+                {
+                    id: "fixes",
+                    title: "Fixes",
+                    icon: "fa-solid fa-screwdriver-wrench",
+                    settings: [
+                        {
+                            key: "enableChatScrollFix",
+                            kind: "fix",
+                            introduced: "14.0.0",
+                            docs: "reliable-chat-log-auto-scroll",
+                            keywords: ["scroll", "chat log"],
+                            name: "Reliable Chat Log Auto-Scroll",
+                            hint: "Fixes the chat log failing to scroll completely to the bottom when new cards appear or expand. Keeps the chat log pinned during CSS transitions, asynchronous target resolution, collapsible tray toggles, and card updates.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         },
                         {
                             key: "enableReconnectResync",
+                            kind: "fix",
                             introduced: "14.15.0",
                             docs: "sync-check",
                             keywords: ["connection", "disconnect", "reconnect", "sync", "desync", "out of sync", "resync", "reload", "refresh", "chat"],

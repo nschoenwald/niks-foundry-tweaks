@@ -68,6 +68,8 @@
   "NFT.Dashboard.UnsavedKeep": "Keep Editing",
   "NFT.Dashboard.SettingUnavailable": "That setting isn't available to you here.",
   "NFT.Dashboard.Saved": "Nik's Tweaks settings saved.",
+  "NFT.Dashboard.PresetApplied": "Preset \"{preset}\": {count} features switched. Review them, then Save (or Cancel to discard).",
+  "NFT.Dashboard.PresetUnchanged": "Preset \"{preset}\": every feature already matches.",
   "NFT.Migration.Failed": "Nik's Foundry Tweaks couldn't copy the settings from Nik's DnD5e Tweaks. It tries again at the next start; details are in the console (F12).",
   "NFT.Dashboard.ResetTitle": "Reset Settings to Default",
   "NFT.Dashboard.ResetConfirmAll": "Reset all <strong>Nik's Tweaks</strong> settings to their default values?",

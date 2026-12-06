@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.30.0] - 2026-12-06
+### Added
+- **Settings Dashboard**: Every feature is tagged by the kind of change it makes: Interface, Workflow, Rules or Fix. New filters show only features of the chosen kinds.
+- **Settings Dashboard**: *Turn all on* / *Turn all off* at each section title switches every feature of that section at once.
+- **Settings Dashboard**: *Presets* fill in every feature's switch from a starting point: Fixes only, Interface only, Assisted play (no rules automation) or Full automation. Nothing is stored until you save.
+
+### Changed
+- **Settings Dashboard**: Reliable Chat Log Auto-Scroll and Sync Check moved to the new *Utilities & Debug → Fixes* section.
+- **Chat Speaker Modes**: A speaker mode set to *Default* now shows as turned off in the dashboard.
+
 ## [14.29.1] - 2026-12-06
 ### Changed
 - **French translation**: 21 more strings reviewed by Kameleau: toolbar scrolling and the settings dashboard messages. Thank you!

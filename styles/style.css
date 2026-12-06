@@ -1245,6 +1245,118 @@ body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow:hover {
     cursor: not-allowed;
 }
 
+/* Kinds of features: a tag on each feature and a filter chip each */
+.nft-settings-app {
+    --nft-kind-interface: #93c5fd;
+    --nft-kind-workflow: #c4b5fd;
+    --nft-kind-rules: #fdba74;
+    --nft-kind-fix: #5eead4;
+}
+
+.nft-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--nft-kind-color, #94a3b8);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 16px;
+    opacity: 0.85;
+    cursor: help;
+}
+
+.nft-kind i {
+    font-size: 9.5px;
+}
+
+.nft-kind-interface,
+.nft-filter-chip[data-filter="kind:interface"] { --nft-kind-color: var(--nft-kind-interface); }
+.nft-kind-workflow,
+.nft-filter-chip[data-filter="kind:workflow"] { --nft-kind-color: var(--nft-kind-workflow); }
+.nft-kind-rules,
+.nft-filter-chip[data-filter="kind:rules"] { --nft-kind-color: var(--nft-kind-rules); }
+.nft-kind-fix,
+.nft-filter-chip[data-filter="kind:fix"] { --nft-kind-color: var(--nft-kind-fix); }
+
+.nft-filter-chip.nft-filter-kind i {
+    color: var(--nft-kind-color);
+    font-size: 10px;
+}
+
+/* A gap between the quick filters and the kind filters */
+.nft-filter-chip.nft-filter-kind-first {
+    margin-left: 10px;
+}
+
+/* Section bulk switch, at the right of the section title */
+.nft-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.nft-settings-app .nft-section-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    padding: 0 4px;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    cursor: pointer;
+}
+
+.nft-settings-app .nft-section-toggle:hover,
+.nft-settings-app .nft-section-toggle:focus-visible {
+    color: #ffffff;
+}
+
+.nft-settings-app .nft-section-toggle[data-mode="on"] i {
+    color: var(--nft-dash-accent);
+}
+
+/* Presets menu */
+.nft-preset-pop {
+    width: 340px;
+}
+
+.nft-preset-intro {
+    margin: 4px 10px 6px;
+    color: #94a3b8;
+    font-size: 11.5px;
+    line-height: 1.4;
+}
+
+.nft-settings-app .nft-preset-pop button {
+    align-items: flex-start;
+}
+
+.nft-settings-app .nft-preset-pop button > i {
+    width: 16px;
+    margin-top: 2px;
+    text-align: center;
+}
+
+.nft-preset-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nft-preset-text small {
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: normal;
+}
+
 /* "N new" on the dashboard button in Configure Settings */
 .nft-menu-new {
     margin-left: 6px;

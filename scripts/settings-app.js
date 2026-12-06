@@ -24,6 +24,80 @@ const FILTERS = [
 ];
 
 /**
+ * What kind of change a feature makes (schema field `kind`). Shown as a tag on the feature, offered as filters, and
+ * used by the presets. A feature without a kind (e.g. Debug Mode) has no tag and presets leave it alone.
+ */
+const KINDS = {
+    interface: {
+        label: "Interface",
+        icon: "fa-solid fa-palette",
+        tooltip: "Looks and convenience: changes how things are shown or reached, not what happens in the game"
+    },
+    workflow: {
+        label: "Workflow",
+        icon: "fa-solid fa-forward",
+        tooltip: "Prompts, automatic rolls and helpers: speeds up play, the table still decides"
+    },
+    rules: {
+        label: "Rules",
+        icon: "fa-solid fa-scale-balanced",
+        tooltip: "Rules automation: changes rolls, hit points or effects on its own"
+    },
+    fix: {
+        label: "Fix",
+        icon: "fa-solid fa-screwdriver-wrench",
+        tooltip: "Works around a problem in Foundry or the game system"
+    }
+};
+
+/** Filter id of a kind. Kind filters combine with "or" among themselves, and with "and" with the other filters. */
+const KIND_FILTER_PREFIX = "kind:";
+
+/** Quick filters plus one per kind. */
+const ALL_FILTERS = [
+    ...FILTERS,
+    ...Object.entries(KINDS).map(([id, k], i) => ({
+        id: KIND_FILTER_PREFIX + id, label: k.label, icon: k.icon, tooltip: k.tooltip, kind: true, firstKind: i === 0
+    }))
+];
+
+/**
+ * Starting points for the GM. A preset sets the main switch of every world feature by its kind: "default" puts it
+ * back to its default, "off" switches it off. Options inside features keep their values, features without a kind
+ * and personal settings are left alone, and nothing is stored until Save.
+ */
+const PRESETS = [
+    {
+        id: "fixes",
+        label: "Fixes only",
+        icon: "fa-solid fa-screwdriver-wrench",
+        description: "Only the fixes for problems in Foundry and the game system. Everything else off, close to playing without the module.",
+        kinds: { fix: "default", interface: "off", workflow: "off", rules: "off" }
+    },
+    {
+        id: "interface",
+        label: "Interface only",
+        icon: "fa-solid fa-palette",
+        description: "Fixes and interface improvements. No prompts, automatic rolls or rules automation.",
+        kinds: { fix: "default", interface: "default", workflow: "off", rules: "off" }
+    },
+    {
+        id: "assisted",
+        label: "Assisted play",
+        icon: "fa-solid fa-forward",
+        description: "Fixes, interface and workflow helpers (prompts, automatic rolls), but no rules automation: the table applies the rules itself.",
+        kinds: { fix: "default", interface: "default", workflow: "default", rules: "off" }
+    },
+    {
+        id: "full",
+        label: "Full automation",
+        icon: "fa-solid fa-wand-magic-sparkles",
+        description: "Every feature as it comes by default, rules automation included.",
+        kinds: { fix: "default", interface: "default", workflow: "default", rules: "default" }
+    }
+];
+
+/**
  * Read a dashboard entry's stored value without throwing for settings that aren't registered.
  * @param {object} setting  Registry entry (`module`, `settingKey`).
  * @param {*} fallback
@@ -136,8 +210,30 @@ function readLastSeen() {
  */
 function isOffValue(setting, value) {
     if (setting.type === "Boolean") return !value;
-    if (setting.type === "Select") return OFF_VALUES.has(value);
+    if (setting.type === "Select") return OFF_VALUES.has(value) || ((setting.offValue !== undefined) && (value === setting.offValue));
     return false;
+}
+
+/**
+ * The value that switches a feature off, or undefined when it has none (a Select without an off choice).
+ * @param {object} setting
+ */
+function offValueOf(setting) {
+    if (setting.type === "Boolean") return false;
+    if (setting.type !== "Select") return undefined;
+    if (setting.offValue !== undefined) return setting.offValue;
+    return setting.choices?.find(c => OFF_VALUES.has(c.value))?.value;
+}
+
+/**
+ * The value that switches a feature on: true for a toggle, the default for a Select that is on by default.
+ * Undefined when "on" needs a choice (a Select that is off by default, e.g. Auto-Roll Initiative).
+ * @param {object} setting
+ */
+function onValueOf(setting) {
+    if (setting.type === "Boolean") return true;
+    if ((setting.type === "Select") && !isOffValue(setting, setting.default)) return setting.default;
+    return undefined;
 }
 
 /**
@@ -257,6 +353,9 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             revealSetting: NiksTweaksSettingsApp.#onRevealSetting,
             resetSetting: NiksTweaksSettingsApp.#onResetSetting,
             resetFeature: NiksTweaksSettingsApp.#onResetFeature,
+            toggleSection: NiksTweaksSettingsApp.#onToggleSection,
+            togglePresets: NiksTweaksSettingsApp.#onTogglePresets,
+            applyPreset: NiksTweaksSettingsApp.#onApplyPreset,
             close: function(event, target) { return this.close(); }
         }
     };
@@ -313,9 +412,12 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
         // The form element survives re-renders, so its listeners are added once.
         this.element.addEventListener("change", () => this.#queueRefresh());
         this.element.addEventListener("input", () => this.#queueRefresh());
-        // Clicking anywhere else closes the More menu.
+        // Clicking anywhere else closes the More and Presets menus.
         this.element.addEventListener("pointerdown", (event) => {
-            if (!event.target.closest(".nft-more-menu")) this.#setMoreMenu(false);
+            const menu = event.target.closest(".nft-more-menu");
+            for (const name of ["more", "presets"]) {
+                if (menu?.dataset.menu !== name) this.#setMenu(name, false);
+            }
         });
     }
 
@@ -605,6 +707,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                         newCount++;
                     }
                     const sourceModule = getModule(s.module);
+                    const kind = KINDS[s.kind] ? s.kind : "";
                     list.push({
                         key: s.key,
                         name: s.name,
@@ -616,6 +719,10 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                         personal: personalEntries,
                         optionCount: optionEntries.length + personalEntries.length,
                         personalOnly: Boolean(f.personalOnly),
+                        kind,
+                        kindLabel: kind ? KINDS[kind].label : "",
+                        kindIcon: kind ? KINDS[kind].icon : "",
+                        kindTooltip: kind ? KINDS[kind].tooltip : "",
                         isNew,
                         requiresReload: every.some(e => e.requiresReload),
                         unavailable: Boolean(unavailableModule),
@@ -627,7 +734,8 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                         moduleTitle: getModuleIds().length > 1 ? (sourceModule?.title ?? "") : "",
                         canReset: every.some(e => e.canReset),
                         open: this.#openFeatures.has(s.key),
-                        searchText: [tab.label, sec.title, ...every.map(e => e.searchText)].join(" ")
+                        searchText: [tab.label, sec.title, kind ? KINDS[kind].label : "", ...every.map(e => e.searchText)]
+                            .join(" ").toLowerCase()
                     });
                 }
                 if (list.length) sections.push({ id: sec.id, title: sec.title, icon: sec.icon, features: list });
@@ -645,7 +753,8 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
 
         return {
             canModify,
-            filters: FILTERS,
+            filters: ALL_FILTERS,
+            presets: canModify ? PRESETS : [],
             navTabs: tabs.map(t => ({ id: t.id, label: t.label, icon: t.icon, newCount: t.newCount, active: t.active })),
             tabs,
             newCount
@@ -729,13 +838,15 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             });
         }
 
-        // More menu: Escape closes it
-        html.querySelector(".nft-more-pop")?.addEventListener("keydown", (event) => {
-            if (event.key !== "Escape") return;
-            event.stopPropagation();
-            this.#setMoreMenu(false);
-            html.querySelector(".nft-more-toggle")?.focus();
-        });
+        // More and Presets menus: Escape closes them
+        for (const menu of html.querySelectorAll(".nft-more-menu[data-menu]")) {
+            menu.querySelector(".nft-more-pop")?.addEventListener("keydown", (event) => {
+                if (event.key !== "Escape") return;
+                event.stopPropagation();
+                this.#setMenu(menu.dataset.menu, false);
+                menu.querySelector(".nft-more-toggle")?.focus();
+            });
+        }
 
         // JSON import
         html.querySelector(".nft-file-import-input")?.addEventListener("change", (e) => this.#onFileSelected(e));
@@ -844,13 +955,19 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
     }
 
     /**
+     * Open or close one of the footer menus.
+     * @param {"more"|"presets"} name
      * @param {boolean} open
      */
-    #setMoreMenu(open) {
-        const pop = this.element?.querySelector(".nft-more-pop");
+    #setMenu(name, open) {
+        const menu = this.element?.querySelector(`.nft-more-menu[data-menu="${name}"]`);
+        const pop = menu?.querySelector(".nft-more-pop");
         if (!pop) return;
+        if (open) {
+            for (const other of ["more", "presets"]) if (other !== name) this.#setMenu(other, false);
+        }
         pop.hidden = !open;
-        this.element.querySelector(".nft-more-toggle")?.setAttribute("aria-expanded", String(open));
+        menu.querySelector(".nft-more-toggle")?.setAttribute("aria-expanded", String(open));
         if (open) pop.querySelector("button:not(:disabled)")?.focus();
     }
 
@@ -879,7 +996,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
      */
     #writeControl(row, setting, value) {
         const control = row.querySelector(`[name="${setting.key}"]`);
-        if (!control || control.disabled) return;
+        if (!control || control.disabled) return false;
         if (setting.type === "Boolean") control.checked = Boolean(value);
         else control.value = value;
         if (setting.type === "Color") {
@@ -892,6 +1009,58 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             row.querySelector(".nft-list-edit-btn")?.classList.add("nft-list-modified");
         }
         control.dispatchEvent(new Event("change", { bubbles: true }));
+        return true;
+    }
+
+    /**
+     * The main switches that bulk changes may set: features in an element whose own switch is editable here.
+     * @param {ParentNode} root
+     * @param {object} [options]
+     * @param {boolean} [options.visibleOnly]  Skip features the search or filters hide.
+     * @returns {{article: HTMLElement, row: HTMLElement, setting: object}[]}
+     */
+    #switchRows(root, { visibleOnly = false } = {}) {
+        const rows = [];
+        for (const article of root.querySelectorAll(".nft-feature")) {
+            if (article.classList.contains("nft-unavailable")) continue;
+            if (visibleOnly && article.classList.contains("nft-row-hidden")) continue;
+            const setting = this.#settingsByKey.get(article.dataset.rowKey);
+            const row = article.querySelector(`.nft-row-setting[data-key="${article.dataset.rowKey}"]`);
+            const control = row?.querySelector(`[name="${setting?.key}"]`);
+            if (!setting || !control || control.disabled) continue;
+            if (!["Boolean", "Select"].includes(setting.type)) continue;
+            rows.push({ article, row, setting });
+        }
+        return rows;
+    }
+
+    /**
+     * Put a feature's main switch into a state. Returns whether the form value changed.
+     * @param {{row: HTMLElement, setting: object}} entry
+     * @param {"on"|"off"|"default"} state
+     */
+    #setSwitch({ row, setting }, state) {
+        const current = this.#currentValue(setting.key);
+        let value;
+        if (state === "default") value = setting.default;
+        else if (state === "off") value = isOffValue(setting, current) ? current : offValueOf(setting);
+        else value = isOffValue(setting, current) ? onValueOf(setting) : current;
+        if ((value === undefined) || (normalizeValue(setting, value) === normalizeValue(setting, current))) return false;
+        return this.#writeControl(row, setting, value);
+    }
+
+    /**
+     * What a section's bulk switch does now: "on" while one of its features is off and can be switched on, else
+     * "off" while one is on and can be switched off, else null (nothing to switch).
+     * @param {HTMLElement} section
+     * @returns {"on"|"off"|null}
+     */
+    #sectionMode(section) {
+        const rows = this.#switchRows(section, { visibleOnly: true });
+        const states = rows.map(r => ({ r, off: isOffValue(r.setting, this.#currentValue(r.setting.key)) }));
+        if (states.some(({ r, off }) => off && (onValueOf(r.setting) !== undefined))) return "on";
+        if (states.some(({ r, off }) => !off && (offValueOf(r.setting) !== undefined))) return "off";
+        return null;
     }
 
     /** Number of settings whose form value differs from the stored value. */
@@ -948,6 +1117,22 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             const personalOff = Boolean(primary) && !off && isOffValue(primary, this.#currentValue(primary.key));
             const tag = article.querySelector(".nft-badge.personal-off");
             if (tag) tag.hidden = !personalOff;
+        }
+
+        // Sections: the bulk switch says what it would do
+        for (const section of html.querySelectorAll(".nft-section")) {
+            const button = section.querySelector(".nft-section-toggle");
+            if (!button) continue;
+            const mode = this.#sectionMode(section);
+            button.hidden = !mode;
+            button.dataset.mode = mode ?? "";
+            const label = button.querySelector(".nft-section-toggle-label");
+            if (label) label.textContent = mode === "on" ? "Turn all on" : "Turn all off";
+            const icon = button.querySelector("i");
+            if (icon) icon.className = mode === "on" ? "fa-solid fa-toggle-on" : "fa-solid fa-toggle-off";
+            button.dataset.tooltip = this.#isFiltering
+                ? `Switch ${mode === "on" ? "on" : "off"} every feature of this section that is shown. Stored when you save.`
+                : `Switch ${mode === "on" ? "on" : "off"} every feature of this section. Stored when you save.`;
         }
 
         // Tabs: how many features are on
@@ -1028,6 +1213,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
      * @param {string} filter
      */
     #featureMatchesFilter(article, filter) {
+        if (filter.startsWith(KIND_FILTER_PREFIX)) return article.dataset.kind === filter.slice(KIND_FILTER_PREFIX.length);
         switch (filter) {
             case "changed": return article.classList.contains("nft-modified");
             case "new": return article.dataset.new === "true";
@@ -1058,12 +1244,15 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
         const filtering = this.#isFiltering;
         html.querySelector(".nft-dashboard-wrapper")?.classList.toggle("nft-filtering", filtering);
 
+        const kindFilters = [...this.#filters].filter(f => f.startsWith(KIND_FILTER_PREFIX));
+        const otherFilters = [...this.#filters].filter(f => !f.startsWith(KIND_FILTER_PREFIX));
         const matchesByTab = {};
         let total = 0;
         for (const article of html.querySelectorAll(".nft-feature")) {
             const text = article.dataset.searchText ?? "";
             const visible = !filtering || (tokens.every(t => text.includes(t))
-                && [...this.#filters].every(f => this.#featureMatchesFilter(article, f)));
+                && otherFilters.every(f => this.#featureMatchesFilter(article, f))
+                && (!kindFilters.length || kindFilters.some(f => this.#featureMatchesFilter(article, f))));
             article.classList.toggle("nft-row-hidden", !visible);
             if (filtering && visible) {
                 total++;
@@ -1160,7 +1349,49 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
      * @this {NiksTweaksSettingsApp}
      */
     static #onToggleMore(event, target) {
-        this.#setMoreMenu(this.element.querySelector(".nft-more-pop")?.hidden ?? false);
+        this.#setMenu("more", this.element.querySelector('.nft-more-menu[data-menu="more"] .nft-more-pop')?.hidden ?? false);
+    }
+
+    /**
+     * @this {NiksTweaksSettingsApp}
+     */
+    static #onTogglePresets(event, target) {
+        this.#setMenu("presets", this.element.querySelector('.nft-more-menu[data-menu="presets"] .nft-more-pop')?.hidden ?? false);
+    }
+
+    /**
+     * Switch every feature of a section on or off (only those shown while searching or filtering). Stored on Save.
+     * @this {NiksTweaksSettingsApp}
+     * @param {PointerEvent} event
+     * @param {HTMLElement} target
+     */
+    static #onToggleSection(event, target) {
+        const section = target.closest(".nft-section");
+        const mode = section ? this.#sectionMode(section) : null;
+        if (!mode) return;
+        for (const entry of this.#switchRows(section, { visibleOnly: true })) this.#setSwitch(entry, mode);
+        this.#refreshRowStates();
+    }
+
+    /**
+     * Fill the form from a preset: every world feature's main switch by its kind. Stored on Save.
+     * @this {NiksTweaksSettingsApp}
+     * @param {PointerEvent} event
+     * @param {HTMLElement} target
+     */
+    static #onApplyPreset(event, target) {
+        const preset = PRESETS.find(p => p.id === target.dataset.preset);
+        this.#setMenu("presets", false);
+        if (!preset || !game.user.can("SETTINGS_MODIFY")) return;
+        let changed = 0;
+        for (const entry of this.#switchRows(this.element)) {
+            if (entry.setting.scope !== "world") continue;
+            const state = preset.kinds[entry.setting.kind];
+            if (state && this.#setSwitch(entry, state)) changed++;
+        }
+        this.#refreshRowStates();
+        if (changed) ui.notifications.info("NFT.Dashboard.PresetApplied", { format: { preset: preset.label, count: changed } });
+        else ui.notifications.info("NFT.Dashboard.PresetUnchanged", { format: { preset: preset.label } });
     }
 
     /**
