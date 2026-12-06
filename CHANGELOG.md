@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.30.1] - 2026-12-06
+### Changed
+- **Documentation**: The feature descriptions moved from the README to a documentation site, [nschoenwald.github.io/tweaks](https://nschoenwald.github.io/tweaks/), with search and one page per tab of the settings dashboard. *Read the docs* in the dashboard opens it.
+
 ## [14.30.0] - 2026-12-06
 ### Added
 - **Settings Dashboard**: Every feature is tagged by the kind of change it makes: Interface, Workflow, Rules or Fix. New filters show only features of the chosen kinds.

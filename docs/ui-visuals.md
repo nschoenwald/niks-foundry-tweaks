@@ -1,0 +1,101 @@
+## General Interface
+
+### Readable Text Size
+Enlarges body text and adds space between lines, without making the rest of the interface bigger the way Foundry's **Font Size** setting does.
+* **Covers**: journal pages (while reading and while editing). System modules extend it to their sheets, tooltips and chat cards; with [Nik's DnD5e Tweaks](https://github.com/nschoenwald/niks-dnd5e-tweaks), that is item descriptions, biographies, items expanded on a sheet and item tooltips. Headings scale along; buttons and the rest of the interface keep their size.
+* **Levels**: **Comfortable** (default, journals 14px → 16px), **Large** (journals 18px), or **Off** for the system's own sizes. Both still follow Foundry's Font Size setting.
+* **Chat Cards**: With a system module that supports it (such as Nik's DnD5e Tweaks), **Readable Text Size in Chat Cards** also enlarges descriptions inside chat cards (off by default, as it makes cards taller). Without one, the option is hidden.
+* **World Default & Personal Override**: The GM picks the size (and the chat card option) for everyone. Each player can override both for their own screen (**On your screen** in the feature); their default is **Use World Setting**.
+
+### Context Menu Styling
+Color-codes right-click context menu options across sheets, compendiums, directories, and chat:
+* **Destructive Actions** (Delete, and entries Foundry marks with a trash icon such as Remove Combatant): red.
+* **Additive Actions** (Duplicate, Copy to Folder, entries with a copy icon): green.
+* **Visibility Actions** (Reveal / Conceal chat messages): violet.
+
+Entries are recognized by what they are, not by their wording, so it works the same in every language and leaves entries like "Copy Compendium ID" or "Remove Macro" (which only clears a hotbar slot) alone. The colors follow the menu: lighter on dark menus, darker on light ones. System modules can add their own menu entries, so system-specific entries are colored too.
+
+### Actor Directory Disposition Dots
+Displays colored disposition dots (Friendly, Neutral, Hostile, Secret) next to actor names in the sidebar.
+
+### Sidebar Multi-line Names
+Long names of actors, items, scenes and other documents in the right sidebar wrap onto several lines instead of being cut off.
+
+### Expand Sidebar Folders for Players
+Players start with every folder in the sidebar directories (Actors, Items, Journal and the others) and the Compendium tab open. Players usually see only a few documents, so showing them all at once beats clicking folders open after every reload. Folders a player closes stay closed until the next reload, and folders created during the session start open. GMs are not affected. Players can turn it off for themselves.
+
+### Copy & Move to Folder
+Adds **Copy to Folder…** and **Move to Folder…** to the right-click menu of documents in the sidebar: scenes, actors, items, journals, roll tables, card stacks, playlists and macros, and the entries of unlocked compendiums. Both open a short dialog with the directory's folders in the same order and nesting as the sidebar, plus **(No Folder)** for the top level. No more dragging through long, collapsed folder lists.
+
+- **Move** puts the document into the chosen folder. Its current folder is marked and can't be picked.
+- **Copy** creates a copy in the chosen folder, like Duplicate. In another folder the copy keeps its name; in the same folder it is called "Copy of …".
+- Players see the entries for documents they own (Copy also needs permission to create that kind of document). In compendiums, only the GM sees them, and only while the compendium is unlocked. The entries only appear when the directory has folders.
+
+The GM can turn the feature off.
+
+### Compact File Picker
+Fits more files into Foundry's file picker (the Image Browser and the other file and folder pickers):
+
+- **Resizable.** Drag the bottom-right corner. The picker opens at that size from then on, and keeps it while you browse and search instead of shrinking to the folder's content. Tiles fill the extra width with more columns.
+- **Small Tiles view.** A new display mode next to Tiles, with tiles two thirds the size, so about eight fit across the default width instead of five.
+- **Less height spent on controls.** The source tabs show the icon beside the name; the S3 bucket, search field and display mode buttons share one row (the bucket list is hidden when the world has only one bucket); upload and selected file share one row, with icons instead of labels.
+- **Favorites fold to one line.** A small arrow after "Favorites" shows that more are hidden; hover over the row (or tab into it) to show all of them.
+- **Remembers your display mode** between sessions, not just until the next reload.
+- **Clearer highlight** of the current or picked file in the tile views.
+
+See also [File Picker Thumbnails](#file-picker-thumbnails), which makes folders with many large images much faster.
+
+The GM can turn the feature off.
+
+### File Picker Thumbnails
+Foundry's file picker shows every image at full size and lets the browser shrink it, so a folder of large portraits or maps downloads and decodes megabytes of images just to show small tiles. With this feature, the Tiles, Small Tiles and Thumbnails views show real thumbnails instead:
+
+- The first time an image appears, your browser downloads it once, shrinks it to a small thumbnail (256 px on the longest side) and keeps it in its own storage. From then on the picker shows the stored thumbnail: no download, almost nothing to decode, so folders open and scroll quickly.
+- Images load as they scroll into view, a few at a time. The large Images view, SVG icons and animated GIFs still use the original files.
+- Thumbnails are kept per browser, up to the **Thumbnail Storage Limit** (an *On your screen* option of the feature) (default 1,024 MB, roughly 50,000 to 100,000 thumbnails). When it is full, the thumbnails you haven't seen for the longest time are removed first. Thumbnails are also made again after 30 days. If you replace an image under the same name, choose **Refresh Thumbnails** in the picker's ⋮ menu to update the current folder right away.
+- Works with User Data, Core Data and Amazon S3. For S3, the bucket must allow cross-origin requests, which Foundry already needs for S3 images on the canvas. If a thumbnail can't be made, the picker shows the original image.
+
+The GM can turn the feature off; players can turn it off for themselves.
+
+### Sync Browser Tab Title
+Dynamically updates the browser tab title with the name of the active scene being viewed.
+
+### Toolbar Limitation
+Keeps the scene controls toolbars on the left in one column each and lets a toolbar scroll when its buttons don't fit the space above the Players list. Foundry would otherwise wrap the extra tools into more columns and push the scene navigation to the right. It uses the height there is, with no fixed button count: on a tall screen nothing changes, on a smaller one (or with the Players list expanded) the toolbar scrolls with the mouse wheel, and arrows at its top and bottom show there is more and scroll it when clicked. The selected tool stays in view, and each toolbar remembers where you scrolled it. Personal setting.
+
+### Clearer Scene Control Toggles
+Makes on/off toggles in the left scene controls toolbar (such as **Force Snap to Grid Vertices**, **Toggle Notes Display** or **Unconstrained Movement**) easy to tell apart at a glance. Toggles that are off look like normal buttons with a dimmed icon. Toggles that are on keep the normal background but show their icon at full strength, with an accent-colored ring and a small accent dot in the corner, The same applies to choice tools such as **Select** or **Draw Walls**: the selected tool gets the ring and a full-strength icon (no dot, so it never looks like a toggle), and the other choice tools are dimmed. Hovering a button no longer makes it look switched on or selected. One-click buttons such as **Clear** keep their usual look. Works with light and dark interface themes, and with **Carolingian UI**'s left controls, where it follows the active Carolingian color theme. Players can turn it off for themselves (**On your screen** in the feature).
+
+### Carolingian UI Theme Harmony
+Adapts the Settings Dashboard and floating canvas banners to **Carolingian UI** color palettes, typography and top scene navigation offsets. System modules add their own parts (with Nik's DnD5e Tweaks: chat cards, template and summoning HUDs, and legendary action placeholders in the Combat Carousel).
+
+## Sheets & Items
+
+### Sheet Pop-out Button
+Adds a dedicated **↗ pop-out button** to Actor and Item sheet window headers to detach them into separate browser windows with one click. Automatically hides when already detached.
+
+### Clean Sheet Window Titles
+Removes redundant type prefixes (e.g. *"Non Player Character:"*) from sheet headers, displaying clean titles like *"Goblin Archer"* or *"Potion of Healing"*.
+* *Sub-settings*: Title Format (**Name Only**, Type: Name, Name (Type)).
+* Changes apply to open sheets right away, no reload needed.
+
+## Chat Log
+
+### Hide Private GM Rolls from Players
+Whispered, private and blind rolls made by the GM no longer show up for players as empty placeholder cards in the chat log. System modules can mark their own roll cards, so system rolls are hidden too.
+
+### Typing Indicator
+Shows "Name is typing…" above the chat input while others write a chat message, with up to two names and a count for more. It follows the chat input into the chat pop-out and into the notification area when the sidebar is collapsed, and it floats over the chat log, so the log never jumps. Nothing is shown while someone writes a whisper (`/w`, `/gm`, `/reply`) or a message in private, self or blind mode. With **Players See Who Is Typing** off, only GMs see it. Players can turn it off for themselves; they then neither see others typing nor show up as typing.
+
+### Chat Speaker Modes
+Decides who a message typed into the chat speaks as, with one mode for the GM (**GM Speaker Mode**) and one for players (**Player Speaker Mode**):
+* **Default**: Foundry's normal behaviour.
+* **Disable GM speaking as PC** (GM only, the GM's default): a message the GM types while a player character's token is selected comes from the GM instead of that character. In-character messages without another speaker become out-of-character, and `/ic` or `/emote` show Foundry's "no speaker" error.
+* **Force in-character**: messages come from the user's assigned character, out-of-character ones included. Whispers are left alone.
+* **Always out-of-character**: messages always come from the user, never from a token.
+* **Use assigned character when in-character**: in-character messages and emotes come from the assigned character instead of the selected token; out-of-character messages stay as they are.
+
+Only messages typed into the chat input are changed. Rolls (`/r`), macros, item and ability cards, and messages created by other modules keep their speaker.
+
+### Hide Messages from Hidden Tokens
+Rolls, item and ability cards and chat messages the GM creates for a hidden token are whispered to the GMs, so players don't learn about a hidden creature from the chat. In-character messages become out-of-character messages from the GM instead (the GM probably forgot to deselect the token). Messages the GM already whispered to someone keep their recipients.

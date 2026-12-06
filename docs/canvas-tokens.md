@@ -1,0 +1,37 @@
+## Tokens & Token HUD
+
+### Clear Targets Token Control Button
+Adds a dedicated crosshair button to the canvas Token Controls toolbar, positioned directly below the core Select Targets button. Players clear their own targets; GMs clear targets across the entire canvas simultaneously.
+
+### Disable Underground Token Hiding
+Prevents tokens with negative elevation from disappearing behind the scene background layer.
+
+### Multi-Token Status & Movement
+With several tokens selected, a status effect or movement action picked in the Token HUD applies to all of them, like Foundry already does for the combat toggle and the level. Every selected token gets the state of the token whose HUD you used (on, off, or on as an overlay with right-click), so tokens that started out different end up the same. Tokens of the same actor are changed once, and a movement action skips tokens that can't use it (e.g. Fly without a flying speed). Only applies when the token whose HUD you opened is itself selected. With Nik's DnD5e Tweaks, exhaustion goes up or down one level on every selected token, and Concentrating only changes the HUD's token.
+
+### Movement Action Text
+When a token's movement action changes (Walk, Fly, Swim, Burrow, …), its name floats up from the token, colored and moving in the action's direction (Fly upwards in light blue, Burrow downwards in brown). Only shown for tokens you can see on the scene you're viewing, and only while Foundry's **Scrolling Status Text** setting is on. Players can turn it off for themselves.
+
+### Reveal Observable Tokens
+Players always see the tokens of actors they have Observer or Owner permission for (such as a companion, a familiar or another player's character), even where their own vision doesn't reach. Tokens they couldn't see otherwise get a hatched overlay, so it's clear they are only shown because of the permission. **Required Permission** picks "Observer or Owner" (default) or "Owner only". Tokens the GM has hidden, tokens on other levels and tokens filtered out stay hidden, and a token seen through a detection mode (tremorsense, see invisibility) keeps that mode's look. GMs see everything as before. Changes apply right away.
+
+### Hide NPC Damage & Healing Numbers
+Players don't see the floating damage and healing numbers over tokens that no player owns, so they can't read a monster's hit points from them. **Numbers to Hide** picks damage, healing or both (default both; temporary hit points count as healing). Other floating text, such as status effects, still shows. Also covers **RPG Damage Numbers**, and with Nik's DnD5e Tweaks the damage and healing flash of dynamic token rings. GMs see everything as before. Changes apply right away.
+
+## Templates & Placement
+
+### Enhanced Teleport Targeting UI (Automated Animations, BLFX)
+Improves teleport destination picking (*Misty Step*, *Dimension Door*) for Automated Animations teleport presets and Boss Loot FX (BLFX) teleports:
+* Snaps a translucent ghost token preview to the grid. It is drawn by Foundry like its drag preview, so it looks exactly like the token: Dynamic Token Ring with its colors, background, subject image and scale, plus mirroring and rotation.
+* Real-time status badges for valid range, out-of-range, and wall collision.
+* The range border follows the scene's grid rules: a square on square grids where every diagonal counts as 5 ft., a circle on other grids (overrides the preset's Circle / Square option). BLFX teleports and D&D 5e's Teleport activity (via Nik's DnD5e Tweaks) get their own border when the range is known: cyan, red while the destination is out of range, shaped by the grid's diagonal rule (square, octagon, hexagon or circle).
+* Uninterrupted right-click canvas panning and clean <kbd>ESC</kbd> / Cancel flow.
+* **BLFX**: replaces BLFX's destination crosshair (*Misty Step*, *Dimension Door*, *Void Blink*, jumps and other BLFX teleports) with the same banner and ghost preview. BLFX itself knows no range: system modules can supply it (Nik's DnD5e Tweaks reads it from the spell just used), otherwise the banner shows the distance only. Walls don't block. *Dimension Door*'s door image is shown as the preview. Right-click pans the canvas instead of cancelling; use <kbd>ESC</kbd> or Cancel. BLFX placements of objects (e.g. Portal Daggers) keep BLFX's own crosshair.
+* **Automated Animations and BLFX on the same spell**: when both start a teleport for one cast (e.g. A-A's *Misty Step* preset and BLFX's auto-rec), you pick the destination once and only BLFX's teleport plays; A-A's preset range is used if nothing else gives one. Two teleports at once used to fight over the token and could leave it invisible. Turn one of them off for that spell to choose which animation you get.
+* **System modules**: Nik's DnD5e Tweaks also uses the banner for D&D 5e's own Teleport activity.
+
+### Fade Templates During Animations
+While a Sequencer animation (from Automated Animations, Boss Loot FX or any other module) plays on a template, the template's colored fill fades to a fraction of its normal opacity, so the fireball or breath weapon isn't hidden behind it. The fill fades back in when the last animation on it ends; looping animations (*Spirit Guardians*, *Wall of Fire*) keep it faded while they last. Set how visible the fill stays under *Fill Opacity During Animations* (default 25%, 0 hides it). Animations placed at a point instead of on the template don't count. Players can turn it off for themselves.
+
+### Boss Loot FX Animation Opacity
+Plays Boss Loot FX (BLFX) animations at a percentage of their normal opacity (default 75%), so tokens, templates and the map stay visible underneath. BLFX's own opacity values and fade-ins scale with it, and animations BLFX hides stay hidden. Only BLFX's own animation files are affected; Automated Animations, JB2A and other modules play as before. The caster's game sets the opacity for everyone, so it is a GM setting only. It applies to animations started after the change: looping animations already on the scene keep the opacity they started with. The setting only shows up while Boss Loot FX is active.

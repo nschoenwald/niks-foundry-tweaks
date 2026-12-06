@@ -8,6 +8,7 @@
  *
  * @introduced v14.0.0
  * @updated v14.29.0 (settings registered from the schema; socket router; migration runs last in `ready`)
+ * @updated v14.30.1 (docs links open the docs site)
  */
 
 // Interface
@@ -112,7 +113,7 @@ Hooks.once("init", () => {
     registerModule({
         id: MODULE_ID,
         title: "Nik's Foundry Tweaks",
-        docsUrl: "https://github.com/nschoenwald/niks-foundry-tweaks#"
+        docsUrl: "https://nschoenwald.github.io/tweaks/go/#"  // the docs site redirects a feature's anchor to its page
     });
     registerSettings(MODULE_ID, getSettingsSchema());
 
