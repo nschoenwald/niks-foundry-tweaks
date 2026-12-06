@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.29.1] - 2026-12-06
+### Changed
+- **French translation**: 21 more strings reviewed by Kameleau: toolbar scrolling and the settings dashboard messages. Thank you!
+
 ## [14.29.0] - 2026-12-06
 ### Changed
 - **Requirements**: Needs Foundry VTT 14.371 or newer. The fixes for the token resource bar and for canvas performance on Macs are removed, since Foundry fixed both in 14.370 and 14.371.
