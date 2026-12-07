@@ -43,17 +43,23 @@ Fits more files into Foundry's file picker (the Image Browser and the other file
 - **Remembers your display mode** between sessions, not just until the next reload.
 - **Clearer highlight** of the current or picked file in the tile views.
 
-See also [File Picker Thumbnails](#file-picker-thumbnails), which makes folders with many large images much faster.
+See also [Image Thumbnails](#image-thumbnails), which makes folders with many large images much faster.
 
 The GM can turn the feature off.
 
-### File Picker Thumbnails
-Foundry's file picker shows every image at full size and lets the browser shrink it, so a folder of large portraits or maps downloads and decodes megabytes of images just to show small tiles. With this feature, the Tiles, Small Tiles and Thumbnails views show real thumbnails instead:
+### Image Thumbnails
+Foundry shows images at full size and lets the browser shrink them, so a folder of large portraits or maps in the file picker, or an Actors directory or bestiary compendium full of portraits, downloads and decodes megabytes of images just to show small icons. With this feature, these places show real thumbnails instead:
 
-- The first time an image appears, your browser downloads it once, shrinks it to a small thumbnail (256 px on the longest side) and keeps it in its own storage. From then on the picker shows the stored thumbnail: no download, almost nothing to decode, so folders open and scroll quickly.
-- Images load as they scroll into view, a few at a time. The large Images view, SVG icons and animated GIFs still use the original files.
-- Thumbnails are kept per browser, up to the **Thumbnail Storage Limit** (an *On your screen* option of the feature) (default 1,024 MB, roughly 50,000 to 100,000 thumbnails). When it is full, the thumbnails you haven't seen for the longest time are removed first. Thumbnails are also made again after 30 days. If you replace an image under the same name, choose **Refresh Thumbnails** in the picker's ⋮ menu to update the current folder right away.
-- Works with User Data, Core Data and Amazon S3. For S3, the bucket must allow cross-origin requests, which Foundry already needs for S3 images on the canvas. If a thumbnail can't be made, the picker shows the original image.
+- **File picker:** the Tiles, Small Tiles and Thumbnails views. The large Images view still uses the original files.
+- **Sidebar directories** (Actors, Items, Macros, Roll Tables, Card Stacks) and **compendium windows**. Scenes already show the small thumbnail Foundry makes for them.
+- **D&D 5e Compendium Browser**, with [Nik's DnD5e Tweaks](https://nschoenwald.github.io/tweaks/) 14.152.0 or newer.
+
+How it works:
+
+- The first time an image appears, your browser downloads it once, shrinks it to a small thumbnail (256 px on the longest side) and keeps it in its own storage. From then on the stored thumbnail is shown: no download, almost nothing to decode, so folders and lists open and scroll quickly.
+- Images load as they scroll into view, a few at a time. SVG icons and animated GIFs still use the original files. Small images, such as most item icons, are stored as they are.
+- Thumbnails are kept per browser, up to the **Thumbnail Storage Limit** (an *On your screen* option of the feature) (default 1,024 MB, roughly 50,000 to 100,000 thumbnails). When it is full, the thumbnails you haven't seen for the longest time are removed first. Thumbnails are also made again after 30 days. If you replace an image under the same name, choose **Refresh Thumbnails** in the picker's ⋮ menu to update the current folder right away (the sidebar and compendiums show the new thumbnail the next time they are drawn).
+- Works with User Data, Core Data and Amazon S3. For S3, the bucket must allow cross-origin requests, which Foundry already needs for S3 images on the canvas. If a thumbnail can't be made, the original image is shown.
 
 The GM can turn the feature off; players can turn it off for themselves.
 

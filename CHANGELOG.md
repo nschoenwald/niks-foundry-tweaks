@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.31.0] - 2026-12-07
+### Changed
+- **Image Thumbnails** (was *File Picker Thumbnails*): The sidebar directories (Actors, Items, Macros, Roll Tables, Card Stacks) and compendium windows now also show small cached thumbnails instead of the full-size images, so lists full of large portraits open and scroll faster. With Nik's DnD5e Tweaks 14.152.0 the D&D 5e Compendium Browser does too. Your settings and stored thumbnails are kept.
+
 ## [14.30.1] - 2026-12-06
 ### Changed
 - **Documentation**: The feature descriptions moved from the README to a documentation site, [nschoenwald.github.io/tweaks](https://nschoenwald.github.io/tweaks/), with search and one page per tab of the settings dashboard. *Read the docs* in the dashboard opens it.

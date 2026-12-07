@@ -57,6 +57,11 @@
  * core's Apply Active Effect region behavior: its token-exit handler is skipped for deleted unlinked tokens. Returns
  * whether the handler is patched (API_VERSION 7, see `fix-region-effect-deleted-token.js`).
  *
+ * `thumbnails.isActive()` / `thumbnails.createObserver({ root?, rootMargin? })`: Image Thumbnails for an add-on's own
+ * lists. The observer's `observe(images)` swaps each image for a cached thumbnail as it scrolls into view (call it before
+ * the images are attached, or while they are lazy and off screen); `disconnect()` when the list is rendered again or
+ * closed. `observe` does nothing while the feature is off (API_VERSION 8, see `file-picker-thumbnails.js`).
+ *
  * Bump `API_VERSION` when something here changes in a way add-ons must know about.
  *
  * @introduced v14.0.0
@@ -66,6 +71,7 @@
  * @updated v14.19.0 (API_VERSION 5: feature-first dashboard, `homeTab` setting option)
  * @updated v14.26.0 (API_VERSION 6: `hideNpcHpNumbers.shouldHide`)
  * @updated v14.29.0 (API_VERSION 7: `patchDeletedTokenRegionExit`)
+ * @updated v14.31.0 (API_VERSION 8: `thumbnails`)
  */
 import { createContext } from "./utils/create-context.js";
 import { attachHudPositioning } from "./utils/hud-position-helper.js";
@@ -78,9 +84,10 @@ import { isTeleportTargetingActive, pickTeleportDestination } from "./features/c
 import { checkSync, requestSyncCheck } from "./features/utilities/sync-check.js";
 import { shouldHideHpNumber } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
 import { patchDeletedTokenRegionExit } from "./features/patches/fix-region-effect-deleted-token.js";
+import { createThumbnailObserver, isThumbnailsActive } from "./features/ui-visuals/file-picker-thumbnails.js";
 
 /** Version of the add-on contract. */
-export const API_VERSION = 7;
+export const API_VERSION = 8;
 
 /**
  * Build the API object.
@@ -121,7 +128,11 @@ export function createApi() {
             shouldHide: (tokenDocument, kind) => shouldHideHpNumber(tokenDocument, kind)
         },
         // Region Effects on Deleted Tokens, for a system's copy of the Apply Active Effect behavior
-        patchDeletedTokenRegionExit
-
+        patchDeletedTokenRegionExit,
+        // Image Thumbnails, for an add-on's own image lists
+        thumbnails: {
+            isActive: isThumbnailsActive,
+            createObserver: (options) => createThumbnailObserver(options)
+        }
     };
 }

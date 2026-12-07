@@ -1,11 +1,16 @@
 /**
- * Feature: File Picker Thumbnails
+ * Feature: Image Thumbnails (setting keys and storage keep the old name "File Picker Thumbnails")
  * Description: Shows small cached thumbnails instead of the full-size images in the file picker's tile and thumbnail
- * views. Each image is downloaded and shrunk once per browser, then served from the browser's own storage.
+ * views, the sidebar directories and compendium windows. Each image is downloaded and shrunk once per browser, then
+ * served from the browser's own storage.
+ *
+ * Shared with add-ons (API `thumbnails`, API_VERSION 8): `createThumbnailObserver()` swaps the images it is given for
+ * thumbnails, e.g. for a system's own lists (niks-dnd5e-tweaks: the D&D 5e Compendium Browser).
  *
  * @introduced v14.13.0
  * @updated v14.14.0 (Storage limit in MB, personal setting, instead of 4000 entries)
  * @updated v14.22.0 (thumbnails kept in memory are capped; the least recently shown are released)
+ * @updated v14.31.0 (also in sidebar directories and compendium windows; shared observer for add-ons)
  */
 import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -42,6 +47,10 @@ const SKIP_PATTERN = /\.(svg|gif)$/i;
 const THUMB_MODES = new Set(["thumbs", "tiles", "nftCompactTiles"]);
 
 const FILE_PICKER = "foundry.applications.apps.FilePicker";
+/** Sidebar directories, and through inheritance the compendium windows. */
+const DIRECTORY = "foundry.applications.sidebar.DocumentDirectory";
+/** Scenes already show the small thumbnail the server makes for them. */
+const SKIP_DOCUMENTS = new Set(["Scene"]);
 
 let _patched = false;
 
@@ -84,21 +93,22 @@ function _remember(url, thumb) {
 /**
  * Drop a thumbnail from memory and release its object URL.
  * @param {string} url
+ * @param {Set<string>} [shown]  Sources still on screen (e.g. in the sidebar): their object URLs stay valid
  */
-function _forget(url) {
+function _forget(url, shown) {
     const thumb = _memory.get(url);
     if (!thumb) return;
     _memory.delete(url);
     _memoryBytes -= thumb.size ?? 0;
-    if (thumb.src.startsWith("blob:")) URL.revokeObjectURL(thumb.src);
+    if (thumb.src.startsWith("blob:") && !shown?.has(thumb.src)) URL.revokeObjectURL(thumb.src);
 }
 
 /**
- * Sources of the file picker images in the document.
+ * Sources of the images showing thumbnails in the document: file picker rows and images an observer swapped.
  * @returns {Set<string>}
  */
 function _shownSources() {
-    return new Set(Array.from(document.querySelectorAll("li.file img"), img => img.src));
+    return new Set(Array.from(document.querySelectorAll("li.file img, img[data-nft-thumb-src]"), img => img.src));
 }
 /** @type {Map<string, Promise<Thumbnail>>} Absolute URL → thumbnail being made */
 const _pending = new Map();
@@ -144,6 +154,28 @@ export function initFilePickerThumbnails() {
     }, "WRAPPER");
 
     // ⋮ menu entry to remake the thumbnails of the current folder (e.g. after replacing a file under the same name)
+    // Sidebar directories and compendium windows: the entries are parsed into detached elements first, and their
+    // images are lazy, so nothing loads before the thumbnails replace them here
+    patchMethod(`${DIRECTORY}.prototype._renderHTML`, async function (wrapped, context, options) {
+        const rendered = await wrapped(context, options);
+        const directory = rendered?.directory;
+        if (!directory || !_active() || SKIP_DOCUMENTS.has(this.documentName)) return rendered;
+        try {
+            this._nftThumbObserver?.disconnect();
+            this._nftThumbObserver = createThumbnailObserver();
+            this._nftThumbObserver.observe(directory.querySelectorAll("img.thumbnail"));
+        } catch (err) {
+            console.error(`${MODULE_ID} | Image Thumbnails:`, err);
+        }
+        return rendered;
+    }, "WRAPPER");
+
+    patchMethod(`${DIRECTORY}.prototype._tearDown`, function (wrapped, ...args) {
+        this._nftThumbObserver?.disconnect();
+        this._nftThumbObserver = null;
+        return wrapped(...args);
+    }, "WRAPPER");
+
     patchMethod(`${FILE_PICKER}.prototype._getHeaderControls`, function (wrapped, ...args) {
         const controls = wrapped(...args);
         if (!_active()) return controls;
@@ -200,18 +232,97 @@ function _observeImages(app) {
             const path = img.closest("li.file")?.dataset.path;
             if (!path) continue;
             getThumbnail(path).then(thumb => {
-                if (!img.isConnected) return;
-                img.src = thumb.src;
-                // Core sizes the drag preview (picker → Tiles layer) from naturalWidth/Height: report the original's
-                if (thumb.width && thumb.height) {
-                    Object.defineProperty(img, "naturalWidth", { value: thumb.width, configurable: true });
-                    Object.defineProperty(img, "naturalHeight", { value: thumb.height, configurable: true });
-                }
+                if (img.isConnected) _applyThumbnail(img, thumb);
             });
         }
     }, { root: body, rootMargin: "300px 0px" });
     for (const img of images) observer.observe(img);
     app._nftThumbObserver = observer;
+}
+
+/**
+ * Show a thumbnail in an image.
+ * @param {HTMLImageElement} img
+ * @param {Thumbnail} thumb
+ */
+function _applyThumbnail(img, thumb) {
+    img.src = thumb.src;
+    // Core sizes the drag preview (picker → Tiles layer) from naturalWidth/Height: report the original's
+    if (thumb.width && thumb.height) {
+        Object.defineProperty(img, "naturalWidth", { value: thumb.width, configurable: true });
+        Object.defineProperty(img, "naturalHeight", { value: thumb.height, configurable: true });
+    }
+}
+
+/**
+ * Whether thumbnails are on for this client (world setting, personal setting, browser support).
+ * @returns {boolean}
+ */
+export function isThumbnailsActive() {
+    return _patched && _active();
+}
+
+/**
+ * Prepare an image for its thumbnail: a thumbnail already in memory is shown right away (so re-rendered lists don't
+ * flicker), otherwise a placeholder keeps the browser from loading the full-size file. The original path stays in
+ * `data-nft-thumb-src`. Call it before the image is attached to the page, or while it is still lazy and off screen.
+ * @param {HTMLImageElement} img
+ * @returns {boolean} Whether the image waits for its thumbnail (to be loaded when it scrolls into view)
+ */
+function _deferImage(img) {
+    const path = img.dataset.nftThumbSrc ?? img.getAttribute("src");
+    if (!path || /^(data|blob):/.test(path) || _skip(path)) return false;
+    let url;
+    try {
+        url = _absolute(path);
+    } catch {
+        return false;
+    }
+    if (_failed.has(url)) return false;
+    img.dataset.nftThumbSrc = path;
+    img.decoding = "async";
+    const cached = _memory.get(url);
+    if (cached) {
+        _remember(url, cached);
+        _applyThumbnail(img, cached);
+        return false;
+    }
+    img.src = PLACEHOLDER;
+    return true;
+}
+
+/**
+ * An observer that swaps images for thumbnails as they scroll near the visible area. Keep one per list and
+ * disconnect it when the list is rendered again or closed, so detached images are released.
+ * @param {object} [options]
+ * @param {Element|null} [options.root=null]  Scroll container; null for the viewport (scrolled-away rows of a
+ *                                            scrolling list still count as hidden)
+ * @param {string} [options.rootMargin="300px 0px"]
+ * @returns {{observe: (images: Iterable<HTMLImageElement>) => void, disconnect: () => void}}
+ *          Without the feature (or before setup) `observe` leaves the images alone.
+ */
+export function createThumbnailObserver({ root = null, rootMargin = "300px 0px" } = {}) {
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const img = entry.target;
+            observer.unobserve(img);
+            const path = img.dataset.nftThumbSrc;
+            if (!path) continue;
+            getThumbnail(path).then(thumb => {
+                if (img.isConnected && (img.dataset.nftThumbSrc === path)) _applyThumbnail(img, thumb);
+            });
+        }
+    }, { root, rootMargin });
+    return {
+        observe(images) {
+            if (!isThumbnailsActive()) return;
+            for (const img of images ?? []) {
+                if (_deferImage(img)) observer.observe(img);
+            }
+        },
+        disconnect: () => observer.disconnect()
+    };
 }
 
 /**
@@ -483,6 +594,8 @@ export async function prune() {
  */
 async function _refreshFolder(app) {
     const urls = [];
+    // The picker's own rows are rendered again below; the same image elsewhere keeps its thumbnail until then
+    const shown = new Set(Array.from(document.querySelectorAll("img[data-nft-thumb-src]"), img => img.src));
     for (const li of app.element.querySelectorAll("li.file[data-path]")) {
         let url;
         try {
@@ -491,7 +604,7 @@ async function _refreshFolder(app) {
             continue;
         }
         urls.push(url);
-        _forget(url);
+        _forget(url, shown);
         _failed.delete(url);
     }
     await _dbDelete(urls);
