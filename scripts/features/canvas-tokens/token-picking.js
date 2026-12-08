@@ -1,10 +1,11 @@
 /**
  * Feature: Token Picking (API)
  * Description: A canvas mode for add-ons that has the user click tokens one after another, e.g. one per ray or dart
- * of a spell. Shows the teleport UI's banner and range border, a hover ring with the distance, one pip per pick, and
- * handles Enter, Backspace, right-click and ESC. No setting: the add-on feature that starts it has its own.
+ * of a spell. Shows the teleport UI's banner and range border, a target reticule on the hovered token with the
+ * distance, one pip per pick, and handles Enter, Backspace, right-click and ESC. No setting: the add-on feature that starts it has its own.
  *
  * @introduced v14.33.0
+ * @updated v14.33.1 (the hovered token gets a target reticule instead of a rounded frame)
  *
  * API (`api.tokenPicking`, API_VERSION 9):
  *   `const picker = api.tokenPicking.start(options)` → a handle, or null when it couldn't start (no canvas).
@@ -315,7 +316,7 @@ function scheduleHover(session) {
 }
 
 /**
- * Ring around the hovered token (cyan when it can be picked, red when not), the distance on the banner, the range
+ * Target reticule around the hovered token (cyan when it can be picked, red when not), the distance on the banner, the range
  * border's color.
  * @param {object} session
  * @param {boolean} [force]  Redraw even when the hovered token didn't change.
@@ -332,15 +333,31 @@ function updateHover(session, force = false) {
         return;
     }
     const state = evaluate(session, token);
-    const color = state.ok ? 0x00ffee : 0xff3344;
-    const { x, y, width, height } = token.bounds;
-    const pad = Math.max(4, (canvas.grid?.size ?? 100) * 0.06);
-    ring.lineStyle(4, color, 0.9);
-    ring.beginFill(color, 0.1);
-    ring.drawRoundedRect(x - pad, y - pad, width + (2 * pad), height + (2 * pad), Math.min(width, height) / 4);
-    ring.endFill();
+    drawReticule(ring, token, state.ok ? 0x00ffee : 0xff3344);
     setDistance(session, token, state);
     drawRangeBorder(session, state.inRange);
+}
+
+/**
+ * A target reticule around a token, like Foundry's own (`Token#_drawTargetArrows`): four corner arrows, larger and
+ * set slightly outside the token. Drawn on the overlay, not as a real target, so nobody else sees it.
+ * @param {PIXI.Graphics} graphics
+ * @param {Token} token
+ * @param {number} color
+ */
+function drawReticule(graphics, token, color) {
+    const { x, y, width: w, height: h } = token.bounds;
+    const uiScale = canvas.dimensions?.uiScale ?? 1;
+    // Side length: Foundry's (scaled up a little), and at least a quarter of the token, so it shows when zoomed out
+    const l = Math.max((CONFIG.Canvas.targeting?.size ?? 0.15) * 125 * uiScale, Math.min(w, h) * 0.25);
+    const m = l * 0.25;    // offset outside the token
+    graphics.lineStyle({ color: 0x000000, alpha: 0.9, width: 2 * uiScale, cap: PIXI.LINE_CAP.ROUND, join: PIXI.LINE_JOIN.BEVEL });
+    graphics.beginFill(color, 1)
+        .drawPolygon([x - m, y - m, x - m - l, y - m, x - m, y - m - l])                         // top left
+        .drawPolygon([x + w + m, y - m, x + w + m + l, y - m, x + w + m, y - m - l])             // top right
+        .drawPolygon([x - m, y + h + m, x - m - l, y + h + m, x - m, y + h + m + l])             // bottom left
+        .drawPolygon([x + w + m, y + h + m, x + w + m + l, y + h + m, x + w + m, y + h + m + l]) // bottom right
+        .endFill();
 }
 
 /**

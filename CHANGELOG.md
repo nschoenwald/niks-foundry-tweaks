@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.33.1] - 2026-12-08
+### Changed
+- **Token Picking** (for add-ons): The token under the cursor now shows target arrows at its corners, like Foundry's own target marker, instead of a rounded frame (cyan when you can pick it, red when not). It isn't a real target, so other players don't see it.
+
 ## [14.33.0] - 2026-12-08
 ### Added
 - **Token Picking** (for add-ons): A canvas mode in which you click tokens one after another, with the teleport banner, a range border, a ring and distance on the token under the cursor, and one pip per pick. Nik's DnD5e Tweaks 14.157.0 uses it for Magic Missile, Scorching Ray and similar spells.
