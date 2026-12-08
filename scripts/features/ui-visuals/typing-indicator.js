@@ -16,10 +16,11 @@
  *
  * @introduced v14.26.0
  * @updated v14.29.0 (packets only go to users who may see them; socket router)
+ * @updated v14.32.1 (sends through the socket router's emitSocket)
  */
-import { MODULE_ID, getSetting, isFeatureActive } from "../../context.js";
+import { getSetting, isFeatureActive } from "../../context.js";
 import { getUnavailableWith } from "../../settings-registry.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitSocket } from "../../utils/socket-router.js";
 
 /** While typing, send a heartbeat this often. */
 const HEARTBEAT_MS = 2000;
@@ -79,11 +80,11 @@ function canSeeOthers() {
 function emit(typing) {
     const data = { action: "typing", typing };
     if (getSetting("typingIndicatorPlayersSee")) {
-        game.socket.emit(`module.${MODULE_ID}`, data);
+        emitSocket(data);
         return;
     }
     const recipients = game.users.filter(u => u.isGM && u.active && !u.isSelf).map(u => u.id);
-    if (recipients.length) game.socket.emit(`module.${MODULE_ID}`, data, { recipients });
+    emitSocket(data, { to: recipients });
 }
 
 /**

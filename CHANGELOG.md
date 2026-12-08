@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.32.1] - 2026-12-08
+### Changed
+- **Messages between clients** (Typing Indicator, Clear Targets, Reconnect Resync): Sent through a shared helper; no visible change.
+
 ## [14.32.0] - 2026-12-08
 ### Changed
 - **Settings Dashboard**: Lists of names (such as Nik's DnD5e Tweaks' Auto-Apply Effects) are now stored as real lists, so an entry may contain a comma, like *Giant Stature (Perfected, Large)*. In the list editor each Add adds one entry. Lists you saved before are converted on their own.

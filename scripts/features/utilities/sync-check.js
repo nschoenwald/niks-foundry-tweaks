@@ -9,9 +9,10 @@
  * @updated v14.18.0 (Sync Now: players can repair actors, items and effects without reloading)
  * @updated v14.22.0 (checks after the tab was in the background run at most every 5 minutes)
  * @updated v14.29.0 (socket router)
+ * @updated v14.32.1 (sends through the socket router's emitSocket)
  */
 import { MODULE_ID, getSetting, debug, log } from "../../context.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { registerSocketHandlers, emitSocket } from "../../utils/socket-router.js";
 
 /**
  * Sync Check
@@ -493,7 +494,7 @@ export async function requestSyncCheck(userIds) {
             _pendingRequests.delete(requestId);
             resolve();
         });
-        game.socket.emit(`module.${MODULE_ID}`, { action: "syncCheckRequest", requestId }, { recipients: others });
+        emitSocket({ action: "syncCheckRequest", requestId }, { to: others });
     });
     if (targets.includes(game.user.id)) results[game.user.id] = (await checkSync()).status;
     await answers;
@@ -528,7 +529,7 @@ function onSyncCheckSocket(data, senderId) {
     if ((data?.action !== "syncCheckRequest") || !game.users.get(senderId)?.isGM) return;
     if (!getSetting("enableReconnectResync")) return;
     checkSync().then(({ status }) => {
-        game.socket.emit(`module.${MODULE_ID}`, { action: "syncCheckReply", requestId: data.requestId, status }, { recipients: [senderId] });
+        emitSocket({ action: "syncCheckReply", requestId: data.requestId, status }, { to: senderId });
     });
 }
 

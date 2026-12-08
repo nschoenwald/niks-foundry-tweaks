@@ -17,9 +17,10 @@
  * @updated v14.21.1 (socket messages are checked against the sender id from the server)
  * @updated v14.24.1 (removed V13 array / jQuery handling)
  * @updated v14.29.0 (socket router, one clearing routine)
+ * @updated v14.32.1 (sends through the socket router's emitSocket)
  */
-import { MODULE_ID, debug, log, isFeatureActive } from "../../context.js";
-import { registerSocketHandlers } from "../../utils/socket-router.js";
+import { debug, log, isFeatureActive } from "../../context.js";
+import { registerSocketHandlers, emitSocket } from "../../utils/socket-router.js";
 
 /**
  * Helper to identify core target selection tool ("target" / "CONTROLS.TargetSelect").
@@ -141,7 +142,7 @@ export function clearTargets({ broadcast = true } = {}) {
 
     debug("Clear Targets | GM clearing all targets across all users");
     _clearAllTargetsLocally();
-    if (broadcast) game.socket.emit(`module.${MODULE_ID}`, { action: "clearTargets" });
+    if (broadcast) emitSocket({ action: "clearTargets" });
 }
 
 /**
