@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.32.0] - 2026-12-08
+### Changed
+- **Settings Dashboard**: Lists of names (such as Nik's DnD5e Tweaks' Auto-Apply Effects) are now stored as real lists, so an entry may contain a comma, like *Giant Stature (Perfected, Large)*. In the list editor each Add adds one entry. Lists you saved before are converted on their own.
+
 ## [14.31.0] - 2026-12-07
 ### Changed
 - **Image Thumbnails** (was *File Picker Thumbnails*): The sidebar directories (Actors, Items, Macros, Roll Tables, Card Stacks) and compendium windows now also show small cached thumbnails instead of the full-size images, so lists full of large portraits open and scroll faster. With Nik's DnD5e Tweaks 14.152.0 the D&D 5e Compendium Browser does too. Your settings and stored thumbnails are kept.

@@ -1,6 +1,6 @@
 import { MODULE_ID, log } from "./context.js";
 import { SOURCE_MODULE_ID, routeMovedSettings } from "./migration.js";
-import { NiksListEditorApp, normalizeListValue, parseListValue } from "./settings-list-editor.js";
+import { NiksListEditorApp, encodeListValue, listValueFor, parseListValue } from "./settings-list-editor.js";
 import { NiksStatusPickerApp } from "./settings-status-picker.js";
 import { NiksChoicePickerApp } from "./settings-choice-picker.js";
 import { getAllSettings, getModule, getModuleIds, getTabs, getUnavailableWith, resolveSettingId } from "./settings-registry.js";
@@ -244,7 +244,7 @@ function onValueOf(setting) {
 function valueLabel(setting, value) {
     if (setting.type === "Boolean") return value ? "On" : "Off";
     if (setting.type === "Select") return setting.choices?.find(c => c.value === value)?.label ?? String(value);
-    if (setting.list) return `${parseListValue(String(value ?? "")).length} entries`;
+    if (setting.list) return `${parseListValue(value).length} entries`;
     return String(value ?? "");
 }
 
@@ -256,7 +256,7 @@ function valueLabel(setting, value) {
 function normalizeValue(setting, value) {
     if (setting.type === "Boolean") return Boolean(value);
     if (setting.type === "Number") return Number(value);
-    if (setting.list) return normalizeListValue(String(value ?? ""));
+    if (setting.list) return encodeListValue(value);
     if (setting.type === "Color") return String(value ?? "").toLowerCase();
     return String(value ?? "");
 }
@@ -640,7 +640,8 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             const pair = s.pairedWith ? byKey.get(s.pairedWith) : null;
             return {
                 ...s,
-                value,
+                // List settings: the hidden input holds the entries as a JSON array
+                value: s.list ? encodeListValue(value) : value,
                 choices: s.type === "Select"
                     ? (s.choices ?? []).map(c => ({ ...c, selected: c.value === value }))
                     : [],
@@ -985,6 +986,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
         if (!setting || !control) return setting ? readSetting(setting, setting.default) : undefined;
         if (setting.type === "Boolean") return control.checked;
         if (setting.type === "Number") return coerceSettingValue(setting, control.value) ?? readSetting(setting, setting.default);
+        if (setting.list) return parseListValue(control.value);
         return control.value;
     }
 
@@ -998,14 +1000,14 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
         const control = row.querySelector(`[name="${setting.key}"]`);
         if (!control || control.disabled) return false;
         if (setting.type === "Boolean") control.checked = Boolean(value);
-        else control.value = value;
+        else control.value = setting.list ? encodeListValue(value) : value;
         if (setting.type === "Color") {
             const text = row.querySelector(".nft-color-text");
             if (text) text.value = value;
         }
         if (setting.list) {
             const label = row.querySelector(".nft-list-count");
-            if (label) label.textContent = parseListValue(String(value)).length;
+            if (label) label.textContent = parseListValue(value).length;
             row.querySelector(".nft-list-edit-btn")?.classList.add("nft-list-modified");
         }
         control.dispatchEvent(new Event("change", { bubbles: true }));
@@ -1462,8 +1464,9 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             defaultValue: setting.default,
             choices: setting.listChoices,
             choiceDefault: setting.listChoiceDefault,
+            commaSeparated: setting.type !== "Array",
             onApply: (value) => {
-                input.value = value;
+                input.value = encodeListValue(value);
                 const count = parseListValue(value).length;
                 const label = target.querySelector(".nft-list-count");
                 if (label) label.textContent = count;
@@ -1503,7 +1506,7 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
             value: input.value,
             defaultValue: setting.default,
             onApply: (value) => {
-                input.value = value;
+                input.value = encodeListValue(value);
                 const label = target.querySelector(".nft-list-count");
                 if (label) label.textContent = parseListValue(value).length;
                 target.classList.add("nft-list-modified");
@@ -1566,11 +1569,12 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                     if (rawVal === undefined) continue;
 
                     // Empty or out-of-range numbers: keep the stored value, or clamp to the setting's range
-                    const formVal = coerceSettingValue(s, s.list ? normalizeListValue(rawVal) : rawVal);
+                    const formVal = coerceSettingValue(s, s.list ? listValueFor(s, rawVal) : rawVal);
                     if (formVal === undefined) continue;
 
                     const currentVal = readSetting(s, s.default);
-                    if (formVal !== currentVal) changes.push({ module: s.module, key: s.settingKey, value: formVal });
+                    const changed = s.list ? (encodeListValue(formVal) !== encodeListValue(currentVal)) : (formVal !== currentVal);
+                    if (changed) changes.push({ module: s.module, key: s.settingKey, value: formVal });
                 }
             }
         }
@@ -1719,9 +1723,11 @@ export class NiksTweaksSettingsApp extends foundry.applications.api.HandlebarsAp
                 for (const [key, rawValue] of Object.entries(settings)) {
                     const entry = allowed.get(`${moduleId}.${key}`);
                     if (!entry || !game.settings.settings.has(`${moduleId}.${key}`)) continue;
-                    const value = coerceSettingValue(entry, entry.list ? normalizeListValue(rawValue) : rawValue);
+                    const value = coerceSettingValue(entry, entry.list ? listValueFor(entry, rawValue) : rawValue);
                     if (value === undefined) continue;
-                    if (game.settings.get(moduleId, key) !== value) changes.push({ module: moduleId, key, value });
+                    const current = game.settings.get(moduleId, key);
+                    const changed = entry.list ? (encodeListValue(value) !== encodeListValue(current)) : (current !== value);
+                    if (changed) changes.push({ module: moduleId, key, value });
                 }
             }
 

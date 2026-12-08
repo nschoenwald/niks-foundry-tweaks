@@ -1,5 +1,5 @@
 /**
- * Pop-out editor for comma-separated free-text list settings in the Settings Dashboard
+ * Pop-out editor for free-text list settings in the Settings Dashboard
  * (e.g. Self Effect Application's Auto-Apply Effects). Entries are added, searched and
  * removed individually instead of editing one long text field.
  *
@@ -7,6 +7,7 @@
  * @updated v14.4.0 (Optional dropdown per entry: settings with `listChoices` store entries as "name" or "name=choice")
  * @updated v14.26.1 (Add button disabled until a name is typed, instead of silently doing nothing)
  * @updated v14.26.2 (Add button state set only by script, so a cached older script can't leave it disabled; state also synced on keyup and change)
+ * @updated v14.32.0 (List settings of schema type "Array" store arrays, so entries may contain commas; the editor takes and returns arrays)
  */
 
 /**
@@ -25,18 +26,35 @@ export function splitListEntry(entry) {
 }
 
 /**
- * Split a comma-separated list into trimmed entries, dropping empty entries and
- * case-insensitive duplicates (by name, first spelling wins), sorted alphabetically by name (case-insensitive).
+ * Entries of a list value, trimmed, without empty entries and case-insensitive duplicates (by name, first spelling
+ * wins), sorted alphabetically by name (case-insensitive).
  *
- * @param {string} value
+ * Accepts an array (list settings of type "Array"), a JSON-encoded array (the dashboard's hidden inputs) or a
+ * comma-separated string (list settings of type "String", and Array settings stored before they were switched).
+ *
+ * @param {string[]|string} value
  * @returns {string[]}
  */
 export function parseListValue(value) {
-    if (typeof value !== "string") return [];
+    let raw = null;
+    if (Array.isArray(value)) raw = value;
+    else if (typeof value === "string") {
+        const text = value.trim();
+        if (text.startsWith("[")) {
+            try {
+                const parsed = JSON.parse(text);
+                if (Array.isArray(parsed)) raw = parsed;
+            } catch {
+                // Not JSON: a comma-separated list whose first entry starts with "["
+            }
+        }
+        raw ??= value.split(",");
+    } else return [];
     const seen = new Set();
     const entries = [];
-    for (const raw of value.split(",")) {
-        const entry = raw.trim();
+    for (const item of raw) {
+        if ((typeof item !== "string") && (typeof item !== "number")) continue;
+        const entry = String(item).trim();
         const key = splitListEntry(entry).name.toLocaleLowerCase();
         if (!entry || !key || seen.has(key)) continue;
         seen.add(key);
@@ -47,16 +65,42 @@ export function parseListValue(value) {
 }
 
 /**
- * Normalize a comma-separated free-text list: trims entries, drops empty entries and
- * case-insensitive duplicates, and sorts alphabetically (case-insensitive).
+ * Comparable text form of a list value: its normalized entries as a JSON array. Also the value of the dashboard's
+ * hidden list inputs.
  *
- * @param {string} value
+ * @param {string[]|string} value
  * @returns {string}
  */
-export function normalizeListValue(value) {
-    if (typeof value !== "string") return value;
-    return parseListValue(value).join(", ");
+export function encodeListValue(value) {
+    return JSON.stringify(parseListValue(value));
 }
+
+/**
+ * Normalized list value in the form the setting stores: an array for schema type "Array", else a
+ * comma-separated string.
+ *
+ * @param {{type: string}} setting  Schema entry.
+ * @param {string[]|string} value
+ * @returns {string[]|string}
+ */
+export function listValueFor(setting, value) {
+    const entries = parseListValue(value);
+    return (setting?.type === "Array") ? entries : entries.join(", ");
+}
+
+/**
+ * Setting type of list settings with schema type "Array" (`game.settings.register(…, { type })`). Foundry calls it
+ * with the stored value: an array is kept, a comma-separated string stored before the switch is split, so every
+ * reader gets an array.
+ *
+ * @param {*} value
+ * @returns {string[]}
+ */
+export const ListSettingType = (value) => {
+    if (Array.isArray(value)) return value.filter(entry => (typeof entry === "string") && entry.trim());
+    if (typeof value === "string") return value.split(",").map(entry => entry.trim()).filter(Boolean);
+    return [];
+};
 
 /**
  * ApplicationV2 window that edits one list setting and hands the result back to the dashboard.
@@ -69,19 +113,22 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
      * @param {string} options.settingKey            Setting key being edited.
      * @param {string} options.settingName           Display name for the window title.
      * @param {string} [options.hint]                Hint shown above the list.
-     * @param {string} options.value                 Current comma-separated value.
-     * @param {string} [options.defaultValue]        Default comma-separated value for "Reset to Default".
+     * @param {string[]|string} options.value        Current value.
+     * @param {string[]|string} [options.defaultValue]  Default value for "Reset to Default".
+     * @param {boolean} [options.commaSeparated]     The setting stores a comma-separated string: the input splits
+     *   at commas into several entries. Otherwise one Add adds one entry, commas included.
      * @param {{value: string, label: string}[]} [options.choices]  Dropdown shown next to every entry.
      * @param {string} [options.choiceDefault]       Choice of entries without one (stored as the bare name).
-     * @param {(value: string) => void} options.onApply  Receives the normalized value on Apply.
+     * @param {(value: string[]) => void} options.onApply  Receives the normalized entries on Apply.
      */
     constructor(options = {}) {
         super({ ...options, id: `nft-list-editor-${options.settingKey}` });
         this.#settingKey = options.settingKey;
         this.#settingName = options.settingName;
         this.#hint = options.hint ?? "";
-        this.#entries = parseListValue(options.value ?? "");
-        this.#defaultEntries = parseListValue(options.defaultValue ?? "");
+        this.#commaSeparated = Boolean(options.commaSeparated);
+        this.#entries = parseListValue(options.value ?? []);
+        this.#defaultEntries = parseListValue(options.defaultValue ?? []);
         this.#choices = Array.isArray(options.choices) && options.choices.length ? options.choices : null;
         this.#choiceDefault = options.choiceDefault ?? this.#choices?.[0]?.value ?? null;
         this.#onApply = options.onApply;
@@ -137,7 +184,10 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
     /** @type {string|null} */
     #choiceDefault;
 
-    /** @type {(value: string) => void} */
+    /** @type {boolean} */
+    #commaSeparated;
+
+    /** @type {(value: string[]) => void} */
     #onApply;
 
     /** @type {string} Entry to briefly highlight after it was added or matched. */
@@ -193,10 +243,11 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
     #syncAddButton() {
         const addBtn = this.element?.querySelector(".nft-list-editor-add-btn");
         if (!addBtn) return;
-        addBtn.disabled = !(this.#input?.value ?? "").replaceAll(",", "").trim();
+        const text = this.#input?.value ?? "";
+        addBtn.disabled = !(this.#commaSeparated ? text.replaceAll(",", "") : text).trim();
         addBtn.title = addBtn.disabled
             ? "Type a name in the field first, then click Add."
-            : "Add entry (Enter). Separate several entries with commas.";
+            : (this.#commaSeparated ? "Add entry (Enter). Separate several entries with commas." : "Add entry (Enter).");
     }
 
     /**
@@ -213,7 +264,7 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
         this.#syncAddButton();
 
         // Several comma-separated entries in the input are an "add" in progress, not a filter.
-        const filter = query.includes(",") ? "" : query;
+        const filter = (this.#commaSeparated && query.includes(",")) ? "" : query;
         const visible = filter
             ? this.#entries.filter(e => splitListEntry(e).name.toLocaleLowerCase().includes(filter))
             : this.#entries;
@@ -271,11 +322,12 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
     }
 
     /**
-     * Add every comma-separated entry from the input field.
+     * Add the entry from the input field (every comma-separated entry for comma-separated settings).
      */
     #addFromInput() {
         const input = this.#input;
-        const added = parseListValue(input?.value ?? "");
+        const text = input?.value ?? "";
+        const added = this.#commaSeparated ? parseListValue(text) : parseListValue([text]);
         if (!added.length) {
             this.#syncAddButton();
             input?.focus();
@@ -295,7 +347,7 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
             existing.set(keyOf(entry), entry);
             last = entry;
         }
-        this.#entries = parseListValue(this.#entries.join(","));
+        this.#entries = parseListValue(this.#entries);
         this.#highlight = last;
         input.value = "";
         this.#renderEntries();
@@ -335,7 +387,7 @@ export class NiksListEditorApp extends foundry.applications.api.HandlebarsApplic
      * @this {NiksListEditorApp}
      */
     static #onApplyEntries() {
-        this.#onApply?.(this.#entries.join(", "));
+        this.#onApply?.([...this.#entries]);
         return this.close();
     }
 }

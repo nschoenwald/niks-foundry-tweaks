@@ -33,6 +33,9 @@
  *
  * Setting entries of a schema can use `list: true` with `choicePicker: { getGroups, mode?, normalize?, noun?, resetTitle? }`
  * to pick entries from known options (API_VERSION 2, see `settings-choice-picker.js`).
+ * List settings store a comma-separated string with `type: "String"`, or an array of strings with `type: "Array"`
+ * (since 14.32.0; entries may then contain commas, and Foundry converts a comma-separated string stored earlier into
+ * an array when it reads the setting). Choice and status pickers return arrays on Apply either way.
  *
  * The dashboard shows one row per feature: a top-level setting, with its `parentKey` children and the personal
  * (client) settings linked to it by `pairedWith` folded underneath. A personal setting with neither a world setting

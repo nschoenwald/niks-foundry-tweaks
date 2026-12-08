@@ -22,6 +22,7 @@
  * Add-ons: on cores older than 14.7.0 the setting falls back to the plain list editor.
  *
  * @introduced v14.7.0 (generalized from the Token HUD status picker)
+ * @updated v14.32.0 (Takes arrays or comma-separated strings, returns an array)
  */
 import { parseListValue } from "./settings-list-editor.js";
 
@@ -36,9 +37,9 @@ export class NiksChoicePickerApp extends foundry.applications.api.HandlebarsAppl
      * @param {string} options.settingKey            Setting key being edited (unique id part).
      * @param {string} options.settingName           Display name for the window title.
      * @param {string} [options.hint]                Hint shown above the list.
-     * @param {string} options.value                 Current comma-separated values.
-     * @param {string} [options.defaultValue]        Default comma-separated values for "Reset to Default".
-     * @param {(value: string) => void} options.onApply  Receives the comma-separated values on Apply.
+     * @param {string[]|string} options.value        Current values.
+     * @param {string[]|string} [options.defaultValue]  Default values for "Reset to Default".
+     * @param {(value: string[]) => void} options.onApply  Receives the chosen values on Apply.
      * @param {() => object[]} options.getGroups     Option groups (see the file header).
      * @param {"hide"|"select"} [options.mode="hide"]
      * @param {(entry: string) => string|null} [options.normalize]
@@ -130,11 +131,11 @@ export class NiksChoicePickerApp extends foundry.applications.api.HandlebarsAppl
 
     /**
      * Split a stored list and map each entry to an option value where possible.
-     * @param {string} value
+     * @param {string[]|string} value
      * @returns {string[]}
      */
     #normalizeList(value) {
-        return parseListValue(String(value ?? "")).map(entry => {
+        return parseListValue(value ?? []).map(entry => {
             try {
                 return this.#normalize(entry) ?? entry;
             } catch {
@@ -327,7 +328,7 @@ export class NiksChoicePickerApp extends foundry.applications.api.HandlebarsAppl
 
     /** @this {NiksChoicePickerApp} */
     static #onApplyChoices() {
-        this.#onApply?.(parseListValue(Array.from(this.#active).join(", ")).join(", "));
+        this.#onApply?.(parseListValue(Array.from(this.#active)));
         this.close();
     }
 }
