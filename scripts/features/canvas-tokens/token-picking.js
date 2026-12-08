@@ -1,13 +1,14 @@
 /**
  * Feature: Token Picking (API)
  * Description: A canvas mode for add-ons that has the user click tokens one after another, e.g. one per ray or dart
- * of a spell. Shows the teleport UI's banner and range border, a label at the cursor, an aiming line from the source,
+ * of a spell. Shows the teleport UI's banner and range border, a label at the cursor, a targeting arrow from the source,
  * target arrows on the hovered token and faint ones on the likely targets, one pip per pick, and handles Enter,
  * Backspace, right-click and ESC. No setting: the add-on feature that starts it has its own.
  *
  * @introduced v14.33.0
  * @updated v14.33.1 (the hovered token gets a target reticule instead of a rounded frame)
  * @updated v14.34.0 (cursor label, aiming line, likely targets marked, sheet minimized, pan to the source, start cue)
+ * @updated v14.34.1 (the aiming line is a curved targeting arrow; hidden while a pick is being handled)
  *
  * API (`api.tokenPicking`, API_VERSION 9; the options marked 10 need API_VERSION 10):
  *   `const picker = api.tokenPicking.start(options)` → a handle, or null when it couldn't start (no canvas).
@@ -409,7 +410,8 @@ function updateHover(session, force = false) {
 }
 
 /**
- * The aiming line from the source token to the hovered token's center (or the cursor), in the hover color.
+ * The aiming arrow from the source token to the hovered token (or the cursor), in the hover color. Hidden while a
+ * pick is being handled.
  * @param {object} session
  */
 function drawAim(session) {
@@ -417,24 +419,88 @@ function drawAim(session) {
     graphics.clear();
     const source = session.sourceToken;
     const point = canvas.mousePosition;
-    if (!source || source.destroyed || !point || !session.pointerOnCanvas) return;
+    // Not while a pick is being handled (fire mode: the roll dialog is open)
+    if (!source || source.destroyed || !point || !session.pointerOnCanvas || session.busy) return;
     const token = session.hovered;
     if (token === source) return;
-    const to = token ? token.center : point;
-    const from = source.center;
-    const uiScale = canvas.dimensions?.uiScale ?? 1;
     let color = session.hoverState?.color ?? COLOR_OK;
-    if (!token && session.sourceToken && (session.range != null)) {
+    if (!token && (session.range != null)) {
         // Over empty canvas: red past the range
-        const distance = canvas.grid.measurePath([from, to]).distance;
+        const distance = canvas.grid.measurePath([source.center, point]).distance;
         if (distance > session.range) color = COLOR_REFUSED;
     }
-    const width = 3 * uiScale;
-    graphics.lineStyle({ color: 0x000000, alpha: 0.5, width: width + (2 * uiScale), cap: PIXI.LINE_CAP.ROUND })
-        .moveTo(from.x, from.y).lineTo(to.x, to.y);
-    graphics.lineStyle({ color, alpha: 0.9, width, cap: PIXI.LINE_CAP.ROUND })
-        .moveTo(from.x, from.y).lineTo(to.x, to.y);
-    graphics.lineStyle(0).beginFill(color, 0.9).drawCircle(from.x, from.y, 5 * uiScale).endFill();
+    drawTargetingArrow(graphics, source, token ? token : null, token ? token.center : point, color);
+}
+
+/**
+ * A curved, tapering arrow (a card game's targeting arrow): from the edge of the source token, bowed to one side,
+ * ending just outside the target's arrows (or at the cursor) in an arrowhead. Black outline for contrast on any map.
+ * @param {PIXI.Graphics} graphics
+ * @param {Token} source
+ * @param {Token|null} target
+ * @param {{x: number, y: number}} to  The target's center or the cursor.
+ * @param {number} color
+ */
+function drawTargetingArrow(graphics, source, target, to, color) {
+    const from = source.center;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    const uiScale = canvas.dimensions?.uiScale ?? 1;
+    const gridSize = canvas.grid?.size ?? 100;
+    const head = Math.max(22 * uiScale, gridSize * 0.28);    // arrowhead length
+    const startGap = Math.min(source.w, source.h) * 0.45;
+    const endGap = target ? (Math.min(target.w, target.h) * 0.5) + (head * 0.35) : 0;
+    if (length <= startGap + endGap + head) return;
+
+    // Quadratic curve bowed sideways by 18% of the length (always to the same side of the direction of travel)
+    const ux = dx / length;
+    const uy = dy / length;
+    const bow = length * 0.18;
+    const control = { x: ((from.x + to.x) / 2) + (uy * bow), y: ((from.y + to.y) / 2) - (ux * bow) };
+    const at = t => ({
+        x: ((1 - t) ** 2 * from.x) + (2 * (1 - t) * t * control.x) + (t ** 2 * to.x),
+        y: ((1 - t) ** 2 * from.y) + (2 * (1 - t) * t * control.y) + (t ** 2 * to.y)
+    });
+    // Curve parameters where the arrow starts and where its head ends (gaps measured roughly along the chord)
+    const t0 = startGap / length;
+    const tEnd = 1 - (endGap / length);
+    const tHead = Math.max(t0, tEnd - (head / length));
+
+    // Shaft: tapering from thin at the source to the arrowhead's base
+    const steps = 24;
+    const minWidth = 2 * uiScale;
+    const maxWidth = Math.max(6 * uiScale, head * 0.3);
+    const points = Array.from({ length: steps + 1 }, (_, i) => at(t0 + ((tHead - t0) * (i / steps))));
+    const stroke = (extra, strokeColor, alpha) => {
+        for (let i = 0; i < steps; i++) {
+            const width = minWidth + ((maxWidth - minWidth) * ((i + 1) / steps)) + extra;
+            graphics.lineStyle({ color: strokeColor, alpha, width, cap: PIXI.LINE_CAP.ROUND, join: PIXI.LINE_JOIN.ROUND })
+                .moveTo(points[i].x, points[i].y).lineTo(points[i + 1].x, points[i + 1].y);
+        }
+    };
+    stroke(3 * uiScale, 0x000000, 0.45);
+    stroke(0, color, 0.95);
+
+    // Arrowhead along the curve's direction at its end
+    const base = at(tHead);
+    const tip = at(tEnd);
+    const hx = tip.x - base.x;
+    const hy = tip.y - base.y;
+    const hl = Math.hypot(hx, hy) || 1;
+    const nx = -hy / hl;
+    const ny = hx / hl;
+    const half = head * 0.6;
+    const polygon = [
+        tip.x, tip.y,
+        base.x + (nx * half), base.y + (ny * half),
+        base.x - (hx * 0.18), base.y - (hy * 0.18),
+        base.x - (nx * half), base.y - (ny * half)
+    ];
+    graphics.lineStyle({ color: 0x000000, alpha: 0.6, width: 2 * uiScale, join: PIXI.LINE_JOIN.ROUND })
+        .beginFill(color, 1).drawPolygon(polygon).endFill();
+    // A small ring on the source
+    graphics.lineStyle({ color, alpha: 0.9, width: 2 * uiScale }).drawCircle(from.x, from.y, startGap * 0.35);
 }
 
 /**
