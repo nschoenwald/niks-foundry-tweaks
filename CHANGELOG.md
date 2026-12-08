@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.34.0] - 2026-12-08
+### Changed
+- **Token Picking** (for add-ons): It's now clearer that you're meant to click tokens. A label at the cursor says what to do and, over a token, its name and distance or why it can't be picked. A line runs from the caster to the cursor. The likely targets carry faint target arrows from the start, and add-ons can leave some unmarked but still clickable (amber arrows, with a note such as *Ally*). The caster's sheet minimizes while you pick and comes back afterwards. The canvas pans to the caster if it's off-screen, and the start comes with a short sound and a pulse of the banner and range border. The distance moved from the banner to the cursor label.
+
 ## [14.33.1] - 2026-12-08
 ### Changed
 - **Token Picking** (for add-ons): The token under the cursor now shows target arrows at its corners, like Foundry's own target marker, instead of a rounded frame (cyan when you can pick it, red when not). It isn't a real target, so other players don't see it.

@@ -2040,8 +2040,79 @@ body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow:hover {
     border-color: #ff5566;
 }
 
-.nft-picking-distance[hidden] {
+/* Start cue: the banner glows up twice */
+#nft-token-picking-hud.nft-picking-intro .nft-teleport-hud-content {
+    animation: nft-picking-intro 0.75s ease-in-out 2;
+}
+
+@keyframes nft-picking-intro {
+    0%, 100% {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 220, 200, 0.2);
+        border-color: rgba(0, 220, 200, 0.35);
+    }
+
+    50% {
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 28px 6px rgba(0, 255, 238, 0.65);
+        border-color: rgba(0, 255, 238, 0.95);
+    }
+}
+
+/* The label that follows the cursor (same dark look as the banner in every theme) */
+.nft-picking-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: 280px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 220, 200, 0.45);
+    background: rgba(18, 22, 28, 0.92);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    color: #e0f8f6;
+    font-family: var(--dnd5e-font-roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    font-size: 12px;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.nft-picking-cursor[hidden] {
     display: none;
+}
+
+.nft-picking-cursor-counter {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.nft-picking-cursor-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nft-picking-cursor[data-tone="ok"] .nft-picking-cursor-text {
+    color: #00ffee;
+}
+
+.nft-picking-cursor[data-tone="note"] {
+    border-color: rgba(255, 176, 32, 0.6);
+}
+
+.nft-picking-cursor[data-tone="note"] .nft-picking-cursor-text {
+    color: #ffc04d;
+}
+
+.nft-picking-cursor[data-tone="refused"] {
+    border-color: rgba(255, 51, 68, 0.6);
+}
+
+.nft-picking-cursor[data-tone="refused"] .nft-picking-cursor-text {
+    color: #ff6666;
 }
 
 .nft-token-picking-hud.nft-picking-busy .nft-teleport-hud-content {

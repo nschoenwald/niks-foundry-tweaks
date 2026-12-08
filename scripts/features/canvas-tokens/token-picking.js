@@ -1,18 +1,22 @@
 /**
  * Feature: Token Picking (API)
  * Description: A canvas mode for add-ons that has the user click tokens one after another, e.g. one per ray or dart
- * of a spell. Shows the teleport UI's banner and range border, a target reticule on the hovered token with the
- * distance, one pip per pick, and handles Enter, Backspace, right-click and ESC. No setting: the add-on feature that starts it has its own.
+ * of a spell. Shows the teleport UI's banner and range border, a label at the cursor, an aiming line from the source,
+ * target arrows on the hovered token and faint ones on the likely targets, one pip per pick, and handles Enter,
+ * Backspace, right-click and ESC. No setting: the add-on feature that starts it has its own.
  *
  * @introduced v14.33.0
  * @updated v14.33.1 (the hovered token gets a target reticule instead of a rounded frame)
+ * @updated v14.34.0 (cursor label, aiming line, likely targets marked, sheet minimized, pan to the source, start cue)
  *
- * API (`api.tokenPicking`, API_VERSION 9):
+ * API (`api.tokenPicking`, API_VERSION 9; the options marked 10 need API_VERSION 10):
  *   `const picker = api.tokenPicking.start(options)` → a handle, or null when it couldn't start (no canvas).
  *   Options:
- *     - `sourceToken` {Token|null}: origin of the range border and the distance readout.
+ *     - `sourceToken` {Token|null}: origin of the range border, the aiming line and the distance readout. The canvas
+ *       pans to it when it is off-screen.
  *     - `title` {string}: banner title (e.g. the spell name). `img` {string}: image in the banner's icon.
  *     - `hint` {string}: banner subtitle (default "Click a token").
+ *     - `cursorHint` {string} (10): the cursor label's second line while no token is hovered (default "Click a token").
  *     - `count` {number}: picks wanted (default 1). `noun` {{one, other}}: word on the counter ("Ray 2 of 3").
  *     - `range` {number|null}: maximum distance in scene units; null for no limit.
  *     - `distinct` {boolean}: a token can be picked once.
@@ -23,6 +27,12 @@
  *         back; the last pick or Enter finishes, ESC cancels (no picks).
  *     - `measure(sourceToken, token)` → distance in scene units (default: center to center along the grid).
  *     - `canPick(token)` → true, or a reason (string) shown on the banner when the token is refused.
+ *     - `prefer(token)` (10) → true for a likely target (marked with faint arrows from the start), or false / a note
+ *       (string, e.g. "Ally") for a token that can still be picked but isn't one: amber arrows, the note at the cursor.
+ *       Default: every pickable token is a likely target.
+ *     - `minimize` {Application[]|false} (10): windows to minimize while picking (restored afterwards). Default: the
+ *       source token's actor sheet. Windows that aren't open are skipped.
+ *     - `cue` {boolean} (10): a short sound and a pulse of the banner and range border at the start (default true).
  *     - `onPick(token, { index, event, picker })` ("fire"): return false when the pick shouldn't count (e.g. the
  *       roll dialog was closed).
  *   Handle: `finished` (Promise of `{ status: "complete"|"stopped"|"cancelled", picks: Token[] }`, picks in click
@@ -33,6 +43,10 @@
  * no sheet); clicks on empty canvas, panning and zooming work as usual.
  */
 import { debug } from "../../context.js";
+
+const COLOR_OK = 0x00ffee;
+const COLOR_NOTE = 0xffb020;
+const COLOR_REFUSED = 0xff3344;
 import { attachHudPositioning } from "../../utils/hud-position-helper.js";
 import { createRangeGraphics, destroyRangeGraphics, drawRangeBorder } from "./teleport-ui/range-border.js";
 
@@ -72,6 +86,11 @@ export function startTokenPicking(options = {}) {
         mode: options.mode === "collect" ? "collect" : "fire",
         measure: typeof options.measure === "function" ? options.measure : defaultMeasure,
         canPick: typeof options.canPick === "function" ? options.canPick : null,
+        prefer: typeof options.prefer === "function" ? options.prefer : null,
+        cursorHint: options.cursorHint ?? game.i18n.localize("NFT.TokenPicking.Hint"),
+        minimizeApps: (options.minimize === false) ? [] : (Array.isArray(options.minimize) ? options.minimize : null),
+        cue: options.cue !== false,
+        minimized: [],
         onPick: typeof options.onPick === "function" ? options.onPick : null,
         picks: [],
         pipStates: [],
@@ -101,10 +120,21 @@ export function startTokenPicking(options = {}) {
         session.overlay.eventMode = "none";
         session.overlay.zIndex = 1000;
         (canvas.controls ?? canvas.stage).addChild(session.overlay);
+        session.aim = session.overlay.addChild(new PIXI.Graphics());
+        session.candidates = session.overlay.addChild(new PIXI.Graphics());
         session.ring = session.overlay.addChild(new PIXI.Graphics());
         session.badges = session.overlay.addChild(new PIXI.Container());
+        session.label = createCursorLabel();
+        document.body.appendChild(session.label);
 
-        session.onPointerMove = () => scheduleHover(session);
+        session.onPointerMove = event => {
+            session.pointer = event;
+            scheduleHover(session);
+        };
+        // Tokens moving, appearing or disappearing change the likely targets (redrawn once per frame at most)
+        session.tokenHooks = ["refreshToken", "createToken", "deleteToken"].map(name => [
+            name, Hooks.on(name, () => scheduleCandidates(session))
+        ]);
         session.onPointerDown = event => onPointerDown(session, event);
         session.onKeyDown = event => onKeyDown(session, event);
         window.addEventListener("pointermove", session.onPointerMove, { passive: true });
@@ -117,7 +147,11 @@ export function startTokenPicking(options = {}) {
 
         drawRangeBorder(session, true);
         refreshHud(session);
+        refreshCandidates(session);
         updateHover(session);
+        minimizeWindows(session);
+        panToSource(session);
+        if (session.cue) playCue(session);
         debug(`Token Picking: started "${session.title}" (${session.mode}, ${count}).`);
         return handle;
     } catch (err) {
@@ -225,6 +259,7 @@ function collect(session, token) {
     session.picks.push(token);
     refreshBadges(session);
     refreshHud(session);
+    refreshCandidates(session);
     updateHover(session, true);
     if (session.picks.length >= session.count) endSession(session, "complete");
 }
@@ -240,6 +275,7 @@ function unpick(session, token) {
     session.picks.splice(index, 1);
     refreshBadges(session);
     refreshHud(session);
+    refreshCandidates(session);
     updateHover(session, true);
 }
 
@@ -254,6 +290,7 @@ async function fire(session, token, event) {
     session.busy = true;
     session.hud.classList.add("nft-picking-busy");
     setStatus(session, game.i18n.localize("NFT.TokenPicking.Busy"));
+    updateHover(session, true);
     let counted = true;
     try {
         // The DOM event carries the modifier keys (Shift / Alt / Ctrl) roll dialogs look at
@@ -272,6 +309,7 @@ async function fire(session, token, event) {
         if (!session.pipStates[index]) session.pipStates[index] = "done";
     }
     refreshHud(session);
+    refreshCandidates(session);
     updateHover(session, true);
     if (session.picks.length >= session.count) endSession(session, "complete");
 }
@@ -300,7 +338,7 @@ function onKeyDown(session, event) {
 }
 
 /* -------------------------------------------- */
-/*  Hover ring and badges                       */
+/*  Hover, cursor label, aiming line            */
 /* -------------------------------------------- */
 
 /**
@@ -316,26 +354,181 @@ function scheduleHover(session) {
 }
 
 /**
- * Target reticule around the hovered token (cyan when it can be picked, red when not), the distance on the banner, the range
- * border's color.
+ * How a token looks under the cursor: picked or refused, a likely target or not (with the add-on's note).
+ * @param {object} session
+ * @param {Token} token
+ * @returns {{ ok: boolean, distance: number|null, inRange: boolean, reason: string|null, preferred: boolean,
+ *   note: string|null, color: number }}
+ */
+function describe(session, token) {
+    const state = evaluate(session, token);
+    const { preferred, note } = state.ok ? preference(session, token) : { preferred: false, note: null };
+    const color = !state.ok ? COLOR_REFUSED : (preferred ? COLOR_OK : COLOR_NOTE);
+    return { ...state, preferred, note, color };
+}
+
+/**
+ * The add-on's `prefer(token)`: true → likely target; false or a note → pickable, but not one.
+ * @param {object} session
+ * @param {Token} token
+ * @returns {{ preferred: boolean, note: string|null }}
+ */
+function preference(session, token) {
+    if (!session.prefer) return { preferred: true, note: null };
+    let result = true;
+    try {
+        result = session.prefer(token);
+    } catch (err) {
+        console.warn(`Nik's Foundry Tweaks | Token Picking: prefer failed: ${err?.message || err}`);
+    }
+    if (result === true) return { preferred: true, note: null };
+    return { preferred: false, note: (typeof result === "string") && result ? result : null };
+}
+
+/**
+ * The hovered token's arrows (cyan: likely target, amber: pickable but not one, red: refused), the aiming line, the
+ * cursor label and the range border's color. The arrows and range border are redrawn only when the hovered token
+ * changes (or `force`); the line and label follow the cursor every frame.
  * @param {object} session
  * @param {boolean} [force]  Redraw even when the hovered token didn't change.
  */
 function updateHover(session, force = false) {
-    const token = tokenAtCursor();
-    if ((token === session.hovered) && !force) return;
-    session.hovered = token;
-    const ring = session.ring;
-    ring.clear();
-    if (!token) {
-        setDistance(session, null);
-        drawRangeBorder(session, true);
-        return;
+    const view = canvas.app?.canvas ?? canvas.app?.view;
+    session.pointerOnCanvas = !!session.pointer && (session.pointer.target === view);
+    const token = session.pointerOnCanvas ? tokenAtCursor() : null;
+    if ((token !== session.hovered) || force) {
+        session.hovered = token;
+        session.hoverState = token ? describe(session, token) : null;
+        session.ring.clear();
+        if (token) drawReticule(session.ring, token, session.hoverState.color);
+        drawRangeBorder(session, session.hoverState?.inRange ?? true);
+        drawCandidates(session);
     }
-    const state = evaluate(session, token);
-    drawReticule(ring, token, state.ok ? 0x00ffee : 0xff3344);
-    setDistance(session, token, state);
-    drawRangeBorder(session, state.inRange);
+    drawAim(session);
+    updateCursorLabel(session);
+}
+
+/**
+ * The aiming line from the source token to the hovered token's center (or the cursor), in the hover color.
+ * @param {object} session
+ */
+function drawAim(session) {
+    const graphics = session.aim;
+    graphics.clear();
+    const source = session.sourceToken;
+    const point = canvas.mousePosition;
+    if (!source || source.destroyed || !point || !session.pointerOnCanvas) return;
+    const token = session.hovered;
+    if (token === source) return;
+    const to = token ? token.center : point;
+    const from = source.center;
+    const uiScale = canvas.dimensions?.uiScale ?? 1;
+    let color = session.hoverState?.color ?? COLOR_OK;
+    if (!token && session.sourceToken && (session.range != null)) {
+        // Over empty canvas: red past the range
+        const distance = canvas.grid.measurePath([from, to]).distance;
+        if (distance > session.range) color = COLOR_REFUSED;
+    }
+    const width = 3 * uiScale;
+    graphics.lineStyle({ color: 0x000000, alpha: 0.5, width: width + (2 * uiScale), cap: PIXI.LINE_CAP.ROUND })
+        .moveTo(from.x, from.y).lineTo(to.x, to.y);
+    graphics.lineStyle({ color, alpha: 0.9, width, cap: PIXI.LINE_CAP.ROUND })
+        .moveTo(from.x, from.y).lineTo(to.x, to.y);
+    graphics.lineStyle(0).beginFill(color, 0.9).drawCircle(from.x, from.y, 5 * uiScale).endFill();
+}
+
+/**
+ * The label that follows the cursor.
+ * @returns {HTMLElement}
+ */
+function createCursorLabel() {
+    const label = document.createElement("div");
+    label.className = "nft-picking-cursor";
+    label.hidden = true;
+    label.innerHTML = `<span class="nft-picking-cursor-counter"></span><span class="nft-picking-cursor-text"></span>`;
+    return label;
+}
+
+/**
+ * Cursor label: what to do ("Dart 2 of 4" and "Click a creature"), or about the hovered token ("Goblin · 45 / 120 ft",
+ * the add-on's note, or why it can't be picked). Hidden while the cursor isn't over the canvas.
+ * @param {object} session
+ */
+function updateCursorLabel(session) {
+    const label = session.label;
+    if (!label) return;
+    const event = session.pointer;
+    label.hidden = !session.pointerOnCanvas;
+    if (label.hidden) return;
+    label.style.transform = `translate(${Math.round(event.clientX + 18)}px, ${Math.round(event.clientY + 20)}px)`;
+
+    const token = session.hovered;
+    const state = session.hoverState;
+    let text = session.cursorHint;
+    let tone = "hint";
+    if (session.busy) {
+        text = game.i18n.localize("NFT.TokenPicking.Busy");
+    } else if (token && state) {
+        const parts = [token.name];
+        if (!state.ok) parts.push(state.reason);
+        else {
+            if (state.distance != null) {
+                const unit = sceneUnit();
+                parts.push((session.range == null) ? `${state.distance} ${unit}` : `${state.distance} / ${session.range} ${unit}`);
+            }
+            if (state.note) parts.push(state.note);
+        }
+        text = parts.filter(Boolean).join(" · ");
+        tone = !state.ok ? "refused" : (state.preferred ? "ok" : "note");
+    }
+    label.querySelector(".nft-picking-cursor-counter").textContent = counterText(session);
+    const element = label.querySelector(".nft-picking-cursor-text");
+    element.textContent = text;
+    label.dataset.tone = tone;
+}
+
+/* -------------------------------------------- */
+/*  Likely targets                              */
+/* -------------------------------------------- */
+
+/**
+ * Recompute the likely targets at most once per frame (tokens moving, created or deleted).
+ * @param {object} session
+ */
+function scheduleCandidates(session) {
+    if (session.ended || session.candidateFrame) return;
+    session.candidateFrame = requestAnimationFrame(() => {
+        session.candidateFrame = null;
+        if (session.ended) return;
+        refreshCandidates(session);
+        updateHover(session, true);
+    });
+}
+
+/**
+ * The visible tokens that can be picked now and are likely targets (`prefer`).
+ * @param {object} session
+ */
+function refreshCandidates(session) {
+    session.candidateTokens = (canvas.tokens?.placeables ?? []).filter(token => {
+        if (!token.visible || !token.actor || token.destroyed || (token === session.sourceToken)) return false;
+        return evaluate(session, token).ok && preference(session, token).preferred;
+    });
+    drawCandidates(session);
+}
+
+/**
+ * Faint arrows on the likely targets (the hovered one gets the full arrows instead).
+ * @param {object} session
+ */
+function drawCandidates(session) {
+    const graphics = session.candidates;
+    if (!graphics || graphics.destroyed) return;
+    graphics.clear();
+    for (const token of session.candidateTokens ?? []) {
+        if ((token === session.hovered) || token.destroyed) continue;
+        drawReticule(graphics, token, COLOR_OK, 0.45, 0.8);
+    }
 }
 
 /**
@@ -344,15 +537,17 @@ function updateHover(session, force = false) {
  * @param {PIXI.Graphics} graphics
  * @param {Token} token
  * @param {number} color
+ * @param {number} [alpha]  1 for the hovered token, fainter for the likely targets.
+ * @param {number} [scale]  Size factor.
  */
-function drawReticule(graphics, token, color) {
+function drawReticule(graphics, token, color, alpha = 1, scale = 1) {
     const { x, y, width: w, height: h } = token.bounds;
     const uiScale = canvas.dimensions?.uiScale ?? 1;
     // Side length: Foundry's (scaled up a little), and at least a quarter of the token, so it shows when zoomed out
-    const l = Math.max((CONFIG.Canvas.targeting?.size ?? 0.15) * 125 * uiScale, Math.min(w, h) * 0.25);
+    const l = Math.max((CONFIG.Canvas.targeting?.size ?? 0.15) * 125 * uiScale, Math.min(w, h) * 0.25) * scale;
     const m = l * 0.25;    // offset outside the token
-    graphics.lineStyle({ color: 0x000000, alpha: 0.9, width: 2 * uiScale, cap: PIXI.LINE_CAP.ROUND, join: PIXI.LINE_JOIN.BEVEL });
-    graphics.beginFill(color, 1)
+    graphics.lineStyle({ color: 0x000000, alpha: 0.9 * alpha, width: 2 * uiScale, cap: PIXI.LINE_CAP.ROUND, join: PIXI.LINE_JOIN.BEVEL });
+    graphics.beginFill(color, alpha)
         .drawPolygon([x - m, y - m, x - m - l, y - m, x - m, y - m - l])                         // top left
         .drawPolygon([x + w + m, y - m, x + w + m + l, y - m, x + w + m, y - m - l])             // top right
         .drawPolygon([x - m, y + h + m, x - m - l, y + h + m, x - m, y + h + m + l])             // bottom left
@@ -419,10 +614,6 @@ function createHud(session) {
                 <span class="nft-picking-pips"></span>
             </div>
             <div class="nft-teleport-divider" aria-hidden="true"></div>
-            <div class="nft-teleport-status-badge in-range nft-picking-distance">
-                <i class="fa-solid fa-location-dot"></i><span></span>
-            </div>
-            <div class="nft-teleport-divider" aria-hidden="true"></div>
             <div class="nft-teleport-actions">
                 ${keys}
                 <kbd class="nft-teleport-kbd">ESC</kbd>
@@ -457,13 +648,10 @@ function refreshHud(session) {
     const hud = session.hud;
     if (!hud) return;
     const done = session.picks.length;
-    const current = Math.min(done + (session.mode === "fire" ? 1 : 0), session.count);
     const noun = session.noun ? (session.count === 1 ? session.noun.one : session.noun.other) : null;
     const counter = (session.mode === "collect")
         ? game.i18n.format("NFT.TokenPicking.Collected", { done, count: session.count, noun: noun ?? "" })
-        : game.i18n.format("NFT.TokenPicking.Counter", {
-            noun: session.noun?.one ?? game.i18n.localize("NFT.TokenPicking.Pick"), index: current, count: session.count
-        });
+        : counterText(session);
     hud.querySelector(".nft-picking-counter").textContent = counter.trim();
     const pips = hud.querySelector(".nft-picking-pips");
     pips.replaceChildren(...Array.from({ length: session.count }, (_, i) => {
@@ -474,6 +662,18 @@ function refreshHud(session) {
         if ((session.mode === "fire") && (i === done) && !session.ended) pip.classList.add("current");
         return pip;
     }));
+}
+
+/**
+ * "Ray 2 of 3": the pick the next click makes.
+ * @param {object} session
+ * @returns {string}
+ */
+function counterText(session) {
+    const index = Math.min(session.picks.length + 1, session.count);
+    return game.i18n.format("NFT.TokenPicking.Counter", {
+        noun: session.noun?.one ?? game.i18n.localize("NFT.TokenPicking.Pick"), index, count: session.count
+    }).trim();
 }
 
 /**
@@ -513,26 +713,75 @@ function flashStatus(session, text) {
     }, 1600);
 }
 
+/* -------------------------------------------- */
+/*  Windows, panning, start cue                 */
+/* -------------------------------------------- */
+
 /**
- * The distance badge: "Goblin · 45 / 120 ft", red when the token can't be picked.
+ * Minimize the windows that would cover the canvas (default: the source token's actor sheet), like D&D 5e does
+ * while an area template is placed. Restored in `endSession`.
  * @param {object} session
- * @param {Token|null} token
- * @param {object} [state]
  */
-function setDistance(session, token, state) {
-    const badge = session.hud?.querySelector(".nft-picking-distance");
-    if (!badge) return;
-    badge.hidden = !token;
-    if (!token) return;
-    const unit = sceneUnit();
-    let text = token.name;
-    if (state.distance != null) {
-        text += ` · ${(session.range == null) ? `${state.distance} ${unit}` : `${state.distance} / ${session.range} ${unit}`}`;
+function minimizeWindows(session) {
+    const apps = session.minimizeApps ?? [session.sourceToken?.actor?.sheet];
+    for (const app of new Set(apps)) {
+        if (!app?.rendered || app.minimized || (typeof app.minimize !== "function")) continue;
+        session.minimized.push(app);
+        app.minimize().catch(() => null);
     }
-    badge.classList.toggle("in-range", state.ok);
-    badge.classList.toggle("out-of-range", !state.ok);
-    badge.querySelector("i").className = state.ok ? "fa-solid fa-location-dot" : "fa-solid fa-triangle-exclamation";
-    badge.querySelector("span").textContent = text;
+}
+
+/**
+ * Restore the windows `minimizeWindows` minimized (unless the user closed or restored them meanwhile).
+ * @param {object} session
+ */
+function restoreWindows(session) {
+    for (const app of session.minimized) {
+        if (app.rendered && app.minimized) app.maximize().catch(() => null);
+    }
+    session.minimized = [];
+}
+
+/**
+ * Pan to the source token when its center isn't on screen.
+ * @param {object} session
+ */
+function panToSource(session) {
+    const token = session.sourceToken;
+    if (!token || token.destroyed) return;
+    const { x, y } = token.center;
+    const screen = canvas.stage.toGlobal(new PIXI.Point(x, y));
+    const margin = 80;
+    const visible = (screen.x > margin) && (screen.y > margin)
+        && (screen.x < window.innerWidth - margin) && (screen.y < window.innerHeight - margin);
+    if (!visible) canvas.animatePan({ x, y, duration: 400 });
+}
+
+/**
+ * The start cue: a short sound (interface volume) and a pulse of the banner and the range border.
+ * @param {object} session
+ */
+function playCue(session) {
+    try {
+        game.audio?.play?.(CONFIG.sounds?.notification ?? "sounds/notify.wav", { context: game.audio.interface, volume: 0.6 })
+            ?.catch?.(() => null);
+    } catch { /* audio locked or unavailable */ }
+    session.hud?.classList.add("nft-picking-intro");
+    setTimeout(() => session.hud?.classList.remove("nft-picking-intro"), 1600);
+
+    const graphics = session.rangeGraphics;
+    if (!graphics) return;
+    const started = performance.now();
+    const duration = 1200;
+    const step = now => {
+        if (session.ended || graphics.destroyed) return;
+        const t = Math.min(1, (now - started) / duration);
+        // Two pulses that settle on full opacity
+        graphics.alpha = 1 - (0.7 * Math.abs(Math.sin(t * Math.PI * 2)) * (1 - t));
+        if (t < 1) requestAnimationFrame(step);
+        else graphics.alpha = 1;
+    };
+    requestAnimationFrame(step);
 }
 
 /* -------------------------------------------- */
@@ -549,7 +798,11 @@ function endSession(session, status) {
     session.ended = true;
     if (active === session) active = null;
     if (session.hoverFrame) cancelAnimationFrame(session.hoverFrame);
+    if (session.candidateFrame) cancelAnimationFrame(session.candidateFrame);
     clearTimeout(session.flashTimer);
+    for (const [name, id] of session.tokenHooks ?? []) Hooks.off(name, id);
+    session.label?.remove();
+    restoreWindows(session);
 
     window.removeEventListener("pointermove", session.onPointerMove);
     window.removeEventListener("keydown", session.onKeyDown, true);
