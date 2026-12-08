@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.35.0] - 2026-12-08
+### Changed
+- **Token Picking** (for add-ons): The target arrows move now. On the token under the cursor they close in when you point at it and then breathe slowly; on the other likely targets they pulse gently. If your system is set to reduce motion, they stay still.
+
+### Added
+- **Token Picking** (for add-ons): Add-ons can hand over tokens to pick right at the start, as if you had clicked them. Nik's DnD5e Tweaks uses this for the creature you had targeted before casting.
+
 ## [14.34.1] - 2026-12-08
 ### Changed
 - **Token Picking** (for add-ons): The line from the caster to the cursor is now a curved targeting arrow. It grows thicker toward the target and ends in an arrowhead just outside the target's corner arrows. It's hidden while a pick is being handled, such as while a roll dialog is open, and comes back after it.

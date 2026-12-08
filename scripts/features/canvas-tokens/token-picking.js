@@ -9,6 +9,7 @@
  * @updated v14.33.1 (the hovered token gets a target reticule instead of a rounded frame)
  * @updated v14.34.0 (cursor label, aiming line, likely targets marked, sheet minimized, pan to the source, start cue)
  * @updated v14.34.1 (the aiming line is a curved targeting arrow; hidden while a pick is being handled)
+ * @updated v14.35.0 (animated target arrows; `initialPicks`)
  *
  * API (`api.tokenPicking`, API_VERSION 9; the options marked 10 need API_VERSION 10):
  *   `const picker = api.tokenPicking.start(options)` → a handle, or null when it couldn't start (no canvas).
@@ -34,6 +35,9 @@
  *     - `minimize` {Application[]|false} (10): windows to minimize while picking (restored afterwards). Default: the
  *       source token's actor sheet. Windows that aren't open are skipped.
  *     - `cue` {boolean} (10): a short sound and a pulse of the banner and range border at the start (default true).
+ *     - `initialPicks` {Token[]} (11): tokens picked right after the start, as if clicked in order (e.g. the token the
+ *       user had targeted before). "fire" hands each to `onPick` (with no event); tokens that can't be picked are
+ *       skipped with their reason on the banner.
  *     - `onPick(token, { index, event, picker })` ("fire"): return false when the pick shouldn't count (e.g. the
  *       roll dialog was closed).
  *   Handle: `finished` (Promise of `{ status: "complete"|"stopped"|"cancelled", picks: Token[] }`, picks in click
@@ -91,6 +95,10 @@ export function startTokenPicking(options = {}) {
         cursorHint: options.cursorHint ?? game.i18n.localize("NFT.TokenPicking.Hint"),
         minimizeApps: (options.minimize === false) ? [] : (Array.isArray(options.minimize) ? options.minimize : null),
         cue: options.cue !== false,
+        initialPicks: Array.isArray(options.initialPicks) ? options.initialPicks.filter(Boolean) : [],
+        // Target arrows move unless the user's system asks for reduced motion
+        animate: !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches,
+        hoverSince: 0,
         minimized: [],
         onPick: typeof options.onPick === "function" ? options.onPick : null,
         picks: [],
@@ -153,6 +161,12 @@ export function startTokenPicking(options = {}) {
         minimizeWindows(session);
         panToSource(session);
         if (session.cue) playCue(session);
+        if (session.animate) {
+            session.onTick = () => animateIndicators(session);
+            canvas.app.ticker.add(session.onTick);
+        }
+        // After the handle is returned, so the add-on can use it in `onPick`
+        if (session.initialPicks.length) setTimeout(() => applyInitialPicks(session), 0);
         debug(`Token Picking: started "${session.title}" (${session.mode}, ${count}).`);
         return handle;
     } catch (err) {
@@ -286,7 +300,7 @@ function unpick(session, token) {
  * @param {Token} token
  * @param {PIXI.FederatedPointerEvent} event
  */
-async function fire(session, token, event) {
+async function fire(session, token, event = null) {
     const index = session.picks.length;
     session.busy = true;
     session.hud.classList.add("nft-picking-busy");
@@ -295,7 +309,7 @@ async function fire(session, token, event) {
     let counted = true;
     try {
         // The DOM event carries the modifier keys (Shift / Alt / Ctrl) roll dialogs look at
-        const result = await session.onPick?.(token, { index, event: event.nativeEvent ?? event, picker: session.handle });
+        const result = await session.onPick?.(token, { index, event: event?.nativeEvent ?? event ?? undefined, picker: session.handle });
         counted = result !== false;
     } catch (err) {
         console.error(`Nik's Foundry Tweaks | Token Picking: onPick failed: ${err?.message || err}`);
@@ -398,10 +412,11 @@ function updateHover(session, force = false) {
     session.pointerOnCanvas = !!session.pointer && (session.pointer.target === view);
     const token = session.pointerOnCanvas ? tokenAtCursor() : null;
     if ((token !== session.hovered) || force) {
+        if (token !== session.hovered) session.hoverSince = performance.now();
         session.hovered = token;
         session.hoverState = token ? describe(session, token) : null;
         session.ring.clear();
-        if (token) drawReticule(session.ring, token, session.hoverState.color);
+        if (token) drawReticule(session.ring, token, session.hoverState.color, 1, 1, hoverSpread(session));
         drawRangeBorder(session, session.hoverState?.inRange ?? true);
         drawCandidates(session);
     }
@@ -603,15 +618,16 @@ function drawCandidates(session) {
  * @param {PIXI.Graphics} graphics
  * @param {Token} token
  * @param {number} color
- * @param {number} [alpha]  1 for the hovered token, fainter for the likely targets.
- * @param {number} [scale]  Size factor.
+ * @param {number} [alpha]   1 for the hovered token, fainter for the likely targets.
+ * @param {number} [scale]   Size factor.
+ * @param {number} [spread]  Extra distance from the token, in arrow lengths (the animation).
  */
-function drawReticule(graphics, token, color, alpha = 1, scale = 1) {
+function drawReticule(graphics, token, color, alpha = 1, scale = 1, spread = 0) {
     const { x, y, width: w, height: h } = token.bounds;
     const uiScale = canvas.dimensions?.uiScale ?? 1;
     // Side length: Foundry's (scaled up a little), and at least a quarter of the token, so it shows when zoomed out
     const l = Math.max((CONFIG.Canvas.targeting?.size ?? 0.15) * 125 * uiScale, Math.min(w, h) * 0.25) * scale;
-    const m = l * 0.25;    // offset outside the token
+    const m = l * (0.25 + spread);    // offset outside the token
     graphics.lineStyle({ color: 0x000000, alpha: 0.9 * alpha, width: 2 * uiScale, cap: PIXI.LINE_CAP.ROUND, join: PIXI.LINE_JOIN.BEVEL });
     graphics.beginFill(color, alpha)
         .drawPolygon([x - m, y - m, x - m - l, y - m, x - m, y - m - l])                         // top left
@@ -619,6 +635,57 @@ function drawReticule(graphics, token, color, alpha = 1, scale = 1) {
         .drawPolygon([x - m, y + h + m, x - m - l, y + h + m, x - m, y + h + m + l])             // bottom left
         .drawPolygon([x + w + m, y + h + m, x + w + m + l, y + h + m, x + w + m, y + h + m + l]) // bottom right
         .endFill();
+}
+
+/**
+ * How far the hovered token's arrows stand out (in arrow lengths): they close in from further out when a token is
+ * hovered (0.2 s), then breathe slowly. 0 without animation.
+ * @param {object} session
+ * @returns {number}
+ */
+function hoverSpread(session) {
+    if (!session.animate) return 0;
+    const now = performance.now();
+    const elapsed = now - session.hoverSince;
+    const intro = (elapsed < 200) ? (1 - (1 - (elapsed / 200)) ** 3) : 1;    // ease out
+    const breathe = (Math.sin((now / 1200) * Math.PI * 2) + 1) / 2;
+    return ((1 - intro) * 1.2) + (breathe * 0.18);
+}
+
+/**
+ * Every canvas frame: redraw the hovered token's arrows (closing in, then breathing) and let the likely targets'
+ * arrows pulse gently (alpha only, no redraw).
+ * @param {object} session
+ */
+function animateIndicators(session) {
+    if (session.ended) return;
+    const token = session.hovered;
+    if (token && !token.destroyed && session.hoverState && !session.ring.destroyed) {
+        session.ring.clear();
+        drawReticule(session.ring, token, session.hoverState.color, 1, 1, hoverSpread(session));
+    }
+    if (session.candidates && !session.candidates.destroyed) {
+        session.candidates.alpha = 0.7 + (0.3 * Math.sin((performance.now() / 1600) * Math.PI * 2));
+    }
+}
+
+/**
+ * `initialPicks`: pick each token as if clicked, in order; ones that can't be picked are skipped.
+ * @param {object} session
+ * @returns {Promise<void>}
+ */
+async function applyInitialPicks(session) {
+    for (const token of session.initialPicks) {
+        if (session.ended || (session.picks.length >= session.count)) return;
+        if (!token || token.destroyed || !token.actor) continue;
+        const { ok, reason } = evaluate(session, token);
+        if (!ok) {
+            flashStatus(session, `${token.name}: ${reason}`);
+            continue;
+        }
+        if (session.mode === "collect") collect(session, token);
+        else await fire(session, token);
+    }
 }
 
 /**
@@ -867,6 +934,7 @@ function endSession(session, status) {
     if (session.candidateFrame) cancelAnimationFrame(session.candidateFrame);
     clearTimeout(session.flashTimer);
     for (const [name, id] of session.tokenHooks ?? []) Hooks.off(name, id);
+    if (session.onTick) canvas.app?.ticker?.remove(session.onTick);
     session.label?.remove();
     restoreWindows(session);
 
