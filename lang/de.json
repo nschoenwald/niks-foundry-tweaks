@@ -84,5 +84,18 @@
   "NFT.Dashboard.Imported": "{count} Einstellungen aus {file} importiert.",
   "NFT.Dashboard.ImportFailed": "Die Einstellungsdatei konnte nicht gelesen werden: {error}",
   "NFT.Teleport.OutOfRange": "{distance} (außer Reichweite)",
-  "NFT.Teleport.PathBlocked": "Weg blockiert"
+  "NFT.Teleport.PathBlocked": "Weg blockiert",
+
+  "NFT.TokenPicking.Hint": "Klicke auf ein Token",
+  "NFT.TokenPicking.Busy": "Wird gewürfelt…",
+  "NFT.TokenPicking.OutOfRange": "Außer Reichweite",
+  "NFT.TokenPicking.AlreadyPicked": "Schon gewählt",
+  "NFT.TokenPicking.NotAllowed": "Nicht wählbar",
+  "NFT.TokenPicking.Counter": "{noun} {index} von {count}",
+  "NFT.TokenPicking.Collected": "{done} / {count} {noun}",
+  "NFT.TokenPicking.Pick": "Wahl",
+  "NFT.TokenPicking.KeyEnter": "↵ Fertig",
+  "NFT.TokenPicking.KeyUndo": "⌫ Zurück",
+  "NFT.TokenPicking.Cancel": "Abbrechen",
+  "NFT.TokenPicking.Stop": "Beenden"
 }

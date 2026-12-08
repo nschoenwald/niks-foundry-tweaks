@@ -30,6 +30,7 @@ import { initTypingIndicator } from "./features/ui-visuals/typing-indicator.js";
 import { initClearTargets } from "./features/canvas-tokens/clear-targets.js";
 import { initDisableUndergroundTokenHiding } from "./features/canvas-tokens/disable-underground-token-hiding.js";
 import { initAutoanimationsTeleportUI } from "./features/canvas-tokens/autoanimations-teleport-ui.js";
+import { initTokenPicking } from "./features/canvas-tokens/token-picking.js";
 import { initTemplateFadeDuringAnimations } from "./features/canvas-tokens/template-fade-during-animations.js";
 import { initBlfxAnimationOpacity } from "./features/canvas-tokens/blfx-animation-opacity.js";
 import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
@@ -170,6 +171,7 @@ Hooks.once("setup", () => {
     // Canvas and combat
     initAutoAddTokensToCombat();
     initAutoanimationsTeleportUI();
+    initTokenPicking();
     initTemplateFadeDuringAnimations();
     initBlfxAnimationOpacity();
     initClearTargets();

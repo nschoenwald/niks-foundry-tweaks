@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.33.0] - 2026-12-08
+### Added
+- **Token Picking** (for add-ons): A canvas mode in which you click tokens one after another, with the teleport banner, a range border, a ring and distance on the token under the cursor, and one pip per pick. Nik's DnD5e Tweaks 14.157.0 uses it for Magic Missile, Scorching Ray and similar spells.
+
 ## [14.32.1] - 2026-12-08
 ### Changed
 - **Messages between clients** (Typing Indicator, Clear Targets, Reconnect Resync): Sent through a shared helper; no visible change.

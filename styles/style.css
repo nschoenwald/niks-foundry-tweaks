@@ -1753,7 +1753,8 @@ body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow:hover {
    Autoanimations Teleport Targeting UI
    ========================================================================== */
 
-#nft-teleport-hud {
+#nft-teleport-hud,
+#nft-token-picking-hud {
     position: fixed;
     top: 20px;
     left: var(--nft-hud-left, 50%);
@@ -1767,7 +1768,8 @@ body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow:hover {
     animation: nft-teleport-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-#nft-teleport-hud.nft-teleport-fade-out {
+#nft-teleport-hud.nft-teleport-fade-out,
+#nft-token-picking-hud.nft-teleport-fade-out {
     animation: nft-teleport-slide-out 0.2s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
 
@@ -1977,6 +1979,80 @@ body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow:hover {
 }
 
 /* ==========================================================================
+   Token Picking (API): the teleport banner with a counter and pips
+   ========================================================================== */
+
+.nft-token-picking-hud .nft-picking-icon {
+    overflow: hidden;
+}
+
+.nft-token-picking-hud .nft-picking-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: none;
+    border-radius: 50%;
+}
+
+.nft-picking-progress {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.nft-picking-counter {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.nft-picking-pips {
+    display: flex;
+    gap: 4px;
+}
+
+.nft-picking-pip {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 220, 200, 0.6);
+    background: transparent;
+}
+
+.nft-picking-pip.current {
+    border-color: #00ffee;
+    box-shadow: 0 0 6px rgba(0, 255, 238, 0.8);
+}
+
+.nft-picking-pip.done {
+    background: #00ccb8;
+}
+
+.nft-picking-pip.hit {
+    background: #44ff88;
+    border-color: #44ff88;
+}
+
+.nft-picking-pip.miss {
+    background: #ff5566;
+    border-color: #ff5566;
+}
+
+.nft-picking-distance[hidden] {
+    display: none;
+}
+
+.nft-token-picking-hud.nft-picking-busy .nft-teleport-hud-content {
+    opacity: 0.75;
+}
+
+.nft-token-picking-hud.nft-picking-refused .nft-picking-hint {
+    color: #ff6666;
+}
+
+/* ==========================================================================
    Context Menu Styling
    ========================================================================== */
 
@@ -2090,7 +2166,8 @@ body.crlngn-ui.nft-crlngn-theme-active.cui-font-t .nft-settings-app h3 {
 
 /* Only apply top clearance when Carolingian Harmony is active, Scene Nav is enabled,
    and Scene Nav is neither collapsed nor hidden for players */
-body.nft-crlngn-theme-active.crlngn-scene-nav:not(.navigation-collapsed):not(.hide-player-ui-navigation) #nft-teleport-hud {
+body.nft-crlngn-theme-active.crlngn-scene-nav:not(.navigation-collapsed):not(.hide-player-ui-navigation) #nft-teleport-hud,
+body.nft-crlngn-theme-active.crlngn-scene-nav:not(.navigation-collapsed):not(.hide-player-ui-navigation) #nft-token-picking-hud {
     top: calc(20px + var(--crlngn-top-offset, var(--top-nav-height, 48px)));
 }
 
