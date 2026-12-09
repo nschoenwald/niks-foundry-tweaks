@@ -53,6 +53,7 @@ import { initFixPlaceablesSidebarTab } from "./features/patches/fix-placeables-s
 import { initFixFilePickerCurrentFile } from "./features/patches/fix-file-picker-current-file.js";
 import { initFixRegionEffectDeletedToken } from "./features/patches/fix-region-effect-deleted-token.js";
 import { initFixUnlinkedTokenDelta } from "./features/patches/fix-unlinked-token-delta.js";
+import { initFixTurnMarkerLayering } from "./features/patches/fix-turn-marker-layering.js";
 
 // Dashboard, API, migration
 import { MODULE_ID, log } from "./context.js";
@@ -194,6 +195,7 @@ Hooks.once("setup", () => {
     initFixFilePickerCurrentFile();
     initFixRegionEffectDeletedToken();
     initFixUnlinkedTokenDelta();
+    initFixTurnMarkerLayering();
 });
 
 Hooks.once("ready", async () => {

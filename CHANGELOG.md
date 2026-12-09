@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.36.1] - 2026-12-09
+### Fixed
+- **Turn Marker Layering** (silent patch): The combat turn marker is now always drawn below the tokens around it, instead of covering them when the active token was brought to front. Next to a token with **Secret** disposition it stays on top, so players can no longer tell from the marker that a token is there. Works around Foundry issue #15057.
+
 ## [14.36.0] - 2026-12-09
 ### Added
 - **Token Picking** (for add-ons): Add-ons can add a button to the banner (also on Backspace) that uses the current pick without a token, for example to roll without a target. Nik's DnD5e Tweaks uses it as *No Target* for rays and beams.
