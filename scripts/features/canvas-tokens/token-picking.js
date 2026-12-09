@@ -10,6 +10,7 @@
  * @updated v14.34.0 (cursor label, aiming line, likely targets marked, sheet minimized, pan to the source, start cue)
  * @updated v14.34.1 (the aiming line is a curved targeting arrow; hidden while a pick is being handled)
  * @updated v14.35.0 (animated target arrows; `initialPicks`)
+ * @updated v14.36.0 (`onSkip` / `skipLabel`: a button and Backspace that use the current pick without a token)
  *
  * API (`api.tokenPicking`, API_VERSION 9; the options marked 10 need API_VERSION 10):
  *   `const picker = api.tokenPicking.start(options)` → a handle, or null when it couldn't start (no canvas).
@@ -35,13 +36,18 @@
  *     - `minimize` {Application[]|false} (10): windows to minimize while picking (restored afterwards). Default: the
  *       source token's actor sheet. Windows that aren't open are skipped.
  *     - `cue` {boolean} (10): a short sound and a pulse of the banner and range border at the start (default true).
+ *     - `onSkip(index, { event, picker })` (12, "fire"): offers a banner button (and Backspace) that uses the current
+ *       pick without a token, e.g. to roll without a target. Awaited like `onPick` (mode paused); return false when it
+ *       shouldn't count. Its pip is "skipped" unless the add-on marked it (`markPip`). Without it there is no button.
+ *     - `skipLabel` {string} (12): the button's text (default "Skip"); `skipIcon` {string}: Font Awesome class
+ *       (default "fa-forward").
  *     - `initialPicks` {Token[]} (11): tokens picked right after the start, as if clicked in order (e.g. the token the
  *       user had targeted before). "fire" hands each to `onPick` (with no event); tokens that can't be picked are
  *       skipped with their reason on the banner.
  *     - `onPick(token, { index, event, picker })` ("fire"): return false when the pick shouldn't count (e.g. the
  *       roll dialog was closed).
- *   Handle: `finished` (Promise of `{ status: "complete"|"stopped"|"cancelled", picks: Token[] }`, picks in click
- *   order, a token once per pick), `markPip(index, "hit"|"miss"|"done")`, `setStatus(text|null)`, `end(status)`.
+ *   Handle: `finished` (Promise of `{ status: "complete"|"stopped"|"cancelled", picks: Token[], skipped: number }`,
+ *   picks in click order, a token once per pick), `markPip(index, "hit"|"miss"|"done")`, `setStatus(text|null)`, `end(status)`.
  *
  * One session at a time; starting another ends the running one as cancelled. A scene change, or the deletion of the
  * source token, cancels it. While it runs, left and right clicks on tokens only pick (no selecting, no Token HUD,
@@ -101,6 +107,10 @@ export function startTokenPicking(options = {}) {
         hoverSince: 0,
         minimized: [],
         onPick: typeof options.onPick === "function" ? options.onPick : null,
+        onSkip: ((options.mode !== "collect") && (typeof options.onSkip === "function")) ? options.onSkip : null,
+        skipLabel: options.skipLabel ?? game.i18n.localize("NFT.TokenPicking.Skip"),
+        skipIcon: options.skipIcon ?? "fa-forward",
+        skipped: 0,
         picks: [],
         pipStates: [],
         busy: false,
@@ -301,7 +311,7 @@ function unpick(session, token) {
  * @param {PIXI.FederatedPointerEvent} event
  */
 async function fire(session, token, event = null) {
-    const index = session.picks.length;
+    const index = resolvedCount(session);
     session.busy = true;
     session.hud.classList.add("nft-picking-busy");
     setStatus(session, game.i18n.localize("NFT.TokenPicking.Busy"));
@@ -326,7 +336,50 @@ async function fire(session, token, event = null) {
     refreshHud(session);
     refreshCandidates(session);
     updateHover(session, true);
-    if (session.picks.length >= session.count) endSession(session, "complete");
+    if (resolvedCount(session) >= session.count) endSession(session, "complete");
+}
+
+/**
+ * Picks made plus picks skipped: the index of the next pick.
+ * @param {object} session
+ * @returns {number}
+ */
+function resolvedCount(session) {
+    return session.picks.length + session.skipped;
+}
+
+/**
+ * Fire mode with `onSkip`: use the current pick without a token (the add-on may roll, like `onPick`).
+ * @param {object} session
+ * @param {Event} [event]  The button click (modifier keys for roll dialogs); none for Backspace.
+ * @returns {Promise<void>}
+ */
+async function skip(session, event) {
+    if (!session.onSkip || session.busy || session.ended) return;
+    const index = resolvedCount(session);
+    if (index >= session.count) return;
+    session.busy = true;
+    session.hud.classList.add("nft-picking-busy");
+    setStatus(session, game.i18n.localize("NFT.TokenPicking.Busy"));
+    updateHover(session, true);
+    let counted = true;
+    try {
+        counted = (await session.onSkip(index, { event: event ?? undefined, picker: session.handle })) !== false;
+    } catch (err) {
+        console.error(`Nik's Foundry Tweaks | Token Picking: onSkip failed: ${err?.message || err}`);
+        counted = false;
+    }
+    if (session.ended) return;
+    session.busy = false;
+    session.hud.classList.remove("nft-picking-busy");
+    setStatus(session, null);
+    if (counted) {
+        session.skipped++;
+        if (!session.pipStates[index]) session.pipStates[index] = "skipped";
+    }
+    refreshHud(session);
+    updateHover(session, true);
+    if (resolvedCount(session) >= session.count) endSession(session, "complete");
 }
 
 /**
@@ -342,6 +395,7 @@ function onKeyDown(session, event) {
     const key = event.key;
     if (!["Escape", "Enter", "Backspace"].includes(key)) return;
     if (session.busy) return;
+    if ((key === "Backspace") && (session.mode === "fire") && !session.onSkip) return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
@@ -350,6 +404,7 @@ function onKeyDown(session, event) {
         if (session.mode === "collect" && !session.picks.length) return;
         endSession(session, session.mode === "collect" ? "complete" : "stopped");
     } else if (session.mode === "collect") unpick(session);
+    else skip(session);
 }
 
 /* -------------------------------------------- */
@@ -676,7 +731,7 @@ function animateIndicators(session) {
  */
 async function applyInitialPicks(session) {
     for (const token of session.initialPicks) {
-        if (session.ended || (session.picks.length >= session.count)) return;
+        if (session.ended || (resolvedCount(session) >= session.count)) return;
         if (!token || token.destroyed || !token.actor) continue;
         const { ok, reason } = evaluate(session, token);
         if (!ok) {
@@ -732,7 +787,10 @@ function createHud(session) {
     const keys = (session.mode === "collect")
         ? `<kbd class="nft-teleport-kbd">${escape(game.i18n.localize("NFT.TokenPicking.KeyEnter"))}</kbd>
            <kbd class="nft-teleport-kbd">${escape(game.i18n.localize("NFT.TokenPicking.KeyUndo"))}</kbd>`
-        : `<kbd class="nft-teleport-kbd">${escape(game.i18n.localize("NFT.TokenPicking.KeyEnter"))}</kbd>`;
+        : `<kbd class="nft-teleport-kbd">${escape(game.i18n.localize("NFT.TokenPicking.KeyEnter"))}</kbd>
+           ${session.onSkip ? `<button type="button" class="nft-teleport-cancel-btn nft-picking-skip-btn">
+               <i class="fa-solid ${escape(session.skipIcon)}"></i><span>⌫ ${escape(session.skipLabel)}</span>
+           </button>` : ""}`;
     const button = game.i18n.localize(session.mode === "collect" ? "NFT.TokenPicking.Cancel" : "NFT.TokenPicking.Stop");
     hud.innerHTML = `
         <div class="nft-teleport-hud-content">
@@ -757,7 +815,12 @@ function createHud(session) {
         </div>
     `;
     hud.addEventListener("pointerdown", event => event.stopPropagation());
-    hud.querySelector(".nft-teleport-cancel-btn")?.addEventListener("click", event => {
+    hud.querySelector(".nft-picking-skip-btn")?.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        skip(session, event);
+    });
+    hud.querySelector(".nft-teleport-cancel-btn:not(.nft-picking-skip-btn)")?.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
         if (!session.busy) endSession(session, session.mode === "collect" ? "cancelled" : "stopped");
@@ -780,7 +843,7 @@ function sceneUnit() {
 function refreshHud(session) {
     const hud = session.hud;
     if (!hud) return;
-    const done = session.picks.length;
+    const done = (session.mode === "fire") ? resolvedCount(session) : session.picks.length;
     const noun = session.noun ? (session.count === 1 ? session.noun.one : session.noun.other) : null;
     const counter = (session.mode === "collect")
         ? game.i18n.format("NFT.TokenPicking.Collected", { done, count: session.count, noun: noun ?? "" })
@@ -803,7 +866,7 @@ function refreshHud(session) {
  * @returns {string}
  */
 function counterText(session) {
-    const index = Math.min(session.picks.length + 1, session.count);
+    const index = Math.min(resolvedCount(session) + 1, session.count);
     return game.i18n.format("NFT.TokenPicking.Counter", {
         noun: session.noun?.one ?? game.i18n.localize("NFT.TokenPicking.Pick"), index, count: session.count
     }).trim();
@@ -962,6 +1025,6 @@ function endSession(session, status) {
     } catch { /* canvas gone */ }
 
     const picks = (status === "cancelled" && session.mode === "collect") ? [] : session.picks.filter(t => !t.destroyed);
-    debug(`Token Picking: "${session.title}" ended (${status}, ${picks.length} picks).`);
-    session.resolve({ status, picks });
+    debug(`Token Picking: "${session.title}" ended (${status}, ${picks.length} picks, ${session.skipped} skipped).`);
+    session.resolve({ status, picks, skipped: session.skipped });
 }

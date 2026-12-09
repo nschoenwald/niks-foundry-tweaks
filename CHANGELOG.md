@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.36.0] - 2026-12-09
+### Added
+- **Token Picking** (for add-ons): Add-ons can add a button to the banner (also on Backspace) that uses the current pick without a token, for example to roll without a target. Nik's DnD5e Tweaks uses it as *No Target* for rays and beams.
+
 ## [14.35.0] - 2026-12-08
 ### Changed
 - **Token Picking** (for add-ons): The target arrows move now. On the token under the cursor they close in when you point at it and then breathe slowly; on the other likely targets they pulse gently. If your system is set to reduce motion, they stay still.

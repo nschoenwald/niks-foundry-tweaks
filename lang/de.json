@@ -96,6 +96,7 @@
   "NFT.TokenPicking.Pick": "Wahl",
   "NFT.TokenPicking.KeyEnter": "↵ Fertig",
   "NFT.TokenPicking.KeyUndo": "⌫ Zurück",
+  "NFT.TokenPicking.Skip": "Überspringen",
   "NFT.TokenPicking.Cancel": "Abbrechen",
   "NFT.TokenPicking.Stop": "Beenden"
 }

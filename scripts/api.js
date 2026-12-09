@@ -48,10 +48,11 @@
  * see `autoanimations-teleport-ui.js`).
  *
  * `tokenPicking.start({ sourceToken?, title, img?, hint?, cursorHint?, count?, noun?, range?, distinct?, mode?,
- * measure?, canPick?, prefer?, minimize?, cue?, initialPicks?, onPick? })`: a canvas mode in which the user clicks tokens one after
- * another (one per ray or dart of a spell), with the teleport banner, range border, a cursor label, an aiming line and
- * the likely targets marked. Returns a handle (`finished`, `markPip`, `setStatus`, `end`) or null
- * (API_VERSION 9; `cursorHint`, `prefer`, `minimize`, `cue` since 10, `initialPicks` since 11; see `token-picking.js`).
+ * measure?, canPick?, prefer?, minimize?, cue?, initialPicks?, onPick?, onSkip?, skipLabel?, skipIcon? })`: a canvas
+ * mode in which the user clicks tokens one after another (one per ray or dart of a spell), with the teleport banner,
+ * range border, a cursor label, a targeting arrow and the likely targets marked. Returns a handle (`finished`,
+ * `markPip`, `setStatus`, `end`) or null (API_VERSION 9; `cursorHint`, `prefer`, `minimize`, `cue` since 10,
+ * `initialPicks` since 11, `onSkip`, `skipLabel`, `skipIcon` since 12; see `token-picking.js`).
  *
  * `syncCheck.check()` compares this client with the server, posts or clears the chat message and resolves
  * `{ status: "ok"|"drift"|"error", differences }`. `syncCheck.checkUsers(userIds?)` (GM) asks connected users to do
@@ -84,6 +85,7 @@
  * @updated v14.33.0 (API_VERSION 9: `tokenPicking`)
  * @updated v14.34.0 (API_VERSION 10: `tokenPicking.start` options `cursorHint`, `prefer`, `minimize`, `cue`)
  * @updated v14.35.0 (API_VERSION 11: `tokenPicking.start` option `initialPicks`)
+ * @updated v14.36.0 (API_VERSION 12: `tokenPicking.start` options `onSkip`, `skipLabel`, `skipIcon`)
  */
 import { createContext } from "./utils/create-context.js";
 import { attachHudPositioning } from "./utils/hud-position-helper.js";
@@ -100,7 +102,7 @@ import { createThumbnailObserver, isThumbnailsActive } from "./features/ui-visua
 import { startTokenPicking } from "./features/canvas-tokens/token-picking.js";
 
 /** Version of the add-on contract. */
-export const API_VERSION = 11;
+export const API_VERSION = 12;
 
 /**
  * Build the API object.

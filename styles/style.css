@@ -2035,6 +2035,26 @@ body.nft-toolbar-limitation #scene-controls > .nft-toolbar-arrow:hover {
     border-color: #44ff88;
 }
 
+.nft-picking-pip.skipped {
+    border-style: dashed;
+    border-color: rgba(200, 210, 220, 0.6);
+    background: transparent;
+}
+
+/* Skip: the Stop button's shape in a neutral color */
+.nft-token-picking-hud .nft-picking-skip-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #e0f8f6;
+}
+
+.nft-token-picking-hud .nft-picking-skip-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
 .nft-picking-pip.miss {
     background: #ff5566;
     border-color: #ff5566;
