@@ -16,6 +16,7 @@ import { refreshSheetTitles } from "./features/ui-visuals/clean-sheet-titles.js"
 import { enableChatScrollFix, disableChatScrollFix } from "./features/ui-visuals/chat-scroll-fix.js";
 import { updateTypingIndicator } from "./features/ui-visuals/typing-indicator.js";
 import { updateTemplateFade } from "./features/canvas-tokens/template-fade-during-animations.js";
+import { refreshShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-regions-without-animations.js";
 import { refreshRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
 import { updateExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
 import { initCompactFilePicker } from "./features/ui-visuals/compact-file-picker.js";
@@ -51,6 +52,7 @@ export const SETTING_HANDLERS = Object.freeze({
     filePickerThumbnailsMaxMB: () => pruneFilePickerThumbnails(),
     clientEnableExpandFoldersForPlayers: () => updateExpandFoldersForPlayers(),
     clientEnableTemplateFadeDuringAnimations: () => updateTemplateFade(),
+    clientEnableShowRegionsWithoutAnimations: () => refreshShowRegionsWithoutAnimations(),
     clientEnableClearTargetsButton: rebuildSceneControls,
     clientEnableTypingIndicator: () => updateTypingIndicator(),
     clientReadableTextSize: () => updateReadableTextSize(),
@@ -80,6 +82,7 @@ export const SETTING_HANDLERS = Object.freeze({
     enableSheetPopoutButton: onSheetPopoutChange,
     enableTemplateFadeDuringAnimations: () => updateTemplateFade(),
     templateFadeOpacity: () => updateTemplateFade(),
+    enableShowRegionsWithoutAnimations: () => refreshShowRegionsWithoutAnimations(),
     enableClearTargetsButton: rebuildSceneControls,
     debugMode: value => log(`Debug mode ${value ? "enabled" : "disabled"}`)
 });

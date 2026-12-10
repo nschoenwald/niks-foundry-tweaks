@@ -32,6 +32,7 @@ import { initDisableUndergroundTokenHiding } from "./features/canvas-tokens/disa
 import { initAutoanimationsTeleportUI } from "./features/canvas-tokens/autoanimations-teleport-ui.js";
 import { initTokenPicking } from "./features/canvas-tokens/token-picking.js";
 import { initTemplateFadeDuringAnimations } from "./features/canvas-tokens/template-fade-during-animations.js";
+import { initShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-regions-without-animations.js";
 import { initBlfxAnimationOpacity } from "./features/canvas-tokens/blfx-animation-opacity.js";
 import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
 import { initMultiTokenHud } from "./features/canvas-tokens/multi-token-hud.js";
@@ -174,6 +175,7 @@ Hooks.once("setup", () => {
     initAutoanimationsTeleportUI();
     initTokenPicking();
     initTemplateFadeDuringAnimations();
+    initShowRegionsWithoutAnimations();
     initBlfxAnimationOpacity();
     initClearTargets();
     initHideNpcHpNumbers();

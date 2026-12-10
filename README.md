@@ -53,6 +53,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Hide NPC Damage & Healing Numbers](https://nschoenwald.github.io/tweaks/canvas-tokens/#hide-npc-damage--healing-numbers)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Enhanced Teleport Targeting UI](https://nschoenwald.github.io/tweaks/canvas-tokens/#enhanced-teleport-targeting-ui-automated-animations-blfx)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Fade Templates During Animations](https://nschoenwald.github.io/tweaks/canvas-tokens/#fade-templates-during-animations)** | Canvas & Tokens | ✅ Enabled | Yes |
+| **[Show Regions When Animations Are Off](https://nschoenwald.github.io/tweaks/canvas-tokens/#show-regions-when-animations-are-off)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Boss Loot FX Animation Opacity](https://nschoenwald.github.io/tweaks/canvas-tokens/#boss-loot-fx-animation-opacity)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Auto-Add Tokens to Combat](https://nschoenwald.github.io/tweaks/combat-flow/#auto-add-tokens-to-combat)** | Combat Flow | ✅ Enabled | No |
 | **[Reliable Chat Log Auto-Scroll](https://nschoenwald.github.io/tweaks/utilities/#reliable-chat-log-auto-scroll)** | Utilities & Fixes | ✅ Enabled | No |

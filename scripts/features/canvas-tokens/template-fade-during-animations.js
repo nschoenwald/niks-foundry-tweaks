@@ -15,8 +15,10 @@
  *   don't count.
  *
  * @introduced v14.16.0
+ * @updated v14.38.0 (doesn't fade on clients that don't draw Sequencer effects; region lookup moved to utils/sequencer-effects.js)
  */
 import { debug, getSetting, isFeatureActive } from "../../context.js";
+import { regionOfEffect, sequencerEffectsHidden } from "../../utils/sequencer-effects.js";
 
 const DEFAULT_ALPHA = 0.5; // Region#_draw
 const FADE_MS = 250;
@@ -25,25 +27,14 @@ const FADE_MS = 250;
 const playing = new Map();
 let initialized = false;
 
-const isActive = () => isFeatureActive("enableTemplateFadeDuringAnimations", "clientEnableTemplateFadeDuringAnimations");
+// Without visible effects there is nothing to make room for, and a faded fill would only hide the area.
+const isActive = () => !sequencerEffectsHidden()
+    && isFeatureActive("enableTemplateFadeDuringAnimations", "clientEnableTemplateFadeDuringAnimations");
 
 /** Opacity of a faded fill: the setting is a percentage of the normal opacity (0 to 100). */
 function fadedAlpha() {
     const percent = Math.clamp(Number(getSetting("templateFadeOpacity")) || 0, 0, 100);
     return DEFAULT_ALPHA * percent / 100;
-}
-
-/** The RegionDocument an effect is placed on, if any. */
-function regionOf(effect) {
-    for (const key of ["sourceDocument", "targetDocument"]) {
-        try {
-            const doc = effect?.[key];
-            if (doc?.documentName === "Region" && doc.id) return doc;
-        } catch {
-            // A source that can't be resolved is not a region.
-        }
-    }
-    return null;
 }
 
 function highlightOf(region) {
@@ -79,7 +70,7 @@ export function updateTemplateFade() {
 }
 
 function onCreateEffect(effect) {
-    const region = regionOf(effect);
+    const region = regionOfEffect(effect);
     if (!region) return;
     let effects = playing.get(region.id);
     if (!effects) playing.set(region.id, effects = new Set());

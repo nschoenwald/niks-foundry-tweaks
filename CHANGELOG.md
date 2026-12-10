@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.38.0] - 2026-12-10
+### Added
+- **Show Regions When Animations Are Off**: Players who turn off Sequencer's effects on a slow computer (or use Photosensitive Mode) now still see spell areas like *Cloud of Daggers* or *Spirit Guardians*. If the region is normally hidden from players and only shown as an animation, it is drawn on their screen while the animation plays for everyone else. Nothing changes for players who see animations.
+
+### Changed
+- **Fade Templates During Animations**: No longer fades a template's fill for players who turned off Sequencer's effects, since they don't see the animation.
+
 ## [14.37.0] - 2026-12-10
 ### Added
 - **Enhanced Teleport Targeting UI** (for add-ons): Add-ons can now limit where the teleport may land. A space that isn't allowed turns red and the banner says why. Nik's DnD5e Tweaks 14.162.0 uses it for where you land after *Steel Wind Strike*.

@@ -203,6 +203,17 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableShowRegionsWithoutAnimations",
+                            introduced: "14.38.0",
+                            pairedWith: "enableShowRegionsWithoutAnimations",
+                            name: "Show Regions When Animations Are Off",
+                            hint: "If you turned off Sequencer's effects (or use Photosensitive Mode), spell areas that are normally only shown as an animation are drawn as regions on your screen while the animation plays for the others (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            requiresModule: "sequencer"
+                        },
+                        {
                             key: "clientEnableClearTargetsButton",
                             introduced: "14.0.0",
                             pairedWith: "enableClearTargetsButton",
@@ -702,6 +713,19 @@ export function getSettingsSchema() {
                             default: 25,
                             scope: "world",
                             parentKey: "enableTemplateFadeDuringAnimations"
+                        },
+                        {
+                            key: "enableShowRegionsWithoutAnimations",
+                            kind: "interface",
+                            introduced: "14.38.0",
+                            docs: "show-regions-when-animations-are-off",
+                            keywords: ["template", "region", "visibility", "performance", "Photosensitive", "Sequencer", "Automated Animations", "BLFX", "Boss Loot"],
+                            name: "Show Regions When Animations Are Off",
+                            hint: "For players who turned off Sequencer's effects (e.g. on a slow computer) or use Photosensitive Mode: a spell area whose region is hidden from them, but has an animation playing on it, is shown as a region on their screen while the animation plays. Everyone else sees no change. Players can turn it off for themselves.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            requiresModule: "sequencer"
                         },
                         {
                             key: "enableBlfxAnimationOpacity",
