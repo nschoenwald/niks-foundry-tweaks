@@ -12,6 +12,7 @@
  * @updated v14.14.1 (Ghost preview is a clone of the token drawn by Foundry, so Dynamic Token Rings look right)
  * @updated v14.21.1 (A second teleport within 5 seconds keeps its click capture)
  * @updated v14.24.0 (split into `teleport-ui/`: session core, banner, ghost, range border, A-A and BLFX adapters)
+ * @updated v14.37.0 (`pickDestination` option `canPlace`: the add-on refuses spots, with a reason; API_VERSION 13)
  *
  * Files (`teleport-ui/`):
  *   - `session.js`: the destination picking session (one at a time) and its modes ("aa", "blfx", "api").
@@ -60,11 +61,13 @@ export function initAutoanimationsTeleportUI() {
  * @param {boolean} [options.checkCollision=false] Mark spots behind walls as blocked
  * @param {string} [options.customImg]           Image shown as the preview instead of the token
  * @param {number} [options.customImgScale=1]
+ * @param {Function} [options.canPlace]          `(topLeft, { center, distance }) => true | string`: a string refuses
+ *   the spot and is shown on the banner (e.g. "Within 5 ft of a struck creature"). Since API_VERSION 13.
  * @returns {Promise<{x: number, y: number, rotation: number, distance: number, center: {x: number, y: number}}|null|undefined>}
  *   The destination (top-left `x`/`y` of the token), null when cancelled, undefined when the session couldn't start
  *   (feature off, token not on the viewed scene, or an error): fall back to your own placement then.
  */
-export async function pickTeleportDestination({ sourceToken, itemName = "Teleport", range = null, checkCollision = false, customImg, customImgScale = 1 } = {}) {
+export async function pickTeleportDestination({ sourceToken, itemName = "Teleport", range = null, checkCollision = false, customImg, customImgScale = 1, canPlace } = {}) {
     if (!isTeleportTargetingActive()) return undefined;
     if (!(sourceToken instanceof foundry.canvas.placeables.Token) || (sourceToken.scene?.id !== canvas.scene?.id)) return undefined;
     let resolveSession;
@@ -77,6 +80,7 @@ export async function pickTeleportDestination({ sourceToken, itemName = "Telepor
         checkCollision,
         customImg,
         customImgScale,
+        canPlace: (typeof canPlace === "function") ? canPlace : undefined,
         resolve: resolveSession
     });
     return started ? result : undefined;

@@ -43,9 +43,9 @@
  * first tab) (API_VERSION 5).
  *
  * `teleportTargeting.isActive()` / `teleportTargeting.pickDestination({ sourceToken, itemName?, range?, checkCollision?,
- * customImg?, customImgScale? })`: the teleport HUD and ghost preview as a destination picker. Resolves
- * `{ x, y, rotation, distance, center }`, null when cancelled, or undefined when it couldn't start (API_VERSION 3,
- * see `autoanimations-teleport-ui.js`).
+ * customImg?, customImgScale?, canPlace? })`: the teleport HUD and ghost preview as a destination picker. Resolves
+ * `{ x, y, rotation, distance, center }`, null when cancelled, or undefined when it couldn't start (API_VERSION 3;
+ * `canPlace(topLeft, { center, distance })` → true or a reason since 13; see `autoanimations-teleport-ui.js`).
  *
  * `tokenPicking.start({ sourceToken?, title, img?, hint?, cursorHint?, count?, noun?, range?, distinct?, mode?,
  * measure?, canPick?, prefer?, minimize?, cue?, initialPicks?, onPick?, onSkip?, skipLabel?, skipIcon? })`: a canvas
@@ -86,6 +86,7 @@
  * @updated v14.34.0 (API_VERSION 10: `tokenPicking.start` options `cursorHint`, `prefer`, `minimize`, `cue`)
  * @updated v14.35.0 (API_VERSION 11: `tokenPicking.start` option `initialPicks`)
  * @updated v14.36.0 (API_VERSION 12: `tokenPicking.start` options `onSkip`, `skipLabel`, `skipIcon`)
+ * @updated v14.37.0 (API_VERSION 13: `teleportTargeting.pickDestination` option `canPlace`)
  */
 import { createContext } from "./utils/create-context.js";
 import { attachHudPositioning } from "./utils/hud-position-helper.js";
@@ -102,7 +103,7 @@ import { createThumbnailObserver, isThumbnailsActive } from "./features/ui-visua
 import { startTokenPicking } from "./features/canvas-tokens/token-picking.js";
 
 /** Version of the add-on contract. */
-export const API_VERSION = 12;
+export const API_VERSION = 13;
 
 /**
  * Build the API object.

@@ -11,6 +11,7 @@
  * Adapters hook into a session's life with `onSessionEvent("start" | "cancel" | "cleanup", fn)`.
  *
  * @introduced v14.24.0 (split out of autoanimations-teleport-ui.js)
+ * @updated v14.37.0 (API sessions: `canPlace` lets the add-on refuse spots, with a reason on the banner)
  */
 import { debug } from "../../../context.js";
 import { attachHudPositioning } from "../../../utils/hud-position-helper.js";
@@ -69,14 +70,15 @@ export function getActiveSession() {
  * @param {string} [options.customImg]        Image shown as the preview instead of the token
  * @param {number} [options.customImgScale]
  * @param {Function} [options.resolve]        blfx / api: called once with the placement, or null when cancelled
+ * @param {Function} [options.canPlace]       api: `(topLeft, { center, distance }) => true | string`, a string refuses the spot
  * @returns {boolean} Whether the session started.
  */
-export function startTeleportSession({ mode = "aa", sourceToken, item, itemName, range, checkCollision, measureType, customImg, customImgScale, resolve }) {
+export function startTeleportSession({ mode = "aa", sourceToken, item, itemName, range, checkCollision, measureType, customImg, customImgScale, resolve, canPlace }) {
     try {
         if (activeSession) cleanupSession(false);
 
         const session = {
-            mode, resolve, sourceToken, item, itemName, range, checkCollision, measureType,
+            mode, resolve, sourceToken, item, itemName, range, checkCollision, measureType, canPlace,
             onPointerMoveBound: () => onPointerMove(),
             onPointerDownBound: event => onPointerDown(event),
             onKeyDownBound: event => onKeyDown(event)
@@ -178,6 +180,27 @@ function isBlockedAt(mousePos) {
 }
 
 /**
+ * Why the add-on refuses a destination (`canPlace` of an API session), or null when it is fine.
+ * @param {{x: number, y: number}} topLeft
+ * @param {number} distance
+ * @returns {string|null}
+ */
+function refusalAt(topLeft, distance) {
+    const { canPlace, sourceToken } = activeSession;
+    if (typeof canPlace !== "function") return null;
+    try {
+        const center = sourceToken.getCenterPoint?.(topLeft)
+            ?? { x: topLeft.x + (sourceToken.w / 2), y: topLeft.y + (sourceToken.h / 2) };
+        const result = canPlace({ x: topLeft.x, y: topLeft.y }, { center, distance });
+        if (result === true) return null;
+        return (typeof result === "string" && result) ? result : game.i18n.localize("NFT.Teleport.PathBlocked");
+    } catch (err) {
+        console.warn(`Nik's Foundry Tweaks | Teleport UI: canPlace failed: ${err?.message || err}`);
+        return null;
+    }
+}
+
+/**
  * Coalesce pointer moves to one update per frame; log an error only once per session.
  */
 function onPointerMove() {
@@ -220,12 +243,13 @@ function updateGhostAndHud(mousePos) {
 
     moveGhost(ghost, topLeft);
     const distance = measureDistance(sourceToken, topLeft);
-    const isBlocked = isBlockedAt(mousePos);
     const inRange = (range == null) || (distance <= range);
+    const refusal = inRange ? refusalAt(topLeft, distance) : null;
+    const isBlocked = isBlockedAt(mousePos) || !!refusal;
     const isValid = inRange && !isBlocked;
 
     if (ghost) updateGhostVisuals(ghost, { isValid, inRange, isBlocked, sourceToken });
-    if (hud) updateHudVisuals(hud, { distance, range, isValid, inRange, isBlocked });
+    if (hud) updateHudVisuals(hud, { distance, range, isValid, inRange, isBlocked, refusal });
     drawRangeBorder(session, inRange);
 }
 
@@ -244,7 +268,7 @@ function onPointerDown(event) {
     const topLeft = getDestination(mousePos);
     if (!topLeft) return;
     const distance = measureDistance(sourceToken, topLeft);
-    const valid = ((range == null) || (distance <= range)) && !isBlockedAt(mousePos);
+    const valid = ((range == null) || (distance <= range)) && !isBlockedAt(mousePos) && !refusalAt(topLeft, distance);
     if (!valid) return;
 
     if (mode !== "aa") {

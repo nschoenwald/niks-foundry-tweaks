@@ -102,8 +102,9 @@ export function setHudRange(hud, range) {
  * @param {boolean} state.isValid
  * @param {boolean} state.inRange
  * @param {boolean} state.isBlocked
+ * @param {string|null} [state.refusal]  Why an add-on's `canPlace` refused the spot (shown instead of "Path blocked")
  */
-export function updateHudVisuals(hud, { distance, range, isValid, inRange, isBlocked }) {
+export function updateHudVisuals(hud, { distance, range, isValid, inRange, isBlocked, refusal = null }) {
     const badge = hud?.querySelector("#nft-teleport-distance-badge");
     if (!badge) return;
     const text = foundry.utils.escapeHTML(formatDistance(distance, range, sceneUnit()));
@@ -115,7 +116,8 @@ export function updateHudVisuals(hud, { distance, range, isValid, inRange, isBlo
         badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>${game.i18n.format("NFT.Teleport.OutOfRange", { distance: text })}</span>`;
     } else if (isBlocked) {
         badge.className = "nft-teleport-status-badge blocked";
-        badge.innerHTML = `<i class="fa-solid fa-ban"></i><span>${game.i18n.localize("NFT.Teleport.PathBlocked")}</span>`;
+        const label = refusal ? foundry.utils.escapeHTML(refusal) : game.i18n.localize("NFT.Teleport.PathBlocked");
+        badge.innerHTML = `<i class="fa-solid fa-ban"></i><span>${label}</span>`;
     }
 }
 

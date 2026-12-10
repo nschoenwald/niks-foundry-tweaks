@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.37.0] - 2026-12-10
+### Added
+- **Enhanced Teleport Targeting UI** (for add-ons): Add-ons can now limit where the teleport may land. A space that isn't allowed turns red and the banner says why. Nik's DnD5e Tweaks 14.162.0 uses it for where you land after *Steel Wind Strike*.
+
 ## [14.36.1] - 2026-12-09
 ### Fixed
 - **Turn Marker Layering** (silent patch): The combat turn marker is now always drawn below the tokens around it, instead of covering them when the active token was brought to front. Next to a token with **Secret** disposition it stays on top, so players can no longer tell from the marker that a token is there. Works around Foundry issue #15057.
