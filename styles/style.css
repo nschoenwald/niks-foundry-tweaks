@@ -2640,6 +2640,10 @@ body.nft-compact-file-picker #file-picker .subfooter input[type="file"] {
     height: 4px;
     border-radius: 50%;
     background: currentColor;
+}
+
+/* Only while shown: the indicator stays in the DOM, and a hidden infinite animation would run all session long */
+.nft-typing-indicator.active .nft-typing-dots > span {
     animation: nft-typing-bounce 1s infinite;
 }
 
@@ -2652,5 +2656,5 @@ body.nft-compact-file-picker #file-picker .subfooter input[type="file"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .nft-typing-indicator .nft-typing-dots > span { animation: none; }
+    .nft-typing-indicator.active .nft-typing-dots > span { animation: none; }
 }

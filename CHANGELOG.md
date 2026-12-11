@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.38.1] - 2026-12-11
+### Fixed
+- **Typing Indicator**: Its dots now only animate while someone is typing, instead of running hidden in the background all session.
+- **Reveal Observable Tokens** and **Show Regions When Animations Are Off**: Slightly less work per frame for players while tokens move.
+
 ## [14.38.0] - 2026-12-10
 ### Added
 - **Show Regions When Animations Are Off**: Players who turn off Sequencer's effects on a slow computer (or use Photosensitive Mode) now still see spell areas like *Cloud of Daggers* or *Spirit Guardians*. If the region is normally hidden from players and only shown as an animation, it is drawn on their screen while the animation plays for everyone else. Nothing changes for players who see animations.

@@ -17,6 +17,7 @@
  * @introduced v14.26.0
  * @updated v14.29.0 (packets only go to users who may see them; socket router)
  * @updated v14.32.1 (sends through the socket router's emitSocket)
+ * @updated v14.38.1 (the dots only animate while the indicator is shown)
  */
 import { getSetting, isFeatureActive } from "../../context.js";
 import { getUnavailableWith } from "../../settings-registry.js";
