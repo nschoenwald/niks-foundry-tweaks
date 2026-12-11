@@ -11,6 +11,7 @@
  * @updated v14.34.1 (the aiming line is a curved targeting arrow; hidden while a pick is being handled)
  * @updated v14.35.0 (animated target arrows; `initialPicks`)
  * @updated v14.36.0 (`onSkip` / `skipLabel`: a button and Backspace that use the current pick without a token)
+ * @updated v14.40.1 (collect mode: a picked token that is deleted gives its picks back)
  *
  * API (`api.tokenPicking`, API_VERSION 9; the options marked 10 need API_VERSION 10):
  *   `const picker = api.tokenPicking.start(options)` → a handle, or null when it couldn't start (no canvas).
@@ -70,7 +71,9 @@ let active = null;
 export function initTokenPicking() {
     Hooks.on("canvasTearDown", () => active && endSession(active, "cancelled"));
     Hooks.on("deleteToken", tokenDoc => {
-        if (active?.sourceToken?.id === tokenDoc.id) endSession(active, "cancelled");
+        if (!active) return;
+        if (active.sourceToken?.id === tokenDoc.id) endSession(active, "cancelled");
+        else if (active.mode === "collect") dropDeletedPicks(active, tokenDoc);
     });
 }
 
@@ -298,6 +301,22 @@ function unpick(session, token) {
     const index = token ? session.picks.lastIndexOf(token) : session.picks.length - 1;
     if (index < 0) return;
     session.picks.splice(index, 1);
+    refreshBadges(session);
+    refreshHud(session);
+    refreshCandidates(session);
+    updateHover(session, true);
+}
+
+/**
+ * Collect mode: a picked token was deleted. Its picks are given back, so they can go to another token instead of
+ * vanishing when the session ends.
+ * @param {object} session
+ * @param {TokenDocument} tokenDoc
+ */
+function dropDeletedPicks(session, tokenDoc) {
+    const kept = session.picks.filter(t => (t.document?.id !== tokenDoc.id) && !t.destroyed);
+    if (kept.length === session.picks.length) return;
+    session.picks.splice(0, session.picks.length, ...kept);
     refreshBadges(session);
     refreshHud(session);
     refreshCandidates(session);

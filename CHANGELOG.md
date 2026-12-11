@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.40.1] - 2026-12-11
+### Fixed
+- **Token Picking**: When a creature you have already picked for a spell that collects its targets first (such as *Magic Missile*) is deleted while you are still picking, its picks are given back, so you can aim them at another creature instead of losing them.
+
 ## [14.40.0] - 2026-12-11
 ### Changed
 - **Clear Targets Token Control Button**: With Smart Target installed, its Clear Targets button is now hidden while this one is shown, so the token controls no longer have two buttons that do the same thing. Smart Target's Alt+C shortcut still works.
