@@ -11,6 +11,9 @@
  *   sets refreshTarget render flags, and dispatches Hooks.callAll("targetToken", user, token, false).
  * - In DnD5e v6, Token5e.onTargetToken responds to targetToken hooks (e.g. dynamic token rings).
  * - For GMs, cross-client clearing is synchronized via the module's central socket dispatcher.
+ * - Smart Target (`smarttarget`) adds its own `clearTargets` tool in its `init`. This hook is registered in `setup`
+ *   (`initClearTargets`), so it runs after Smart Target's and removes that tool while this button is shown. Smart
+ *   Target's Alt+C keybinding stays.
  *
  * @introduced v14.0.0 (moved from Nik's DnD5e Tweaks, added there in v14.39.0)
  * @updated niks-dnd5e-tweaks v14.41.1
@@ -18,6 +21,7 @@
  * @updated v14.24.1 (removed V13 array / jQuery handling)
  * @updated v14.29.0 (socket router, one clearing routine)
  * @updated v14.32.1 (sends through the socket router's emitSocket)
+ * @updated v14.40.0 (hides Smart Target's Clear Targets button while this one is shown)
  */
 import { debug, log, isFeatureActive } from "../../context.js";
 import { registerSocketHandlers, emitSocket } from "../../utils/socket-router.js";
@@ -49,9 +53,13 @@ function isClearTargetTool(tool, key, targetName = "clear-targets") {
            (title.includes("clear") && title.includes("target"));
 }
 
+/** Smart Target's module id and the key of its Clear Targets tool. */
+const SMART_TARGET_ID = "smarttarget";
+const SMART_TARGET_TOOL = "clearTargets";
+
 /**
  * Register the getSceneControlButtons hook for the Clear Targets button.
- * Called once during init from main.js.
+ * Called once during setup from main.js: after every module's `init`, so other modules' tools are already there.
  */
 export function initClearTargets() {
     Hooks.on("getSceneControlButtons", (controls) => {
@@ -66,6 +74,9 @@ export function initClearTargets() {
         // Core sorts tools by `order`, so the button goes right after the core target tool
         const targetTool = tools.target ?? Object.entries(tools).find(([key, tool]) => isTargetTool(tool, key))?.[1];
         const targetOrder = Number.isFinite(targetTool?.order) ? targetTool.order : 2;
+
+        // One Clear Targets button is enough: this one also clears the players' targets for a GM
+        if (game.modules.get(SMART_TARGET_ID)?.active && tools[SMART_TARGET_TOOL]) delete tools[SMART_TARGET_TOOL];
 
         tools[toolName] = {
             name: toolName,

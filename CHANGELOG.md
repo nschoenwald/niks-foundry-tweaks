@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.40.0] - 2026-12-11
+### Changed
+- **Clear Targets Token Control Button**: With Smart Target installed, its Clear Targets button is now hidden while this one is shown, so the token controls no longer have two buttons that do the same thing. Smart Target's Alt+C shortcut still works.
+
+### Fixed
+- **Clear Targets Token Control Button**: Switching it on or off now adds or removes the button right away, instead of only after a reload.
+
 ## [14.39.0] - 2026-12-11
 ### Added
 - **Token HUD Size**: The Token HUD no longer shrinks to tiny buttons when you zoom out, or grows huge when you zoom in. It stays between a smallest and a largest size that each player can set (75% to 125% by default). Also applies to the Tile and Drawing HUDs. Players can turn it off for themselves.

@@ -1,7 +1,7 @@
 ## Tokens & Token HUD
 
 ### Clear Targets Token Control Button
-Adds a dedicated crosshair button to the canvas Token Controls toolbar, positioned directly below the core Select Targets button. Players clear their own targets; GMs clear targets across the entire canvas simultaneously.
+Adds a dedicated crosshair button to the canvas Token Controls toolbar, positioned directly below the core Select Targets button. Players clear their own targets; GMs clear targets across the entire canvas simultaneously. With Smart Target installed, its own Clear Targets button is hidden while this one is shown (its Alt+C shortcut still works).
 
 ### Disable Underground Token Hiding
 Prevents tokens with negative elevation from disappearing behind the scene background layer.

@@ -32,9 +32,9 @@ function onSheetPopoutChange() {
     else disableSheetPopoutButton();
 }
 
-/** Clear Targets: the tool is added while the scene controls are built. */
+/** Clear Targets: the tool is added while the scene controls are built, so build them again (re-runs the hook). */
 function rebuildSceneControls() {
-    ui.controls?.initialize();
+    ui.controls?.render({ reset: true });
 }
 
 /** Hide Private GM Rolls: render the chat log (and its popout) again. */
