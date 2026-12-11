@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.39.0] - 2026-12-11
+### Added
+- **Token HUD Size**: The Token HUD no longer shrinks to tiny buttons when you zoom out, or grows huge when you zoom in. It stays between a smallest and a largest size that each player can set (75% to 125% by default). Also applies to the Tile and Drawing HUDs. Players can turn it off for themselves.
+
 ## [14.38.1] - 2026-12-11
 ### Fixed
 - **Typing Indicator**: Its dots now only animate while someone is typing, instead of running hidden in the background all session.

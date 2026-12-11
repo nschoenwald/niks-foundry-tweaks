@@ -9,6 +9,9 @@ Prevents tokens with negative elevation from disappearing behind the scene backg
 ### Multi-Token Status & Movement
 With several tokens selected, a status effect or movement action picked in the Token HUD applies to all of them, like Foundry already does for the combat toggle and the level. Every selected token gets the state of the token whose HUD you used (on, off, or on as an overlay with right-click), so tokens that started out different end up the same. Tokens of the same actor are changed once, and a movement action skips tokens that can't use it (e.g. Fly without a flying speed). Only applies when the token whose HUD you opened is itself selected. With Nik's DnD5e Tweaks, exhaustion goes up or down one level on every selected token, and Concentrating only changes the HUD's token.
 
+### Token HUD Size
+Foundry scales the Token HUD with the canvas zoom: its buttons are tied to the size of a grid square on your screen, so they get tiny when you zoom out over a battle map and huge when you zoom in close. This keeps the HUD between a smallest and a largest size instead (default 75% to 125% of its normal size); between the two it still follows the zoom. Each player sets the sizes for themselves under *Smallest HUD Size* and *Largest HUD Size*; set both to 100% for a HUD that never changes size. Foundry's own interface scale setting is applied on top. Also applies to the Tile and Drawing HUDs. The HUD still sits exactly around the token; the hit point and resource fields stay readable on small tokens. Players can turn it off for themselves.
+
 ### Movement Action Text
 When a token's movement action changes (Walk, Fly, Swim, Burrow, …), its name floats up from the token, colored and moving in the action's direction (Fly upwards in light blue, Burrow downwards in brown). Only shown for tokens you can see on the scene you're viewing, and only while Foundry's **Scrolling Status Text** setting is on. Players can turn it off for themselves.
 

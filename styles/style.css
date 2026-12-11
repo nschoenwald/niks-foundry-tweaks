@@ -2658,3 +2658,15 @@ body.nft-compact-file-picker #file-picker .subfooter input[type="file"] {
 @media (prefers-reduced-motion: reduce) {
     .nft-typing-indicator.active .nft-typing-dots > span { animation: none; }
 }
+
+/* ==========================================
+   Token HUD Size (token-hud-size.js)
+   The HUD's box always covers the token, so with a size limit a small token's HUD box gets narrow in HUD pixels.
+   The bar inputs (as wide as the box in core) keep at least a column's width, centred on the token.
+   ========================================== */
+
+body.nft-token-hud-size #token-hud .col.middle {
+    left: 50%;
+    min-width: var(--column-width);
+    translate: -50% 0;
+}

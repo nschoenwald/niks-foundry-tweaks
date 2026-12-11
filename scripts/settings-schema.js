@@ -224,6 +224,38 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableTokenHudSize",
+                            introduced: "14.39.0",
+                            pairedWith: "enableTokenHudSize",
+                            name: "Token HUD Size",
+                            hint: "Keeps the Token HUD (and the Tile and Drawing HUDs) between the sizes below on your screen, however far you zoom in or out (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
+                            key: "tokenHudSizeMin",
+                            introduced: "14.39.0",
+                            name: "Smallest HUD Size (%)",
+                            hint: "How small the HUD may get when you zoom out, in percent of its normal size (default 75). Your interface scale in Foundry's settings is applied on top.",
+                            type: "Number",
+                            min: 25, max: 200, step: 5,
+                            default: 75,
+                            scope: "client",
+                            parentKey: "clientEnableTokenHudSize"
+                        },
+                        {
+                            key: "tokenHudSizeMax",
+                            introduced: "14.39.0",
+                            name: "Largest HUD Size (%)",
+                            hint: "How large the HUD may get when you zoom in, in percent of its normal size (default 125). Set both to 100 for a HUD that never changes size.",
+                            type: "Number",
+                            min: 25, max: 400, step: 5,
+                            default: 125,
+                            scope: "client",
+                            parentKey: "clientEnableTokenHudSize"
+                        },
+                        {
                             key: "clientEnableMovementActionText",
                             introduced: "14.27.0",
                             pairedWith: "enableMovementActionText",
@@ -603,6 +635,18 @@ export function getSettingsSchema() {
                             default: true,
                             scope: "world",
                             unavailableWith: "multistatus"
+                        },
+                        {
+                            key: "enableTokenHudSize",
+                            kind: "interface",
+                            introduced: "14.39.0",
+                            docs: "token-hud-size",
+                            keywords: ["Token HUD", "Tile HUD", "zoom", "scale", "tiny", "small", "buttons"],
+                            name: "Token HUD Size",
+                            hint: "Foundry scales the Token HUD with the canvas zoom, so its buttons get tiny when zoomed out and huge when zoomed in. This keeps it (and the Tile and Drawing HUDs) between a smallest and a largest size, which each player can set. Players can turn it off for themselves.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         },
                         {
                             key: "enableMovementActionText",

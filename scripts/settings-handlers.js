@@ -17,6 +17,7 @@ import { enableChatScrollFix, disableChatScrollFix } from "./features/ui-visuals
 import { updateTypingIndicator } from "./features/ui-visuals/typing-indicator.js";
 import { updateTemplateFade } from "./features/canvas-tokens/template-fade-during-animations.js";
 import { refreshShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-regions-without-animations.js";
+import { refreshTokenHudSize } from "./features/canvas-tokens/token-hud-size.js";
 import { refreshRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
 import { updateExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
 import { initCompactFilePicker } from "./features/ui-visuals/compact-file-picker.js";
@@ -54,6 +55,9 @@ export const SETTING_HANDLERS = Object.freeze({
     clientEnableTemplateFadeDuringAnimations: () => updateTemplateFade(),
     clientEnableShowRegionsWithoutAnimations: () => refreshShowRegionsWithoutAnimations(),
     clientEnableClearTargetsButton: rebuildSceneControls,
+    clientEnableTokenHudSize: () => refreshTokenHudSize(),
+    tokenHudSizeMin: () => refreshTokenHudSize(),
+    tokenHudSizeMax: () => refreshTokenHudSize(),
     clientEnableTypingIndicator: () => updateTypingIndicator(),
     clientReadableTextSize: () => updateReadableTextSize(),
     clientReadableTextSizeChat: () => updateReadableTextSize(),
@@ -84,5 +88,6 @@ export const SETTING_HANDLERS = Object.freeze({
     templateFadeOpacity: () => updateTemplateFade(),
     enableShowRegionsWithoutAnimations: () => refreshShowRegionsWithoutAnimations(),
     enableClearTargetsButton: rebuildSceneControls,
+    enableTokenHudSize: () => refreshTokenHudSize(),
     debugMode: value => log(`Debug mode ${value ? "enabled" : "disabled"}`)
 });

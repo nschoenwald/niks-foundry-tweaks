@@ -48,6 +48,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Clear Targets Token Control Button](https://nschoenwald.github.io/tweaks/canvas-tokens/#clear-targets-token-control-button)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Disable Underground Token Hiding](https://nschoenwald.github.io/tweaks/canvas-tokens/#disable-underground-token-hiding)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Multi-Token Status & Movement](https://nschoenwald.github.io/tweaks/canvas-tokens/#multi-token-status--movement)** | Canvas & Tokens | ✅ Enabled | No |
+| **[Token HUD Size](https://nschoenwald.github.io/tweaks/canvas-tokens/#token-hud-size)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Movement Action Text](https://nschoenwald.github.io/tweaks/canvas-tokens/#movement-action-text)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Reveal Observable Tokens](https://nschoenwald.github.io/tweaks/canvas-tokens/#reveal-observable-tokens)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Hide NPC Damage & Healing Numbers](https://nschoenwald.github.io/tweaks/canvas-tokens/#hide-npc-damage--healing-numbers)** | Canvas & Tokens | ❌ Disabled | No |
