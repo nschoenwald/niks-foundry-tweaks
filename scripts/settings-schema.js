@@ -346,6 +346,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableDuplicateTokenWarning",
+                            introduced: "14.42.0",
+                            pairedWith: "enableDuplicateTokenWarning",
+                            name: "Duplicate Token Warning",
+                            hint: "Asks before you place a second token of a player character or a linked NPC on the same scene (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableTokenHudSize",
                             introduced: "14.39.0",
                             pairedWith: "enableTokenHudSize",
@@ -938,6 +948,18 @@ export function getSettingsSchema() {
                             default: true,
                             scope: "world",
                             unavailableWith: "multistatus"
+                        },
+                        {
+                            key: "enableDuplicateTokenWarning",
+                            kind: "workflow",
+                            introduced: "14.42.0",
+                            docs: "duplicate-token-warning",
+                            keywords: ["second token", "twice", "copy", "paste", "drag", "drop", "player character", "linked", "replace", "keep both"],
+                            name: "Duplicate Token Warning",
+                            hint: "Asks when you drag or paste a token of a player character or a linked NPC onto a scene where it already has one: keep the new token, keep both, or cancel. Unlinked NPCs, summons and tokens created by other modules never ask. Users can turn it off for themselves.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         },
                         {
                             key: "enableTokenHudSize",

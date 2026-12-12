@@ -1,7 +1,7 @@
 ## Combat Setup & Initiative
 
 ### Auto-Add Tokens to Combat
-Tokens created or dragged onto a scene while that scene has a combat are added to it automatically, whichever scene the GM is looking at. A combat not linked to a scene takes tokens from every scene. Tokens placed together are added together. Initiative isn't rolled for them. System modules can leave some tokens out (Nik's DnD5e Tweaks leaves out summoned creatures).
+Tokens created or dragged onto a scene while that scene has a combat are added to it automatically, whichever scene the GM is looking at. A combat not linked to a scene takes tokens from every scene. Tokens placed together are added together. Initiative isn't rolled for them. System modules can leave some tokens out (Nik's DnD5e Tweaks leaves out summoned creatures). A token that replaces another one (*Keep New* in the Duplicate Token Warning) takes over its place in the combat instead of being added again.
 
 ### Initiative Check on Combat Start
 Beginning a combat while creatures still have no initiative asks first. The dialog lists who is missing (player characters first, with their players) and offers **Roll and Begin**, **Begin Anyway** or **Cancel**. Defeated creatures don't count.

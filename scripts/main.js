@@ -44,6 +44,7 @@ import { initShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-
 import { initBlfxAnimationOpacity } from "./features/canvas-tokens/blfx-animation-opacity.js";
 import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
 import { initMultiTokenHud } from "./features/canvas-tokens/multi-token-hud.js";
+import { initDuplicateTokenWarning } from "./features/canvas-tokens/duplicate-token-warning.js";
 import { initTokenHudSize } from "./features/canvas-tokens/token-hud-size.js";
 import { initMovementActionText } from "./features/canvas-tokens/movement-action-text.js";
 import { initRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
@@ -225,6 +226,7 @@ Hooks.once("setup", () => {
     initClearTargets();
     initHideNpcHpNumbers();
     initMultiTokenHud();
+    initDuplicateTokenWarning();
     initTokenHudSize();
     initMovementActionText();
     initRevealObservableTokens();

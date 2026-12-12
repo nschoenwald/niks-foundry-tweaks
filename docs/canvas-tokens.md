@@ -9,6 +9,16 @@ Prevents tokens with negative elevation from disappearing behind the scene backg
 ### Multi-Token Status & Movement
 With several tokens selected, a status effect or movement action picked in the Token HUD applies to all of them, like Foundry already does for the combat toggle and the level. Every selected token gets the state of the token whose HUD you used (on, off, or on as an overlay with right-click), so tokens that started out different end up the same. Tokens of the same actor are changed once, and a movement action skips tokens that can't use it (e.g. Fly without a flying speed). Only applies when the token whose HUD you opened is itself selected. With Nik's DnD5e Tweaks, exhaustion goes up or down one level on every selected token, and Concentrating only changes the HUD's token.
 
+### Duplicate Token Warning
+Dragging a player character onto a scene where it already has a token is usually a mistake. This asks first when you place a token of a player character, or of an NPC whose token is linked to its actor, and the actor already has one on the same scene (on any level):
+* **Keep New**: places the new token, then removes the existing one(s) on that scene. If the existing token is in combat, the new one takes its place there and keeps the initiative.
+* **Keep Both**: places the new token and removes nothing.
+* **Cancel** (or closing the dialog): no new token.
+
+It asks when you drag an actor onto the canvas and when you paste copied tokens, or tokens cut from another scene. If you paste several at once, one answer applies to all of them, and Cancel pastes none. Unlinked NPCs never ask, and an unlinked copy of a linked NPC doesn't count as its token. Tokens that aren't placed this way don't ask: summons, teleporting to another scene, undoing a deletion, and tokens created by macros or other modules. With Nik's DnD5e Tweaks (14.168.0 or later), the *Place Members* button of D&D 5e's groups and encounters asks too.
+
+Regions attached to the removed token, such as an aura, are deleted with it. Players are only told about tokens the GM hasn't hidden. They need Foundry's *Delete Tokens* permission for Keep New, and the initiative isn't kept when a player replaces a token. Every user can turn the question off for themselves.
+
 ### Token HUD Size
 Foundry scales the Token HUD with the canvas zoom: its buttons are tied to the size of a grid square on your screen, so they get tiny when you zoom out over a battle map and huge when you zoom in close. This keeps the HUD between a smallest and a largest size instead (default 75% to 125% of its normal size); between the two it still follows the zoom. Each player sets the sizes for themselves under *Smallest HUD Size* and *Largest HUD Size*; set both to 100% for a HUD that never changes size. Foundry's own interface scale setting is applied on top. Also applies to the Tile and Drawing HUDs. The HUD still sits exactly around the token; the hit point and resource fields stay readable on small tokens. Players can turn it off for themselves.
 

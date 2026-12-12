@@ -72,6 +72,11 @@
  * the images are attached, or while they are lazy and off screen); `disconnect()` when the list is rendered again or
  * closed. `observe` does nothing while the feature is off (API_VERSION 8, see `file-picker-thumbnails.js`).
  *
+ * `duplicateTokens.askAndCreate({ actors, create })`: the Duplicate Token Warning for a system's own way of placing tokens
+ * by hand. Asks if one of the actors already has a token on the viewed scene, then runs `create` (async, returns the
+ * created TokenDocuments) and removes the replaced tokens. Resolves what `create` returned, or [] when cancelled; just
+ * runs `create` while the feature is off (API_VERSION 14, see `duplicate-token-warning.js`).
+ *
  * Bump `API_VERSION` when something here changes in a way add-ons must know about.
  *
  * @introduced v14.0.0
@@ -87,6 +92,7 @@
  * @updated v14.35.0 (API_VERSION 11: `tokenPicking.start` option `initialPicks`)
  * @updated v14.36.0 (API_VERSION 12: `tokenPicking.start` options `onSkip`, `skipLabel`, `skipIcon`)
  * @updated v14.37.0 (API_VERSION 13: `teleportTargeting.pickDestination` option `canPlace`)
+ * @updated v14.42.0 (API_VERSION 14: `duplicateTokens.askAndCreate`)
  */
 import { createContext } from "./utils/create-context.js";
 import { attachHudPositioning } from "./utils/hud-position-helper.js";
@@ -101,9 +107,10 @@ import { shouldHideHpNumber } from "./features/canvas-tokens/hide-npc-hp-numbers
 import { patchDeletedTokenRegionExit } from "./features/patches/fix-region-effect-deleted-token.js";
 import { createThumbnailObserver, isThumbnailsActive } from "./features/ui-visuals/file-picker-thumbnails.js";
 import { startTokenPicking } from "./features/canvas-tokens/token-picking.js";
+import { askAndCreateTokens } from "./features/canvas-tokens/duplicate-token-warning.js";
 
 /** Version of the add-on contract. */
-export const API_VERSION = 13;
+export const API_VERSION = 14;
 
 /**
  * Build the API object.
@@ -137,6 +144,10 @@ export function createApi() {
         // Click tokens one after another (Token Picking)
         tokenPicking: {
             start: (options) => startTokenPicking(options)
+        },
+        // Duplicate Token Warning, for a system's own way of placing tokens by hand
+        duplicateTokens: {
+            askAndCreate: (options) => askAndCreateTokens(options)
         },
         // Sync Check
         syncCheck: {

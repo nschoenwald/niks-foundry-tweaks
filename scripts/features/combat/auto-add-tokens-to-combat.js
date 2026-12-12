@@ -9,6 +9,7 @@
  * @updated v14.0.0 (the summon check moved to Nik's DnD5e Tweaks as an extension)
  * @updated v14.21.1 (uses the combat of the token's own scene, not the one the GM is viewing)
  * @updated v14.22.0 (tokens placed together are added in one request per combat)
+ * @updated v14.42.0 (a token that replaces another one takes over its combatant instead of getting a new one)
  */
 import { MODULE_ID, getSetting, debug } from "../../context.js";
 import { getExtensions } from "../../settings-registry.js";
@@ -58,6 +59,10 @@ function _onCreateToken(tokenDocument, options, userId) {
         // Prevent duplicate combatants if token is already in combat
         const existingCombatant = combat.combatants.some(c => c.tokenId === tokenDocument.id);
         if (existingCombatant) return;
+
+        // Duplicate Token Warning, "Keep New": the combatant of the replaced token moves to this one
+        const replaced = options[MODULE_ID]?.replacedTokens;
+        if (replaced?.length && combat.combatants.some(c => replaced.includes(c.tokenId))) return;
 
         // Skip tokens an add-on handles itself (e.g. dnd5e summons)
         if (_isSkippedToken(tokenDocument)) {

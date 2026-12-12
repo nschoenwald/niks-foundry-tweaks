@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.42.0] - 2026-12-12
+### Added
+- **Duplicate Token Warning**: Asks when you drag or paste a token of a player character or a linked NPC onto a scene where it already has one. Keep the new token (the old one is removed, and its place in combat is kept), keep both, or cancel. Everyone can turn it off for themselves.
+
 ## [14.41.0] - 2026-12-12
 This version takes over the most useful parts of Monk's Little Details and Monk's Combat Details, written from scratch and improved. While one of those modules is active, the matching features here stay locked in the dashboard, so nothing happens twice.
 
