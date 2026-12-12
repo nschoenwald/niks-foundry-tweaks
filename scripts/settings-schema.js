@@ -9,6 +9,7 @@
  * `requiresModule`, `condition`, `list`, `statusPicker`, `choicePicker` (see `settings-choice-picker.js`).
  *
  * @introduced v14.0.0
+ * @updated v14.41.0 (Combat section in Personal Preferences)
  * @updated v14.30.0 (every feature has a `kind`; Fixes section; speaker modes name their `offValue`)
  */
 import { getExtensions } from "./settings-registry.js";
@@ -174,6 +175,127 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "client"
+                        },
+                        {
+                            key: "enableUnreadChatMark",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            homeTab: "uiVisuals",
+                            docs: "unread-chat-mark",
+                            keywords: ["notification", "pip", "new message", "unread", "sidebar"],
+                            name: "Unread Chat Mark",
+                            hint: "Keeps the Chat tab marked after a new message until you look at the chat, instead of for three seconds. Your own messages don't mark it.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksLittleDetails"
+                        },
+                        {
+                            key: "unreadMarkStyle",
+                            introduced: "14.41.0",
+                            name: "Mark Style",
+                            hint: "How unread tabs are marked. Also used for the New Encounter Mark on the Combat tab.",
+                            type: "Select",
+                            default: "pip",
+                            choices: [
+                                { value: "pip", label: "Small dot" },
+                                { value: "button", label: "Highlighted button" }
+                            ],
+                            scope: "client",
+                            parentKey: "enableUnreadChatMark"
+                        },
+                        {
+                            key: "enableFullTimestamps",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            homeTab: "uiVisuals",
+                            docs: "full-date-on-chat-timestamps",
+                            keywords: ["time", "date", "timestamp", "chat", "tooltip"],
+                            name: "Full Date on Chat Timestamps",
+                            hint: "Hover the \"5m ago\" of a chat message to see its full date and time.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksLittleDetails"
+                        },
+                        {
+                            key: "enableFolderIndentation",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            homeTab: "uiVisuals",
+                            docs: "folder-indentation--colors",
+                            keywords: ["sidebar", "folders", "padding", "directory", "compendium", "color"],
+                            name: "Folder Indentation & Colors",
+                            hint: "Sets how far folder contents are indented in the sidebar and in compendium windows, and closes each open folder with a line in its color.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksLittleDetails"
+                        },
+                        {
+                            key: "folderIndentWidth",
+                            introduced: "14.41.0",
+                            name: "Indentation (px)",
+                            hint: "Width of the indentation and of the closing line (default 4; Foundry uses 6 without a closing line).",
+                            type: "Number",
+                            min: 1,
+                            max: 16,
+                            step: 1,
+                            default: 4,
+                            scope: "client",
+                            parentKey: "enableFolderIndentation"
+                        },
+                        {
+                            key: "enableMenuClickOutside",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            homeTab: "uiVisuals",
+                            docs: "close-main-menu-by-clicking-outside",
+                            keywords: ["escape", "main menu", "return to setup"],
+                            name: "Close Main Menu by Clicking Outside",
+                            hint: "A click anywhere outside the main menu (opened with Escape) closes it.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksLittleDetails"
+                        },
+                        {
+                            key: "enableImageColorPalette",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            homeTab: "uiVisuals",
+                            docs: "colors-from-image",
+                            keywords: ["palette", "scene", "background color", "player color", "avatar", "eyedropper"],
+                            name: "Colors from Image",
+                            hint: "Adds a palette button next to a scene's or level's background color and next to the player color. It offers colors from the background image or the avatar.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksLittleDetails"
+                        },
+                        {
+                            key: "enableMacroEditor",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            homeTab: "uiVisuals",
+                            docs: "macro-editor-improvements",
+                            keywords: ["macro", "apply", "save", "Ctrl+S", "window size"],
+                            name: "Macro Editor Improvements",
+                            hint: "Adds an Apply button (and Ctrl+S) that saves a macro without closing it, and opens the macro editor in the size you last gave it.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksLittleDetails"
+                        },
+                        {
+                            key: "clientEnablePausedBorder",
+                            introduced: "14.41.0",
+                            pairedWith: "enablePausedBorder",
+                            name: "Paused Game Border",
+                            hint: "Shows the colored border on your screen while the game is paused (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
                         }
                     ]
                 },
@@ -264,6 +386,164 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "client"
+                        }
+                    ]
+                },
+                {
+                    id: "clientCombat",
+                    title: "Combat",
+                    icon: "fa-solid fa-swords",
+                    settings: [
+                        {
+                            key: "enableUnrolledFirst",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            homeTab: "combatFlow",
+                            docs: "unrolled-combatants-first",
+                            keywords: ["initiative", "combat tracker", "sort", "order"],
+                            name: "Unrolled Combatants First",
+                            hint: "Before a combat starts, your creatures that still need initiative are listed at the top of your combat tracker (for GMs: NPCs).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "enableCombatTabMark",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            homeTab: "combatFlow",
+                            docs: "new-encounter-mark",
+                            keywords: ["combat tracker", "notification", "alert", "sidebar"],
+                            name: "New Encounter Mark",
+                            hint: "Marks the Combat tab when someone else creates an encounter, until you look at it. Uses the Mark Style of the Unread Chat Mark.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "enableCombatTabSwitch",
+                            kind: "workflow",
+                            introduced: "14.41.0",
+                            homeTab: "combatFlow",
+                            docs: "switch-sidebar-tab-with-combat",
+                            keywords: ["combat tracker", "chat", "sidebar"],
+                            name: "Switch Sidebar Tab with Combat (GM)",
+                            hint: "Opens the Combat tab when an encounter is created and the Chat tab when the combat starts. Only for GMs.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "combatTabSwitchCreated",
+                            introduced: "14.41.0",
+                            name: "Combat Tab When Created",
+                            hint: "Opens the Combat tab when an encounter is created, unless the tracker is popped out.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            parentKey: "enableCombatTabSwitch"
+                        },
+                        {
+                            key: "combatTabSwitchStarted",
+                            introduced: "14.41.0",
+                            name: "Chat Tab When Started",
+                            hint: "Opens the Chat tab when the combat starts, if the Combat tab is open then.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            parentKey: "enableCombatTabSwitch"
+                        },
+                        {
+                            key: "clientEnableCombatPopout",
+                            introduced: "14.41.0",
+                            pairedWith: "combatPopoutFor",
+                            name: "Pop Out Combat Tracker",
+                            hint: "Opens the combat tracker in its own window on your screen (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
+                            key: "combatPopoutPlace",
+                            introduced: "14.41.0",
+                            name: "Window Position",
+                            hint: "Where the window opens. Last position: where you left it (top right the first time).",
+                            type: "Select",
+                            default: "last",
+                            choices: [
+                                { value: "last", label: "Last position" },
+                                { value: "top-left", label: "Top left" },
+                                { value: "top-right", label: "Top right" },
+                                { value: "bottom-left", label: "Bottom left" },
+                                { value: "bottom-right", label: "Bottom right" }
+                            ],
+                            scope: "client",
+                            parentKey: "clientEnableCombatPopout"
+                        },
+                        {
+                            key: "enableClearTargetsOnTurnEnd",
+                            kind: "workflow",
+                            introduced: "14.41.0",
+                            homeTab: "combatFlow",
+                            docs: "clear-targets-after-your-turn",
+                            keywords: ["target", "targets", "turn", "untarget"],
+                            name: "Clear Targets After Your Turn",
+                            hint: "Clears your targets when the turn of a creature you play ends (for GMs: NPCs), so the next creature doesn't start with them.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "restoreTargetsOnTurnStart",
+                            introduced: "14.41.0",
+                            name: "Restore Targets Next Turn",
+                            hint: "Gives a creature the targets from its last turn back when its next turn starts. Skips targets that are defeated, gone or out of sight, and does nothing if you already target something.",
+                            type: "Boolean",
+                            default: false,
+                            scope: "client",
+                            parentKey: "enableClearTargetsOnTurnEnd"
+                        },
+                        {
+                            key: "enableSelectTokenOnTurn",
+                            kind: "workflow",
+                            introduced: "14.41.0",
+                            homeTab: "combatFlow",
+                            docs: "select--show-the-current-combatant",
+                            keywords: ["select", "control", "token", "turn", "current combatant"],
+                            name: "Select the Current Combatant",
+                            hint: "Selects a creature's token when its turn starts: your own for players, NPCs for GMs.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "selectTokenOnTurnPCs",
+                            introduced: "14.41.0",
+                            name: "Player Characters Too (GM)",
+                            hint: "GMs also get the tokens of player characters selected on their turns.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            parentKey: "enableSelectTokenOnTurn"
+                        },
+                        {
+                            key: "enablePanToTokenOnTurn",
+                            kind: "workflow",
+                            introduced: "14.41.0",
+                            homeTab: "combatFlow",
+                            docs: "select--show-the-current-combatant",
+                            keywords: ["pan", "camera", "center", "view", "turn", "current combatant"],
+                            name: "Pan to the Current Combatant",
+                            hint: "Moves your view to the creature whose turn starts, if you can see it and it isn't near the center of your screen already.",
+                            type: "Boolean",
+                            default: false,
+                            scope: "client",
+                            unavailableWith: "monksCombatDetails"
                         }
                     ]
                 }
@@ -440,6 +720,29 @@ export function getSettingsSchema() {
                             default: true,
                             scope: "world",
                             requiresModule: "crlngn-ui"
+                        },
+                        {
+                            key: "enablePausedBorder",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            docs: "paused-game-border",
+                            keywords: ["pause", "game paused", "border", "glow"],
+                            name: "Paused Game Border",
+                            hint: "Shows a colored glow around the screen while the game is paused. Players can turn it off for themselves.",
+                            type: "Boolean",
+                            default: false,
+                            scope: "world",
+                            unavailableWith: "monksLittleDetails"
+                        },
+                        {
+                            key: "pausedBorderColor",
+                            introduced: "14.41.0",
+                            name: "Border Color",
+                            hint: "Color of the border while the game is paused.",
+                            type: "Color",
+                            default: "#4dd0e1",
+                            scope: "world",
+                            parentKey: "enablePausedBorder"
                         }
                     ]
                 },
@@ -823,6 +1126,141 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableStartCombatCheck",
+                            kind: "workflow",
+                            introduced: "14.41.0",
+                            docs: "initiative-check-on-combat-start",
+                            keywords: ["initiative", "begin combat", "roll all", "warning"],
+                            name: "Initiative Check on Combat Start",
+                            hint: "Asks before a combat starts while creatures have no initiative yet. Lists them and offers to roll for them.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "enableConfirmCombatantRemoval",
+                            kind: "workflow",
+                            introduced: "14.41.0",
+                            docs: "protect-running-combats",
+                            keywords: ["token HUD", "remove", "combat state", "accident"],
+                            name: "Protect Running Combats",
+                            hint: "Asks before the combat button of the Token HUD removes tokens from a combat that has started.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "combatPopoutFor",
+                            offValue: "none",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            docs: "pop-out-combat-tracker",
+                            keywords: ["popout", "window", "combat tracker", "detach"],
+                            name: "Pop Out Combat Tracker",
+                            hint: "Opens the combat tracker in its own window for these users. Each user can turn it off and choose where the window opens.",
+                            type: "Select",
+                            default: "everyone",
+                            choices: [
+                                { value: "none", label: "No one" },
+                                { value: "everyone", label: "Everyone" },
+                                { value: "gm", label: "GMs only" },
+                                { value: "players", label: "Players only" }
+                            ],
+                            scope: "world",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "combatPopoutWhen",
+                            introduced: "14.41.0",
+                            name: "When",
+                            hint: "When the window opens.",
+                            type: "Select",
+                            default: "started",
+                            choices: [
+                                { value: "created", label: "When the encounter is created" },
+                                { value: "started", label: "When the combat starts" }
+                            ],
+                            scope: "world",
+                            parentKey: "combatPopoutFor"
+                        },
+                        {
+                            key: "combatPopoutClose",
+                            introduced: "14.41.0",
+                            name: "Close When Done",
+                            hint: "Closes the window when the last encounter ends. Only if it was opened automatically.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "combatPopoutFor"
+                        },
+                        {
+                            key: "enableRoundMarkers",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            docs: "round-markers-in-chat",
+                            keywords: ["round", "divider", "separator", "chat log"],
+                            name: "Round Markers in Chat",
+                            hint: "Posts a slim divider in the chat when a combat begins, when each round starts and when the combat ends.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "hideEnemiesInTracker",
+                            offValue: "never",
+                            kind: "workflow",
+                            introduced: "14.41.0",
+                            docs: "hide-enemies-in-the-tracker",
+                            keywords: ["combat tracker", "hidden", "surprise", "secret", "spoiler", "monsters"],
+                            name: "Hide Enemies in the Tracker",
+                            hint: "Hides enemies (Hostile and Secret tokens no player owns) from players in the combat tracker, until the combat starts or until each one's first turn. You see them greyed out and can reveal one early.",
+                            type: "Select",
+                            default: "never",
+                            choices: [
+                                { value: "never", label: "Never" },
+                                { value: "start", label: "Until the combat starts" },
+                                { value: "turn", label: "Until their first turn" }
+                            ],
+                            scope: "world",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "enableRevealCombatantWithToken",
+                            kind: "workflow",
+                            introduced: "14.41.0",
+                            docs: "reveal-combatants-with-their-tokens",
+                            keywords: ["hidden token", "combat tracker", "visibility", "ambush"],
+                            name: "Reveal Combatants with Their Tokens",
+                            hint: "When you reveal a hidden token, its entry in the combat tracker is revealed too.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "monksCombatDetails"
+                        },
+                        {
+                            key: "hideDefeatedCombatants",
+                            offValue: "never",
+                            kind: "interface",
+                            introduced: "14.41.0",
+                            docs: "hide-defeated-combatants",
+                            keywords: ["dead", "defeated", "combat tracker", "skull"],
+                            name: "Hide Defeated Combatants",
+                            hint: "Leaves defeated creatures out of the combat tracker, with a button below the list to show them. Characters of players always stay.",
+                            type: "Select",
+                            default: "never",
+                            choices: [
+                                { value: "never", label: "Never" },
+                                { value: "players", label: "For players" },
+                                { value: "popout", label: "For players, and in the GM's popped-out tracker" },
+                                { value: "everyone", label: "For everyone" }
+                            ],
+                            scope: "world",
+                            unavailableWith: "monksCombatDetails"
                         }
                     ]
                 }

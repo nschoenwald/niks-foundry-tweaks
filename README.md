@@ -45,6 +45,13 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Toolbar Limitation](https://nschoenwald.github.io/tweaks/ui-visuals/#toolbar-limitation)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Clearer Scene Control Toggles](https://nschoenwald.github.io/tweaks/ui-visuals/#clearer-scene-control-toggles)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Carolingian UI Theme Harmony](https://nschoenwald.github.io/tweaks/ui-visuals/#carolingian-ui-theme-harmony)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Unread Chat Mark](https://nschoenwald.github.io/tweaks/ui-visuals/#unread-chat-mark)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Full Date on Chat Timestamps](https://nschoenwald.github.io/tweaks/ui-visuals/#full-date-on-chat-timestamps)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Folder Indentation & Colors](https://nschoenwald.github.io/tweaks/ui-visuals/#folder-indentation--colors)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Colors from Image](https://nschoenwald.github.io/tweaks/ui-visuals/#colors-from-image)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Macro Editor Improvements](https://nschoenwald.github.io/tweaks/ui-visuals/#macro-editor-improvements)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Close Main Menu by Clicking Outside](https://nschoenwald.github.io/tweaks/ui-visuals/#close-main-menu-by-clicking-outside)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Paused Game Border](https://nschoenwald.github.io/tweaks/ui-visuals/#paused-game-border)** | UI & Visuals | ❌ Disabled | Yes |
 | **[Clear Targets Token Control Button](https://nschoenwald.github.io/tweaks/canvas-tokens/#clear-targets-token-control-button)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Disable Underground Token Hiding](https://nschoenwald.github.io/tweaks/canvas-tokens/#disable-underground-token-hiding)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Multi-Token Status & Movement](https://nschoenwald.github.io/tweaks/canvas-tokens/#multi-token-status--movement)** | Canvas & Tokens | ✅ Enabled | No |
@@ -57,6 +64,19 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Show Regions When Animations Are Off](https://nschoenwald.github.io/tweaks/canvas-tokens/#show-regions-when-animations-are-off)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Boss Loot FX Animation Opacity](https://nschoenwald.github.io/tweaks/canvas-tokens/#boss-loot-fx-animation-opacity)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Auto-Add Tokens to Combat](https://nschoenwald.github.io/tweaks/combat-flow/#auto-add-tokens-to-combat)** | Combat Flow | ✅ Enabled | No |
+| **[Initiative Check on Combat Start](https://nschoenwald.github.io/tweaks/combat-flow/#initiative-check-on-combat-start)** | Combat Flow | ✅ Enabled | No |
+| **[Protect Running Combats](https://nschoenwald.github.io/tweaks/combat-flow/#protect-running-combats)** | Combat Flow | ✅ Enabled | No |
+| **[Unrolled Combatants First](https://nschoenwald.github.io/tweaks/combat-flow/#unrolled-combatants-first)** | Combat Flow | ✅ Enabled | Yes |
+| **[New Encounter Mark](https://nschoenwald.github.io/tweaks/combat-flow/#new-encounter-mark)** | Combat Flow | ✅ Enabled | Yes |
+| **[Switch Sidebar Tab with Combat](https://nschoenwald.github.io/tweaks/combat-flow/#switch-sidebar-tab-with-combat)** | Combat Flow | ✅ Enabled | Yes (GM) |
+| **[Pop Out Combat Tracker](https://nschoenwald.github.io/tweaks/combat-flow/#pop-out-combat-tracker)** | Combat Flow | ✅ Everyone, when the combat starts | Yes |
+| **[Round Markers in Chat](https://nschoenwald.github.io/tweaks/combat-flow/#round-markers-in-chat)** | Combat Flow | ✅ Enabled | No |
+| **[Select the Current Combatant](https://nschoenwald.github.io/tweaks/combat-flow/#select--show-the-current-combatant)** | Combat Flow | ✅ Enabled | Yes |
+| **[Pan to the Current Combatant](https://nschoenwald.github.io/tweaks/combat-flow/#select--show-the-current-combatant)** | Combat Flow | ❌ Disabled | Yes |
+| **[Clear Targets After Your Turn](https://nschoenwald.github.io/tweaks/combat-flow/#clear-targets-after-your-turn)** | Combat Flow | ✅ Enabled | Yes |
+| **[Hide Enemies in the Tracker](https://nschoenwald.github.io/tweaks/combat-flow/#hide-enemies-in-the-tracker)** | Combat Flow | ❌ Disabled | No |
+| **[Reveal Combatants with Their Tokens](https://nschoenwald.github.io/tweaks/combat-flow/#reveal-combatants-with-their-tokens)** | Combat Flow | ✅ Enabled | No |
+| **[Hide Defeated Combatants](https://nschoenwald.github.io/tweaks/combat-flow/#hide-defeated-combatants)** | Combat Flow | ❌ Disabled | No |
 | **[Reliable Chat Log Auto-Scroll](https://nschoenwald.github.io/tweaks/utilities/#reliable-chat-log-auto-scroll)** | Utilities & Fixes | ✅ Enabled | No |
 | **[Auto-Unpause When Logging In](https://nschoenwald.github.io/tweaks/utilities/#auto-unpause-when-logging-in)** | Utilities & Fixes | ❌ Disabled | Yes (GM) |
 | **[Delayed Disconnect Warning](https://nschoenwald.github.io/tweaks/utilities/#delayed-disconnect-warning)** | Utilities & Fixes | ✅ Enabled | No |

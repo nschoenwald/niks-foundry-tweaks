@@ -15,6 +15,12 @@ import { updateReadableTextSize } from "./features/ui-visuals/readable-text-size
 import { refreshSheetTitles } from "./features/ui-visuals/clean-sheet-titles.js";
 import { enableChatScrollFix, disableChatScrollFix } from "./features/ui-visuals/chat-scroll-fix.js";
 import { updateTypingIndicator } from "./features/ui-visuals/typing-indicator.js";
+import { updateUnreadTabMarks } from "./features/ui-visuals/unread-tab-marks.js";
+import { updateFullTimestamps } from "./features/ui-visuals/full-timestamps.js";
+import { updateFolderIndentation } from "./features/ui-visuals/folder-indentation.js";
+import { updatePausedBorder } from "./features/ui-visuals/paused-border.js";
+import { refreshTrackers } from "./features/combat/tracker-order.js";
+import { updateHiddenEnemies } from "./features/combat/hide-enemies-in-tracker.js";
 import { updateTemplateFade } from "./features/canvas-tokens/template-fade-during-animations.js";
 import { refreshShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-regions-without-animations.js";
 import { refreshTokenHudSize } from "./features/canvas-tokens/token-hud-size.js";
@@ -63,6 +69,14 @@ export const SETTING_HANDLERS = Object.freeze({
     clientReadableTextSizeChat: () => updateReadableTextSize(),
     clientEnableCarolingianTheme: () => updateCarolingianThemeState(),
     enableToolbarLimitation: () => applyToolbarLimitation(),
+    enableUnreadChatMark: () => updateUnreadTabMarks(),
+    unreadMarkStyle: () => updateUnreadTabMarks(),
+    enableCombatTabMark: () => updateUnreadTabMarks(),
+    enableFullTimestamps: () => updateFullTimestamps(),
+    enableFolderIndentation: () => updateFolderIndentation(),
+    folderIndentWidth: () => updateFolderIndentation(),
+    clientEnablePausedBorder: () => updatePausedBorder(),
+    enableUnrolledFirst: () => refreshTrackers(),
 
     // World settings
     enableCarolingianTheme: () => updateCarolingianThemeState(),
@@ -89,5 +103,9 @@ export const SETTING_HANDLERS = Object.freeze({
     enableShowRegionsWithoutAnimations: () => refreshShowRegionsWithoutAnimations(),
     enableClearTargetsButton: rebuildSceneControls,
     enableTokenHudSize: () => refreshTokenHudSize(),
+    enablePausedBorder: () => updatePausedBorder(),
+    pausedBorderColor: () => updatePausedBorder(),
+    hideDefeatedCombatants: () => refreshTrackers(),
+    hideEnemiesInTracker: () => updateHiddenEnemies(),
     debugMode: value => log(`Debug mode ${value ? "enabled" : "disabled"}`)
 });

@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.41.0] - 2026-12-12
+This version takes over the most useful parts of Monk's Little Details and Monk's Combat Details, written from scratch and improved. While one of those modules is active, the matching features here stay locked in the dashboard, so nothing happens twice.
+
+### Added
+- **Unread Chat Mark**: The Chat tab stays marked after a new message until you look at the chat.
+- **Full Date on Chat Timestamps**: Hover a message's "5m ago" to see its full date and time.
+- **Folder Indentation & Colors**: Set how far folder contents are indented. Open folders end with a line in their color.
+- **Colors from Image**: Pick a scene's background color from its map (the first one matches the map's edge), or a player's color from the avatar.
+- **Macro Editor Improvements**: Apply button and Ctrl+S to save without closing. The window remembers its size.
+- **Close Main Menu by Clicking Outside**: A click next to the menu closes it.
+- **Paused Game Border**: A colored glow around the screen while the game is paused. Off by default.
+- **Initiative Check on Combat Start**: Lists who still has no initiative before a combat starts, and can roll for them.
+- **Protect Running Combats**: The Token HUD asks before it removes a creature from a running combat.
+- **Unrolled Combatants First**: Your creatures that still need initiative are at the top of your tracker before the combat starts.
+- **New Encounter Mark**: The Combat tab is marked when an encounter is created.
+- **Switch Sidebar Tab with Combat** (GM): Opens the Combat tab for a new encounter and the Chat tab when the combat starts.
+- **Pop Out Combat Tracker**: Opens the tracker in its own window when the combat starts, where you left it last, and closes it afterwards. Everyone can turn it off for themselves.
+- **Round Markers in Chat**: A slim divider in the chat for each round, and for the start and end of a combat.
+- **Select the Current Combatant**: Selects a creature's token when its turn starts. **Pan to the Current Combatant** also moves your view there (off by default).
+- **Clear Targets After Your Turn**: Clears your targets when your turn ends. Each creature can get its targets back on its next turn (off by default).
+- **Hide Enemies in the Tracker**: Hides enemies from players until the combat starts, or until each one's first turn. Off by default.
+- **Reveal Combatants with Their Tokens**: Revealing a hidden token also reveals it in the combat tracker.
+- **Hide Defeated Combatants**: Leaves defeated creatures out of the tracker, with a button to show them. Off by default.
+
 ## [14.40.1] - 2026-12-11
 ### Fixed
 - **Token Picking**: When a creature you have already picked for a spell that collects its targets first (such as *Magic Missile*) is deleted while you are still picking, its picks are given back, so you can aim them at another creature instead of losing them.

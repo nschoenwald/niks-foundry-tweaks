@@ -63,6 +63,22 @@ How it works:
 
 The GM can turn the feature off; players can turn it off for themselves.
 
+### Folder Indentation & Colors
+Sets how far the contents of folders are indented, in the sidebar and in compendium windows, and closes each open folder with a line in its color. With nested folders you can see at a glance where one ends. **Indentation (px)** sets the width of both (1 to 16, default 4). Each player chooses for their own screen.
+
+### Colors from Image
+A palette button next to the background color in a scene's and a level's configuration, and next to the color in the player configuration. It offers up to six clearly different colors from the background image or the avatar; click one to use it. For scenes, the first color (set apart by a dashed frame) is the average of the image's outer edge, which blends the map into the canvas around it. The button uses the image chosen in the window, even before you save, and works with video backgrounds. Images on another server can only be read if that server allows it.
+
+### Macro Editor Improvements
+* **Apply**: A button next to **Save Macro** (or Ctrl+S, Cmd+S on a Mac) saves the macro without closing its window. The code editor keeps your cursor and its undo history.
+* **Window Size**: Macro windows open in the size you last gave one.
+
+### Close Main Menu by Clicking Outside
+A click anywhere outside the main menu (the one Escape opens) closes it, instead of only its small ✕ or another Escape.
+
+### Paused Game Border
+A colored glow around the whole screen while the game is paused, so nobody misses it. Off by default. The GM picks the color, and players can turn it off for themselves.
+
 ### Sync Browser Tab Title
 Dynamically updates the browser tab title with the name of the active scene being viewed.
 
@@ -89,6 +105,12 @@ Removes redundant type prefixes (e.g. *"Non Player Character:"*) from sheet head
 
 ### Hide Private GM Rolls from Players
 Whispered, private and blind rolls made by the GM no longer show up for players as empty placeholder cards in the chat log. System modules can mark their own roll cards, so system rolls are hidden too.
+
+### Unread Chat Mark
+After a new message, the Chat tab in the sidebar stays marked until you look at the chat. Foundry only shows its dot for three seconds. The mark goes away when you open the Chat tab, expand the sidebar or pop out the chat. Your own messages, whispers to others and [round markers](#round-markers-in-chat) don't set it. **Mark Style** switches between a small dot and a highlighted button, also for the [New Encounter Mark](#new-encounter-mark).
+
+### Full Date on Chat Timestamps
+Hover the "5m ago" of a chat message to see its full date and time, in Foundry's language.
 
 ### Typing Indicator
 Shows "Name is typing…" above the chat input while others write a chat message, with up to two names and a count for more. It follows the chat input into the chat pop-out and into the notification area when the sidebar is collapsed, and it floats over the chat log, so the log never jumps. Nothing is shown while someone writes a whisper (`/w`, `/gm`, `/reply`) or a message in private, self or blind mode. With **Players See Who Is Typing** off, only GMs see it. Players can turn it off for themselves; they then neither see others typing nor show up as typing.

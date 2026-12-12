@@ -98,5 +98,32 @@
   "NFT.TokenPicking.KeyUndo": "⌫ Zurück",
   "NFT.TokenPicking.Skip": "Überspringen",
   "NFT.TokenPicking.Cancel": "Abbrechen",
-  "NFT.TokenPicking.Stop": "Beenden"
+  "NFT.TokenPicking.Stop": "Beenden",
+
+  "NFT.MacroEditor.Apply": "Übernehmen",
+  "NFT.MacroEditor.ApplyTooltip": "Speichern, ohne zu schließen (Strg+S)",
+  "NFT.MacroEditor.Saved": "Makro „{name}“ gespeichert.",
+
+  "NFT.ImagePalette.Button": "Farben aus Bild",
+  "NFT.ImagePalette.Edge": "{color} (Bildrand)",
+  "NFT.ImagePalette.NoImage": "Wähle zuerst ein Bild.",
+  "NFT.ImagePalette.Failed": "Die Farben dieses Bildes können nicht gelesen werden.",
+
+  "NFT.StartCombatCheck.Title": "Initiative fehlt",
+  "NFT.StartCombatCheck.Text": "Diese Kreaturen haben noch keine Initiative:",
+  "NFT.StartCombatCheck.More": "und {count} weitere",
+  "NFT.StartCombatCheck.Roll": "Würfeln und beginnen",
+  "NFT.StartCombatCheck.Start": "Trotzdem beginnen",
+
+  "NFT.ConfirmCombatantRemoval.Title": "Aus laufendem Kampf entfernen?",
+  "NFT.ConfirmCombatantRemoval.Text": "Das entfernt {names} aus dem laufenden Kampf. Die Initiative geht verloren.",
+  "NFT.ConfirmCombatantRemoval.Remove": "Entfernen",
+
+  "NFT.RoundMarker.Start": "Der Kampf beginnt",
+  "NFT.RoundMarker.Round": "Runde {round}",
+  "NFT.RoundMarker.End": "Der Kampf endet nach {round} Runden",
+  "NFT.RoundMarker.EndOne": "Der Kampf endet nach 1 Runde",
+
+  "NFT.HideDefeated.Show": "{count} besiegt – anzeigen",
+  "NFT.HideDefeated.Hide": "{count} besiegt – ausblenden"
 }

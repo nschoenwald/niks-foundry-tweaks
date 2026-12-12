@@ -2670,3 +2670,162 @@ body.nft-token-hud-size #token-hud .col.middle {
     min-width: var(--column-width);
     translate: -50% 0;
 }
+
+/* ==========================================
+   Unread Marks on Sidebar Tabs (unread-tab-marks.js)
+   Core's notification pip follows the tab button and only shows while core's three-second timer runs.
+   ========================================== */
+
+body:not(.nft-unread-button-style) #sidebar nav.tabs button.nft-unread + .notification-pip {
+    display: block;
+}
+
+body.nft-unread-button-style #sidebar nav.tabs button.nft-unread {
+    --button-text-color: var(--color-light-1);
+    background: var(--color-warm-2);
+    border-color: var(--color-warm-1);
+    color: var(--color-light-1);
+    box-shadow: 0 0 8px var(--color-warm-2);
+    opacity: 1;
+}
+
+/* ==========================================
+   Folder Indentation & Colors (folder-indentation.js)
+   ========================================== */
+
+body.nft-folder-indentation .directory .directory-item > .subdirectory:not(:empty) {
+    border-left-width: var(--nft-folder-indent, 4px);
+    border-bottom: var(--nft-folder-indent, 4px) solid var(--sidebar-folder-color, var(--color-dark-1));
+}
+
+/* ==========================================
+   Paused Game Border (paused-border.js)
+   ========================================== */
+
+#nft-paused-border {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-index-tooltip);
+    pointer-events: none;
+    box-shadow: inset 0 0 0 3px var(--nft-paused-border-color), inset 0 0 40px 4px var(--nft-paused-border-color);
+}
+
+/* ==========================================
+   Colors from Image (image-color-palette.js)
+   ========================================== */
+
+.nft-image-palette-button.icon {
+    flex: 0 0 var(--input-height, 2rem);
+    width: var(--input-height, 2rem);
+    height: var(--input-height, 2rem);
+    padding: 0;
+}
+
+.form-group > .nft-image-palette {
+    flex: 1 0 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.nft-image-palette > button.nft-image-palette-swatch {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid var(--color-text-secondary);
+    border-radius: 4px;
+    background: var(--nft-swatch);
+}
+
+.nft-image-palette > button.nft-image-palette-swatch:is(:hover, :focus-visible) {
+    background: var(--nft-swatch);
+    box-shadow: 0 0 6px var(--color-shadow-primary);
+    border-color: var(--color-shadow-primary);
+}
+
+/* The first color of a map: the edge of the image, set apart from the colors inside it */
+.nft-image-palette > button.nft-image-palette-swatch.nft-edge {
+    margin-right: 8px;
+    outline: 1px dashed var(--color-text-secondary);
+    outline-offset: 2px;
+}
+
+/* ==========================================
+   Round Markers in Chat (round-markers.js)
+   The card keeps its background: a system's chat theme can differ from the sidebar's, and the text color fits the card.
+   ========================================== */
+
+.chat-message.nft-round-marker {
+    position: relative;
+    padding: 2px 8px;
+}
+
+.chat-message.nft-round-marker .message-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-family: var(--font-h1, var(--font-sans));
+    font-size: var(--font-size-16);
+    line-height: 1.4;
+    text-align: center;
+}
+
+.chat-message.nft-round-marker .message-content::before,
+.chat-message.nft-round-marker .message-content::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+}
+
+.chat-message.nft-round-marker:is(.nft-round-marker-start, .nft-round-marker-end) .message-content {
+    color: var(--color-text-primary);
+    font-weight: bold;
+}
+
+/* Only the delete and dismiss buttons are left of the header, on hover */
+.chat-message.nft-round-marker .message-header {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    z-index: 1;
+    opacity: 0;
+}
+
+.chat-message.nft-round-marker:is(:hover, :focus-within) .message-header {
+    opacity: 1;
+}
+
+.chat-message.nft-round-marker .message-header > :not(.message-metadata),
+.chat-message.nft-round-marker .message-metadata > :not(.message-delete, .message-dismiss) {
+    display: none;
+}
+
+/* ==========================================
+   Hide Defeated Combatants (tracker-order.js)
+   ========================================== */
+
+.combat-sidebar button.nft-defeated-toggle {
+    flex: none;
+    width: 100%;
+    min-height: 0;
+    padding: 4px 8px;
+    border: none;
+    background: none;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-12);
+}
+
+.combat-sidebar button.nft-defeated-toggle:is(:hover, :focus-visible) {
+    color: var(--color-text-primary);
+    text-shadow: none;
+}

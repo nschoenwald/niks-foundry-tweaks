@@ -9,6 +9,7 @@
  * @introduced v14.0.0
  * @updated v14.29.0 (settings registered from the schema; socket router; migration runs last in `ready`)
  * @updated v14.30.1 (docs links open the docs site)
+ * @updated v14.41.0 (features that replace Monk's Little Details and Monk's Combat Details)
  */
 
 // Interface
@@ -25,6 +26,13 @@ import { initContextMenuStyling } from "./features/ui-visuals/context-menu-styli
 import { initHidePrivateGMRolls } from "./features/ui-visuals/hide-private-gm-rolls.js";
 import { initChatScrollFix } from "./features/ui-visuals/chat-scroll-fix.js";
 import { initTypingIndicator } from "./features/ui-visuals/typing-indicator.js";
+import { initUnreadTabMarks } from "./features/ui-visuals/unread-tab-marks.js";
+import { initFullTimestamps } from "./features/ui-visuals/full-timestamps.js";
+import { initFolderIndentation } from "./features/ui-visuals/folder-indentation.js";
+import { initMenuClickOutside } from "./features/ui-visuals/main-menu-click-outside.js";
+import { initPausedBorder } from "./features/ui-visuals/paused-border.js";
+import { initImageColorPalette } from "./features/ui-visuals/image-color-palette.js";
+import { initMacroEditor, SIZE_SETTING as MACRO_EDITOR_SIZE } from "./features/ui-visuals/macro-editor.js";
 
 // Canvas and combat
 import { initClearTargets } from "./features/canvas-tokens/clear-targets.js";
@@ -40,6 +48,15 @@ import { initTokenHudSize } from "./features/canvas-tokens/token-hud-size.js";
 import { initMovementActionText } from "./features/canvas-tokens/movement-action-text.js";
 import { initRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
 import { initAutoAddTokensToCombat } from "./features/combat/auto-add-tokens-to-combat.js";
+import { initStartCombatCheck } from "./features/combat/start-combat-check.js";
+import { initConfirmCombatantRemoval } from "./features/combat/confirm-combatant-removal.js";
+import { initTrackerOrder } from "./features/combat/tracker-order.js";
+import { initCombatTabSwitch } from "./features/combat/combat-tab-switch.js";
+import { initCombatPopout, POSITION_SETTING as COMBAT_POPOUT_POSITION } from "./features/combat/combat-popout.js";
+import { initTurnTargets } from "./features/combat/turn-targets.js";
+import { initTurnFocus } from "./features/combat/turn-focus.js";
+import { initRoundMarkers } from "./features/combat/round-markers.js";
+import { initHideEnemiesInTracker } from "./features/combat/hide-enemies-in-tracker.js";
 
 // Utilities and patches
 import { initAutoUnpauseOnLogin } from "./features/utilities/auto-unpause-on-login.js";
@@ -108,6 +125,10 @@ Hooks.once("init", () => {
 
         // Size and display mode of the compact file picker, remembered between sessions
         game.settings.register(MODULE_ID, COMPACT_FILE_PICKER_STATE, { scope: "client", config: false, type: Object, default: {} });
+
+        // Size of the macro editor, and position of the popped-out combat tracker
+        game.settings.register(MODULE_ID, MACRO_EDITOR_SIZE, { scope: "client", config: false, type: Object, default: {} });
+        game.settings.register(MODULE_ID, COMBAT_POPOUT_POSITION, { scope: "client", config: false, type: Object, default: {} });
     });
 
     // "N new" on the dashboard buttons in Configure Settings
@@ -135,6 +156,15 @@ Hooks.once("init", () => {
         "reveal-observable-tokens": {
             label: "Reveal Observable Tokens",
             isActive: () => Boolean(game.modules.get("reveal-observable-tokens")?.active)
+        },
+        // Monk's modules have the same features with their own settings
+        monksLittleDetails: {
+            label: "Monk's Little Details",
+            isActive: () => Boolean(game.modules.get("monks-little-details")?.active)
+        },
+        monksCombatDetails: {
+            label: "Monk's Combat Details",
+            isActive: () => Boolean(game.modules.get("monks-combat-details")?.active)
         }
     });
 
@@ -170,9 +200,23 @@ Hooks.once("setup", () => {
     initChatScrollFix();
     initHidePrivateGMRolls();
     initTypingIndicator();
+    initUnreadTabMarks();
+    initFullTimestamps();
+    initFolderIndentation();
+    initMenuClickOutside();
+    initImageColorPalette();
+    initMacroEditor();
 
     // Canvas and combat
     initAutoAddTokensToCombat();
+    initStartCombatCheck();
+    initConfirmCombatantRemoval();
+    initTrackerOrder();
+    initCombatTabSwitch();
+    initTurnTargets();
+    initTurnFocus();
+    initRoundMarkers();
+    initHideEnemiesInTracker();
     initAutoanimationsTeleportUI();
     initTokenPicking();
     initTemplateFadeDuringAnimations();
@@ -217,6 +261,8 @@ Hooks.once("ready", async () => {
     if (game.settings.get(MODULE_ID, "enableSidebarNameWrap")) enableSidebarNameWrap();
     updateReadableTextSize();
     updateClearSceneToggles();
+    initPausedBorder();
+    initCombatPopout();
 
     // Watches the connection once the world is ready
     initSyncCheck();

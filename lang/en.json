@@ -98,5 +98,32 @@
   "NFT.TokenPicking.KeyUndo": "⌫ Undo",
   "NFT.TokenPicking.Skip": "Skip",
   "NFT.TokenPicking.Cancel": "Cancel",
-  "NFT.TokenPicking.Stop": "Stop"
+  "NFT.TokenPicking.Stop": "Stop",
+
+  "NFT.MacroEditor.Apply": "Apply",
+  "NFT.MacroEditor.ApplyTooltip": "Save without closing (Ctrl+S)",
+  "NFT.MacroEditor.Saved": "Macro \"{name}\" saved.",
+
+  "NFT.ImagePalette.Button": "Colors from Image",
+  "NFT.ImagePalette.Edge": "{color} (edge of the image)",
+  "NFT.ImagePalette.NoImage": "Choose an image first.",
+  "NFT.ImagePalette.Failed": "The colors of this image can't be read.",
+
+  "NFT.StartCombatCheck.Title": "Initiative Missing",
+  "NFT.StartCombatCheck.Text": "These creatures have no initiative yet:",
+  "NFT.StartCombatCheck.More": "and {count} more",
+  "NFT.StartCombatCheck.Roll": "Roll and Begin",
+  "NFT.StartCombatCheck.Start": "Begin Anyway",
+
+  "NFT.ConfirmCombatantRemoval.Title": "Remove from Running Combat?",
+  "NFT.ConfirmCombatantRemoval.Text": "This takes {names} out of the running combat. The initiative is lost.",
+  "NFT.ConfirmCombatantRemoval.Remove": "Remove",
+
+  "NFT.RoundMarker.Start": "Combat Begins",
+  "NFT.RoundMarker.Round": "Round {round}",
+  "NFT.RoundMarker.End": "Combat Ends After {round} Rounds",
+  "NFT.RoundMarker.EndOne": "Combat Ends After 1 Round",
+
+  "NFT.HideDefeated.Show": "{count} defeated – show",
+  "NFT.HideDefeated.Hide": "{count} defeated – hide"
 }
