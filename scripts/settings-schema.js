@@ -343,6 +343,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableSharedTemplatePreviews",
+                            introduced: "14.44.0",
+                            pairedWith: "enableSharedTemplatePreviews",
+                            name: "Shared Template Previews",
+                            hint: "Shows the templates other users are placing on your screen before they are confirmed (if enabled by the GM). Your own are shared either way.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableTemplateFadeDuringAnimations",
                             introduced: "14.16.0",
                             pairedWith: "enableTemplateFadeDuringAnimations",
@@ -1087,6 +1097,30 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableSharedTemplatePreviews",
+                            kind: "interface",
+                            introduced: "14.44.0",
+                            docs: "shared-template-previews",
+                            keywords: ["template", "region", "preview", "broadcast", "placement", "area of effect", "cone", "Template Preview Broadcast"],
+                            name: "Shared Template Previews",
+                            hint: "While someone places a spell template, everyone on the same scene and level sees it move before it is confirmed. Users need Foundry's Show Ruler permission to share theirs. Players can hide other users' previews for themselves.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "templatePreviewBroadcast"
+                        },
+                        {
+                            key: "sharedTemplatePreviewsFromGM",
+                            introduced: "14.44.0",
+                            name: "Show GM Previews to Players",
+                            hint: "When off, only other GMs see where a GM is placing a template. Templates attached to a hidden token are never shown to players before they are placed.",
+                            type: "Boolean",
+                            default: false,
+                            scope: "world",
+                            parentKey: "enableSharedTemplatePreviews",
+                            unavailableWith: "templatePreviewBroadcast"
                         },
                         {
                             key: "enableTemplateFadeDuringAnimations",

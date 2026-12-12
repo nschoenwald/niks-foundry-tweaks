@@ -6,6 +6,7 @@
 * **RPG Damage Numbers**: Hide NPC Damage & Healing Numbers also hides its numbers on NPC tokens for players.
 * **Multi Token Status**: Multi-Token Status & Movement and Movement Action Text are based on it (MIT license, by Alan Davies) and do the same job, so they are locked in the dashboard while it is active.
 * **Reveal Observable Tokens**: Reveal Observable Tokens is based on it (MIT license, by dev7355608) and does the same job, so it is locked in the dashboard while that module is active.
+* **Template Preview Broadcast**: Shared Template Previews does the same job (written from scratch), so it is locked in the dashboard while that module is active. Disable it to use ours.
 * **Ownership Viewer** (formerly Permission Viewer): Ownership Markers and Offline Player Colors do the same job (written from scratch), so they are locked in the dashboard while it is active. Disable it to use them.
 * **Monk's Little Details** and **Monk's Combat Details**: Several features do the same job as theirs (written from scratch), so these are locked in the dashboard while the Monk's module is active. Disable it to use them. Its settings are not copied over.
   * Monk's Little Details: Unread Chat Mark, Full Date on Chat Timestamps, Folder Indentation & Colors, Colors from Image, Macro Editor Improvements, Close Main Menu by Clicking Outside, Paused Game Border.

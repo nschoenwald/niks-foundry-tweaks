@@ -24,6 +24,7 @@ import { refreshTrackers } from "./features/combat/tracker-order.js";
 import { updateHiddenEnemies } from "./features/combat/hide-enemies-in-tracker.js";
 import { updateTemplateFade } from "./features/canvas-tokens/template-fade-during-animations.js";
 import { refreshShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-regions-without-animations.js";
+import { updateSharedTemplatePreviews } from "./features/canvas-tokens/shared-template-previews.js";
 import { refreshTokenHudSize } from "./features/canvas-tokens/token-hud-size.js";
 import { refreshRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
 import { updateExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
@@ -61,6 +62,7 @@ export const SETTING_HANDLERS = Object.freeze({
     clientEnableExpandFoldersForPlayers: () => updateExpandFoldersForPlayers(),
     clientEnableTemplateFadeDuringAnimations: () => updateTemplateFade(),
     clientEnableShowRegionsWithoutAnimations: () => refreshShowRegionsWithoutAnimations(),
+    clientEnableSharedTemplatePreviews: () => updateSharedTemplatePreviews(),
     clientEnableClearTargetsButton: rebuildSceneControls,
     clientEnableTokenHudSize: () => refreshTokenHudSize(),
     tokenHudSizeMin: () => refreshTokenHudSize(),
@@ -104,6 +106,8 @@ export const SETTING_HANDLERS = Object.freeze({
     enableTemplateFadeDuringAnimations: () => updateTemplateFade(),
     templateFadeOpacity: () => updateTemplateFade(),
     enableShowRegionsWithoutAnimations: () => refreshShowRegionsWithoutAnimations(),
+    enableSharedTemplatePreviews: () => updateSharedTemplatePreviews(),
+    sharedTemplatePreviewsFromGM: () => updateSharedTemplatePreviews(),
     enableClearTargetsButton: rebuildSceneControls,
     enableTokenHudSize: () => refreshTokenHudSize(),
     enablePausedBorder: () => updatePausedBorder(),

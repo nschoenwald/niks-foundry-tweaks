@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.44.0] - 2026-12-12
+### Added
+- **Shared Template Previews**: While someone places a spell template, everyone on the same scene and level sees it move before it is confirmed. Also works for templates drawn with Foundry's template tools. A GM's previews are only shown to other GMs, unless you turn on *Show GM Previews to Players*. Everyone can hide other users' previews for themselves.
+
+It replaces the module Template Preview Broadcast, and stays locked in the dashboard while that one is active.
+
 ## [14.43.0] - 2026-12-12
 ### Added
 - **Ownership Markers** (GM): Small shapes in the players' colors show who can see each actor, item, journal, journal page, macro, roll table and card stack. Hover over them for details, click them to change the ownership. Players who are shut out of a document everyone else can see are marked too.

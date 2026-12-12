@@ -43,6 +43,14 @@ Improves teleport destination picking (*Misty Step*, *Dimension Door*) for Autom
 * **Automated Animations and BLFX on the same spell**: when both start a teleport for one cast (e.g. A-A's *Misty Step* preset and BLFX's auto-rec), you pick the destination once and only BLFX's teleport plays; A-A's preset range is used if nothing else gives one. Two teleports at once used to fight over the token and could leave it invisible. Turn one of them off for that spell to choose which animation you get.
 * **System modules**: Nik's DnD5e Tweaks also uses the banner for D&D 5e's own Teleport activity.
 
+### Shared Template Previews
+While someone places a spell template, everyone else on the same scene and level sees it move before it is confirmed, so nobody has to ask where the *Fireball* is going. Works for templates placed by the game system or a macro and for those drawn with Foundry's template tools. With several templates in one spell, the ones already placed stay visible until all are placed.
+* **Show GM Previews to Players** (default off): a GM's templates are only shown to other GMs before they are placed. Turn it on to let players see them too. A template attached to a hidden token is never shown to players early.
+* Regions a macro places for the GM (a spawn area, for example) and regions the GM draws outside template mode are not shared.
+* Users need Foundry's *Show Ruler* permission to share their previews (players have it by default).
+
+Players can hide other users' previews for themselves; their own are shared either way. Replaces the module **Template Preview Broadcast**: while that is active, this feature stays locked in the dashboard.
+
 ### Fade Templates During Animations
 While a Sequencer animation (from Automated Animations, Boss Loot FX or any other module) plays on a template, the template's colored fill fades to a fraction of its normal opacity, so the fireball or breath weapon isn't hidden behind it. The fill fades back in when the last animation on it ends; looping animations (*Spirit Guardians*, *Wall of Fire*) keep it faded while they last. Set how visible the fill stays under *Fill Opacity During Animations* (default 25%, 0 hides it). Animations placed at a point instead of on the template don't count. Nothing fades for players who turned off Sequencer's effects. Players can turn it off for themselves.
 

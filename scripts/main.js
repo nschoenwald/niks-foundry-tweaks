@@ -43,6 +43,7 @@ import { initAutoanimationsTeleportUI } from "./features/canvas-tokens/autoanima
 import { initTokenPicking } from "./features/canvas-tokens/token-picking.js";
 import { initTemplateFadeDuringAnimations } from "./features/canvas-tokens/template-fade-during-animations.js";
 import { initShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-regions-without-animations.js";
+import { initSharedTemplatePreviews } from "./features/canvas-tokens/shared-template-previews.js";
 import { initBlfxAnimationOpacity } from "./features/canvas-tokens/blfx-animation-opacity.js";
 import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbers.js";
 import { initMultiTokenHud } from "./features/canvas-tokens/multi-token-hud.js";
@@ -165,6 +166,10 @@ Hooks.once("init", () => {
             label: "Ownership Viewer",
             isActive: () => Boolean(game.modules.get("permission_viewer")?.active)
         },
+        templatePreviewBroadcast: {
+            label: "Template Preview Broadcast",
+            isActive: () => Boolean(game.modules.get("template-preview-broadcaster")?.active)
+        },
         // Monk's modules have the same features with their own settings
         monksLittleDetails: {
             label: "Monk's Little Details",
@@ -231,6 +236,7 @@ Hooks.once("setup", () => {
     initTokenPicking();
     initTemplateFadeDuringAnimations();
     initShowRegionsWithoutAnimations();
+    initSharedTemplatePreviews();
     initBlfxAnimationOpacity();
     initClearTargets();
     initHideNpcHpNumbers();

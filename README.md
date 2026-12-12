@@ -63,6 +63,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Reveal Observable Tokens](https://nschoenwald.github.io/tweaks/canvas-tokens/#reveal-observable-tokens)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Hide NPC Damage & Healing Numbers](https://nschoenwald.github.io/tweaks/canvas-tokens/#hide-npc-damage--healing-numbers)** | Canvas & Tokens | ❌ Disabled | No |
 | **[Enhanced Teleport Targeting UI](https://nschoenwald.github.io/tweaks/canvas-tokens/#enhanced-teleport-targeting-ui-automated-animations-blfx)** | Canvas & Tokens | ✅ Enabled | Yes |
+| **[Shared Template Previews](https://nschoenwald.github.io/tweaks/canvas-tokens/#shared-template-previews)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Fade Templates During Animations](https://nschoenwald.github.io/tweaks/canvas-tokens/#fade-templates-during-animations)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Show Regions When Animations Are Off](https://nschoenwald.github.io/tweaks/canvas-tokens/#show-regions-when-animations-are-off)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Boss Loot FX Animation Opacity](https://nschoenwald.github.io/tweaks/canvas-tokens/#boss-loot-fx-animation-opacity)** | Canvas & Tokens | ❌ Disabled | No |
@@ -98,7 +99,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 
 ## 🤝 Module Compatibility
 
-Works with libWrapper, Carolingian UI, Automated Animations, Boss Loot FX, Sequencer and RPG Damage Numbers. Features that do the same job as Multi Token Status, Reveal Observable Tokens, Ownership Viewer and Cautious Gamemaster's Pack are locked while those modules are active, so nothing runs twice. Details: **[Module Compatibility](https://nschoenwald.github.io/tweaks/compatibility/)**.
+Works with libWrapper, Carolingian UI, Automated Animations, Boss Loot FX, Sequencer and RPG Damage Numbers. Features that do the same job as Multi Token Status, Reveal Observable Tokens, Ownership Viewer, Template Preview Broadcast and Cautious Gamemaster's Pack are locked while those modules are active, so nothing runs twice. Details: **[Module Compatibility](https://nschoenwald.github.io/tweaks/compatibility/)**.
 
 ---
 
