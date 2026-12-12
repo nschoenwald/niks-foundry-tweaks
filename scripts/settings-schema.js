@@ -501,7 +501,7 @@ export function getSettingsSchema() {
                             docs: "clear-targets-after-your-turn",
                             keywords: ["target", "targets", "turn", "untarget"],
                             name: "Clear Targets After Your Turn",
-                            hint: "Clears your targets when the turn of a creature you play ends (for GMs: NPCs), so the next creature doesn't start with them.",
+                            hint: "Clears your targets when the turn of a creature you play ends (for GMs: every turn, also of player characters), so the next creature doesn't start with them.",
                             type: "Boolean",
                             default: true,
                             scope: "client",

@@ -32,7 +32,7 @@ Posts a slim divider in the chat when a combat begins, when each round starts an
 * **Pan to the Current Combatant** (off by default): Moves your view to the creature whose turn starts, unless it's near the center of your screen already. Players' views only move to creatures they can see.
 
 ### Clear Targets After Your Turn
-Clears your targets when the turn of a creature you play ends, so the next creature doesn't start with them. **Restore Targets Next Turn** (off by default) gives each creature its targets from the end of its last turn back when its next turn starts. Creatures that are defeated, gone or out of sight are left out, and nothing happens if you already target something.
+Clears your targets when the turn of a creature you play ends, so the next creature doesn't start with them. For GMs this happens after every turn, also after those of player characters. **Restore Targets Next Turn** (off by default) gives each creature its targets from the end of its last turn back when its next turn starts. Creatures that are defeated, gone or out of sight are left out, and nothing happens if you already target something.
 
 ### Hide Enemies in the Tracker
 Hides enemies from players in the combat tracker **until the combat starts** or **until their first turn**, so the tracker doesn't give away what is coming. Off by default. Enemies are Hostile and Secret tokens no player owns. You see them greyed out like any hidden combatant and can reveal one early with its eye button; whatever you choose by hand stays. Foundry whispers the initiative rolls of hidden combatants to the GM. A creature whose token is hidden stays hidden. Applies to enemies that are added after you turn it on.

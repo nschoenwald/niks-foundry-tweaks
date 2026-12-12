@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.42.1] - 2026-12-12
+### Fixed
+- **Clear Targets After Your Turn**: A GM's targets are now cleared after every turn. They used to stay when the GM had targeted something for a player character.
+
 ## [14.42.0] - 2026-12-12
 ### Added
 - **Duplicate Token Warning**: Asks when you drag or paste a token of a player character or a linked NPC onto a scene where it already has one. Keep the new token (the old one is removed, and its place in combat is kept), keep both, or cancel. Everyone can turn it off for themselves.
