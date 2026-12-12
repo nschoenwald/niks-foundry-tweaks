@@ -29,6 +29,8 @@ import { initTypingIndicator } from "./features/ui-visuals/typing-indicator.js";
 import { initUnreadTabMarks } from "./features/ui-visuals/unread-tab-marks.js";
 import { initFullTimestamps } from "./features/ui-visuals/full-timestamps.js";
 import { initFolderIndentation } from "./features/ui-visuals/folder-indentation.js";
+import { initOwnershipMarkers } from "./features/ui-visuals/ownership-markers.js";
+import { initOfflinePlayerColors } from "./features/ui-visuals/offline-player-colors.js";
 import { initMenuClickOutside } from "./features/ui-visuals/main-menu-click-outside.js";
 import { initPausedBorder } from "./features/ui-visuals/paused-border.js";
 import { initImageColorPalette } from "./features/ui-visuals/image-color-palette.js";
@@ -158,6 +160,11 @@ Hooks.once("init", () => {
             label: "Reveal Observable Tokens",
             isActive: () => Boolean(game.modules.get("reveal-observable-tokens")?.active)
         },
+        // Kept the id of its former name, Permission Viewer
+        ownershipViewer: {
+            label: "Ownership Viewer",
+            isActive: () => Boolean(game.modules.get("permission_viewer")?.active)
+        },
         // Monk's modules have the same features with their own settings
         monksLittleDetails: {
             label: "Monk's Little Details",
@@ -204,6 +211,8 @@ Hooks.once("setup", () => {
     initUnreadTabMarks();
     initFullTimestamps();
     initFolderIndentation();
+    initOwnershipMarkers();
+    initOfflinePlayerColors();
     initMenuClickOutside();
     initImageColorPalette();
     initMacroEditor();

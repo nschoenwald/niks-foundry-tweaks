@@ -66,6 +66,19 @@ The GM can turn the feature off; players can turn it off for themselves.
 ### Folder Indentation & Colors
 Sets how far the contents of folders are indented, in the sidebar and in compendium windows, and closes each open folder with a line in its color. With nested folders you can see at a glance where one ends. **Indentation (px)** sets the width of both (1 to 16, default 4). Each player chooses for their own screen.
 
+### Ownership Markers
+For GMs: small shapes next to each document show which players can see it, in the players' colors. They appear for actors, items, journals, macros, roll tables and card stacks in the sidebar, and for the pages in a journal's table of contents.
+
+* **Shapes**: diamond for Limited, square for Observer, circle for Owner, ✕ for no access. A triangle marks a journal page that takes over the access of its journal.
+* **All Players**: The four-colored shape is the default for everyone. A player only gets a shape of their own if their access differs from it, including players who are shut out of a document everyone else can see.
+* **Details**: Hover over the shapes to see each player's access level.
+* **Change Ownership**: Click the shapes to open Foundry's ownership window. Documents no player can see have no shapes; a share icon to click appears while you hover over them.
+
+Entries in compendiums have no markers, because the compendium's own ownership decides there. With Carolingian UI, its own switch on journal pages shows the default for all players, and only players who differ get a shape. Each GM chooses for their own screen.
+
+### Offline Player Colors
+Players who are offline keep their color in the player list, where Foundry shows all of them in gray. Each player chooses for their own screen.
+
 ### Colors from Image
 A palette button next to the background color in a scene's and a level's configuration, and next to the color in the player configuration. It offers up to six clearly different colors from the background image or the avatar; click one to use it. For scenes, the first color (set apart by a dashed frame) is the average of the image's outer edge, which blends the map into the canvas around it. The button uses the image chosen in the window, even before you save, and works with video backgrounds. Images on another server can only be read if that server allows it.
 

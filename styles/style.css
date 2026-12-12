@@ -2689,6 +2689,56 @@ body.nft-unread-button-style #sidebar nav.tabs button.nft-unread {
     opacity: 1;
 }
 
+/* ==========================================================================
+   Ownership Markers (ownership-markers.js)
+   One element per entry; its markers are an inline background image. The padding enlarges the click area.
+   ========================================================================== */
+.nft-ownership {
+    flex: 0 0 auto;
+    align-self: center;
+    box-sizing: content-box;
+    margin-left: auto;
+    margin-right: 4px;
+    padding: 5px 3px;
+    background: center / contain no-repeat content-box;
+    cursor: var(--cursor-pointer, pointer);
+}
+
+.nft-ownership:hover {
+    filter: brightness(1.2);
+}
+
+/* Nobody has access: a button that only appears on hover. The icon is drawn here, because Font Awesome's classes
+   set `display` outside of any cascade layer and would win over the rules below. */
+.nft-ownership.nft-ownership-none {
+    display: none;
+    color: inherit;
+    font-size: 12px;
+    line-height: 1;
+    opacity: 0.6;
+}
+
+.nft-ownership-none::before {
+    content: "\f1e0";
+    font-family: var(--font-awesome);
+    font-weight: 900;
+}
+
+.directory-item.document:hover > .nft-ownership-none,
+.page-heading:hover > .nft-ownership-none {
+    display: block;
+}
+
+.nft-ownership.nft-ownership-none:hover {
+    opacity: 1;
+}
+
+/* Journal pages: the markers replace Foundry's ownership icon. Carolingian UI's own switch stays. */
+.nft-ownership-journal .toc .page-ownership:not(.crlngn-page-ownership),
+.journal-entry.application:not(.expanded) .toc .page-heading > .nft-ownership {
+    display: none;
+}
+
 /* ==========================================
    Folder Indentation & Colors (folder-indentation.js)
    ========================================== */

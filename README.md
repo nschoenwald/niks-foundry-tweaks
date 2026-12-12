@@ -48,6 +48,8 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Unread Chat Mark](https://nschoenwald.github.io/tweaks/ui-visuals/#unread-chat-mark)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Full Date on Chat Timestamps](https://nschoenwald.github.io/tweaks/ui-visuals/#full-date-on-chat-timestamps)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Folder Indentation & Colors](https://nschoenwald.github.io/tweaks/ui-visuals/#folder-indentation--colors)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Ownership Markers](https://nschoenwald.github.io/tweaks/ui-visuals/#ownership-markers)** | UI & Visuals | ✅ Enabled | Yes (GM) |
+| **[Offline Player Colors](https://nschoenwald.github.io/tweaks/ui-visuals/#offline-player-colors)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Colors from Image](https://nschoenwald.github.io/tweaks/ui-visuals/#colors-from-image)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Macro Editor Improvements](https://nschoenwald.github.io/tweaks/ui-visuals/#macro-editor-improvements)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Close Main Menu by Clicking Outside](https://nschoenwald.github.io/tweaks/ui-visuals/#close-main-menu-by-clicking-outside)** | UI & Visuals | ✅ Enabled | Yes |
@@ -96,7 +98,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 
 ## 🤝 Module Compatibility
 
-Works with libWrapper, Carolingian UI, Automated Animations, Boss Loot FX, Sequencer and RPG Damage Numbers. Features based on Multi Token Status, Reveal Observable Tokens and Cautious Gamemaster's Pack are locked while those modules are active, so nothing runs twice. Details: **[Module Compatibility](https://nschoenwald.github.io/tweaks/compatibility/)**.
+Works with libWrapper, Carolingian UI, Automated Animations, Boss Loot FX, Sequencer and RPG Damage Numbers. Features that do the same job as Multi Token Status, Reveal Observable Tokens, Ownership Viewer and Cautious Gamemaster's Pack are locked while those modules are active, so nothing runs twice. Details: **[Module Compatibility](https://nschoenwald.github.io/tweaks/compatibility/)**.
 
 ---
 

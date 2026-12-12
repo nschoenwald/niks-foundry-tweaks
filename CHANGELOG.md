@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.43.0] - 2026-12-12
+### Added
+- **Ownership Markers** (GM): Small shapes in the players' colors show who can see each actor, item, journal, journal page, macro, roll table and card stack. Hover over them for details, click them to change the ownership. Players who are shut out of a document everyone else can see are marked too.
+- **Offline Player Colors**: Players who are offline keep their color in the player list instead of turning gray.
+
+Both replace the module Ownership Viewer (formerly Permission Viewer). They stay locked in the dashboard while it is active.
+
 ## [14.42.1] - 2026-12-12
 ### Fixed
 - **Clear Targets After Your Turn**: A GM's targets are now cleared after every turn. They used to stay when the GM had targeted something for a player character.

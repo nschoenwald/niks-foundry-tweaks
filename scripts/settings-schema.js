@@ -246,6 +246,34 @@ export function getSettingsSchema() {
                             parentKey: "enableFolderIndentation"
                         },
                         {
+                            key: "enableOwnershipMarkers",
+                            kind: "interface",
+                            introduced: "14.43.0",
+                            homeTab: "uiVisuals",
+                            docs: "ownership-markers",
+                            keywords: ["permission", "ownership viewer", "permission viewer", "sidebar", "journal", "observer", "limited", "owner", "shared", "visible"],
+                            name: "Ownership Markers (GM)",
+                            hint: "Shows next to actors, items, journals, journal pages, macros, roll tables and cards which players can see them: one shape per access level, in the player's color. Click to change the ownership. Only for GMs.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "ownershipViewer"
+                        },
+                        {
+                            key: "enableOfflinePlayerColors",
+                            kind: "interface",
+                            introduced: "14.43.0",
+                            homeTab: "uiVisuals",
+                            docs: "offline-player-colors",
+                            keywords: ["player list", "inactive", "gray", "user color"],
+                            name: "Offline Player Colors",
+                            hint: "Players who are offline keep their color in the player list instead of turning gray.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client",
+                            unavailableWith: "ownershipViewer"
+                        },
+                        {
                             key: "enableMenuClickOutside",
                             kind: "interface",
                             introduced: "14.41.0",
