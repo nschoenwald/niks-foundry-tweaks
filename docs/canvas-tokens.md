@@ -6,6 +6,9 @@ Adds a dedicated crosshair button to the canvas Token Controls toolbar, position
 ### Disable Underground Token Hiding
 Prevents tokens with negative elevation from disappearing behind the scene background layer.
 
+### Instant Elevation Steps
+When a token's elevation changes without it moving across the map, for example with **Q** and **E** (Foundry's *Descend* and *Ascend* keys), in the Token HUD or with an elevation-only waypoint, the token jumps straight to the new elevation (0 ft → 5 ft → 10 ft). Foundry otherwise animates the change like a step sideways, and the elevation in the token's tooltip counts up through every fraction in between. Moves that also go across the map still glide as before. While you hold Q or E, the token climbs or sinks at a steady pace, 4 grid steps a second (20 ft with 5 ft squares). A single press always moves at once. Users can turn it off for themselves.
+
 ### Multi-Token Status & Movement
 With several tokens selected, a status effect or movement action picked in the Token HUD applies to all of them, like Foundry already does for the combat toggle and the level. Every selected token gets the state of the token whose HUD you used (on, off, or on as an overlay with right-click), so tokens that started out different end up the same. Tokens of the same actor are changed once, and a movement action skips tokens that can't use it (e.g. Fly without a flying speed). Only applies when the token whose HUD you opened is itself selected. With Nik's DnD5e Tweaks, exhaustion goes up or down one level on every selected token, and Concentrating only changes the HUD's token.
 

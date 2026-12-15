@@ -41,6 +41,7 @@ import { initClearTargets } from "./features/canvas-tokens/clear-targets.js";
 import { initDisableUndergroundTokenHiding } from "./features/canvas-tokens/disable-underground-token-hiding.js";
 import { initAutoanimationsTeleportUI } from "./features/canvas-tokens/autoanimations-teleport-ui.js";
 import { initTokenPicking } from "./features/canvas-tokens/token-picking.js";
+import { initInstantElevationSteps } from "./features/canvas-tokens/instant-elevation-steps.js";
 import { initTemplateFadeDuringAnimations } from "./features/canvas-tokens/template-fade-during-animations.js";
 import { initShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-regions-without-animations.js";
 import { initSharedTemplatePreviews } from "./features/canvas-tokens/shared-template-previews.js";
@@ -234,6 +235,7 @@ Hooks.once("setup", () => {
     initHideEnemiesInTracker();
     initAutoanimationsTeleportUI();
     initTokenPicking();
+    initInstantElevationSteps();
     initTemplateFadeDuringAnimations();
     initShowRegionsWithoutAnimations();
     initSharedTemplatePreviews();

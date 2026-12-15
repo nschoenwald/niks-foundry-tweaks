@@ -394,6 +394,16 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
+                            key: "clientEnableInstantElevationSteps",
+                            introduced: "14.45.0",
+                            pairedWith: "enableInstantElevationSteps",
+                            name: "Instant Elevation Steps",
+                            hint: "Tokens jump straight to their new elevation (0 ft, 5 ft, 10 ft) instead of gliding through the values in between (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableTokenHudSize",
                             introduced: "14.39.0",
                             pairedWith: "enableTokenHudSize",
@@ -973,6 +983,18 @@ export function getSettingsSchema() {
                             default: false,
                             scope: "world",
                             requiresReload: true
+                        },
+                        {
+                            key: "enableInstantElevationSteps",
+                            kind: "interface",
+                            introduced: "14.45.0",
+                            docs: "instant-elevation-steps",
+                            keywords: ["elevation", "Q", "E", "ascend", "descend", "fly", "animation"],
+                            name: "Instant Elevation Steps",
+                            hint: "A token whose elevation changes without moving across the map (Q and E, the Token HUD) jumps straight to the new elevation instead of gliding through every value in between. Users can turn it off for themselves.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
                         },
                         {
                             key: "enableMultiTokenHud",

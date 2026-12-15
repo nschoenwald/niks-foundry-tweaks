@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.45.0] - 2026-12-15
+### Added
+- **Instant Elevation Steps**: Raising or lowering a token with Q and E (or in the Token HUD) now jumps straight to the new elevation, 0 ft → 5 ft → 10 ft, instead of counting up through every fraction in between. Holding the key climbs at a steady pace of 4 steps a second. Moves across the map still glide as before. Everyone can turn it off for themselves.
+
 ## [14.44.0] - 2026-12-12
 ### Added
 - **Shared Template Previews**: While someone places a spell template, everyone on the same scene and level sees it move before it is confirmed. Also works for templates drawn with Foundry's template tools. A GM's previews are only shown to other GMs, unless you turn on *Show GM Previews to Players*. Everyone can hide other users' previews for themselves.

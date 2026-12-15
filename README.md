@@ -56,6 +56,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Paused Game Border](https://nschoenwald.github.io/tweaks/ui-visuals/#paused-game-border)** | UI & Visuals | ❌ Disabled | Yes |
 | **[Clear Targets Token Control Button](https://nschoenwald.github.io/tweaks/canvas-tokens/#clear-targets-token-control-button)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Disable Underground Token Hiding](https://nschoenwald.github.io/tweaks/canvas-tokens/#disable-underground-token-hiding)** | Canvas & Tokens | ❌ Disabled | No |
+| **[Instant Elevation Steps](https://nschoenwald.github.io/tweaks/canvas-tokens/#instant-elevation-steps)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Multi-Token Status & Movement](https://nschoenwald.github.io/tweaks/canvas-tokens/#multi-token-status--movement)** | Canvas & Tokens | ✅ Enabled | No |
 | **[Duplicate Token Warning](https://nschoenwald.github.io/tweaks/canvas-tokens/#duplicate-token-warning)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Token HUD Size](https://nschoenwald.github.io/tweaks/canvas-tokens/#token-hud-size)** | Canvas & Tokens | ✅ Enabled | Yes |
