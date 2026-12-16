@@ -26,6 +26,7 @@ import { updateTemplateFade } from "./features/canvas-tokens/template-fade-durin
 import { refreshShowRegionsWithoutAnimations } from "./features/canvas-tokens/show-regions-without-animations.js";
 import { updateSharedTemplatePreviews } from "./features/canvas-tokens/shared-template-previews.js";
 import { refreshTokenHudSize } from "./features/canvas-tokens/token-hud-size.js";
+import { refreshWildcardImagePicker } from "./features/canvas-tokens/wildcard-image-picker.js";
 import { refreshRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
 import { updateExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
 import { initCompactFilePicker } from "./features/ui-visuals/compact-file-picker.js";
@@ -67,6 +68,7 @@ export const SETTING_HANDLERS = Object.freeze({
     clientEnableTokenHudSize: () => refreshTokenHudSize(),
     tokenHudSizeMin: () => refreshTokenHudSize(),
     tokenHudSizeMax: () => refreshTokenHudSize(),
+    clientEnableWildcardImagePicker: () => refreshWildcardImagePicker(),
     clientEnableTypingIndicator: () => updateTypingIndicator(),
     clientReadableTextSize: () => updateReadableTextSize(),
     clientReadableTextSizeChat: () => updateReadableTextSize(),
@@ -110,6 +112,7 @@ export const SETTING_HANDLERS = Object.freeze({
     sharedTemplatePreviewsFromGM: () => updateSharedTemplatePreviews(),
     enableClearTargetsButton: rebuildSceneControls,
     enableTokenHudSize: () => refreshTokenHudSize(),
+    enableWildcardImagePicker: () => refreshWildcardImagePicker(),
     enablePausedBorder: () => updatePausedBorder(),
     pausedBorderColor: () => updatePausedBorder(),
     hideDefeatedCombatants: () => refreshTrackers(),

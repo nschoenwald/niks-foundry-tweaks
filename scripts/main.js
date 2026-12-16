@@ -50,6 +50,7 @@ import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbe
 import { initMultiTokenHud } from "./features/canvas-tokens/multi-token-hud.js";
 import { initDuplicateTokenWarning } from "./features/canvas-tokens/duplicate-token-warning.js";
 import { initTokenHudSize } from "./features/canvas-tokens/token-hud-size.js";
+import { initWildcardImagePicker } from "./features/canvas-tokens/wildcard-image-picker.js";
 import { initMovementActionText } from "./features/canvas-tokens/movement-action-text.js";
 import { initRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
 import { initAutoAddTokensToCombat } from "./features/combat/auto-add-tokens-to-combat.js";
@@ -167,6 +168,10 @@ Hooks.once("init", () => {
             label: "Ownership Viewer",
             isActive: () => Boolean(game.modules.get("permission_viewer")?.active)
         },
+        tokenHudWildcard: {
+            label: "Token HUD Wildcard",
+            isActive: () => Boolean(game.modules.get("token-hud-wildcard")?.active)
+        },
         templatePreviewBroadcast: {
             label: "Template Preview Broadcast",
             isActive: () => Boolean(game.modules.get("template-preview-broadcaster")?.active)
@@ -245,6 +250,7 @@ Hooks.once("setup", () => {
     initMultiTokenHud();
     initDuplicateTokenWarning();
     initTokenHudSize();
+    initWildcardImagePicker();
     initMovementActionText();
     initRevealObservableTokens();
 

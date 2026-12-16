@@ -138,5 +138,10 @@
   "NFT.RoundMarker.EndOne": "Der Kampf endet nach 1 Runde",
 
   "NFT.HideDefeated.Show": "{count} besiegt – anzeigen",
-  "NFT.HideDefeated.Hide": "{count} besiegt – ausblenden"
+  "NFT.HideDefeated.Hide": "{count} besiegt – ausblenden",
+
+  "NFT.WildcardImages.Button": "Wildcard-Bilder (Rechtsklick: zufälliges Bild)",
+  "NFT.WildcardImages.DefaultLabel": "Standard-Wildcard-Bild",
+  "NFT.WildcardImages.DefaultHint": "Wird statt eines zufälligen Bildes verwendet, wenn der Token platziert wird. Leer lassen für ein zufälliges Bild.",
+  "NFT.WildcardImages.UpdateFailed": "Das Token-Bild konnte nicht geändert werden. Details in der Konsole (F12)."
 }

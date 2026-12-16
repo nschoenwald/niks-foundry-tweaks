@@ -25,6 +25,26 @@ Regions attached to the removed token, such as an aura, are deleted with it. Pla
 ### Token HUD Size
 Foundry scales the Token HUD with the canvas zoom: its buttons are tied to the size of a grid square on your screen, so they get tiny when you zoom out over a battle map and huge when you zoom in close. This keeps the HUD between a smallest and a largest size instead (default 75% to 125% of its normal size); between the two it still follows the zoom. Each player sets the sizes for themselves under *Smallest HUD Size* and *Largest HUD Size*; set both to 100% for a HUD that never changes size. Foundry's own interface scale setting is applied on top. Also applies to the Tile and Drawing HUDs. The HUD still sits exactly around the token; the hit point and resource fields stay readable on small tokens. Players can turn it off for themselves.
 
+### Wildcard Image Picker
+For tokens whose actor has *Randomize Wildcard Images* turned on in its prototype token and at least two matching images, the Token HUD gets an extra button in its right column. It opens a panel with all of them, like the status effects:
+* **Click an image** to give the token that image. With several tokens of the same actor selected (and the HUD's token among them), all of them change.
+* **Right-click the button** for a random image other than the current one.
+* **Right-click an image** to open it in a popout, which the GM can show to the players.
+
+The panel only loads its images when you open it, and with *Image Thumbnails* on it shows the small cached thumbnails instead of the full-size files, so opening the HUD stays fast even with large token art. Videos only play while you hover them.
+
+**Default image**: with *Randomize Wildcard Images* on, the prototype token's Appearance tab gets a *Default Wildcard Image* field. When set, placing the token uses that image instead of a random one. Tokens you paste or duplicate keep the image they have.
+
+**Size Values in File Names** (default on): a file name can set the token's size. Put the value after an underscore, directly followed by the number:
+* `_width2_`, `_height2_`: size in grid units
+* `_scale1.5_`, or `_scaleX` / `_scaleY` for one direction
+* `_anchor0.5_`, or `_anchorX` / `_anchorY`
+* `_alpha0.8_`: opacity from 0 to 1
+
+For example `ogre_width2_height2_scale1.2_.webp`. The more specific value wins (`_scaleX` before `_scale`). Only the file name counts, not its folders. Switching images only changes the values the new file name carries; values the previous image set and the new one doesn't go back to the prototype token's, and everything else stays as it is (a token you resized by hand, a mirrored token). Values also apply when the token is placed.
+
+Players can turn the button off for themselves. Replaces the module **Token HUD Wildcard** (default images set there keep working): while that is active, this feature stays locked in the dashboard.
+
 ### Movement Action Text
 When a token's movement action changes (Walk, Fly, Swim, Burrow, …), its name floats up from the token, colored and moving in the action's direction (Fly upwards in light blue, Burrow downwards in brown). Only shown for tokens you can see on the scene you're viewing, and only while Foundry's **Scrolling Status Text** setting is on. Players can turn it off for themselves.
 

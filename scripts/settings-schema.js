@@ -436,6 +436,16 @@ export function getSettingsSchema() {
                             parentKey: "clientEnableTokenHudSize"
                         },
                         {
+                            key: "clientEnableWildcardImagePicker",
+                            introduced: "14.46.0",
+                            pairedWith: "enableWildcardImagePicker",
+                            name: "Wildcard Image Picker",
+                            hint: "Shows the Token HUD button to switch between a token's wildcard images (if enabled by the GM).",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnableMovementActionText",
                             introduced: "14.27.0",
                             pairedWith: "enableMovementActionText",
@@ -1032,6 +1042,30 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableWildcardImagePicker",
+                            kind: "workflow",
+                            introduced: "14.46.0",
+                            docs: "wildcard-image-picker",
+                            keywords: ["Token HUD", "wildcard", "random image", "token image", "alternate image", "variant", "token art", "Token HUD Wildcard"],
+                            name: "Wildcard Image Picker",
+                            hint: "Tokens whose actor uses wildcard (random) token images get a Token HUD button that shows all of them to pick from, as small thumbnails. Right-click the button for a random one. The prototype token can set a default image used instead of a random one when the token is placed. Players can turn the button off for themselves.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            unavailableWith: "tokenHudWildcard"
+                        },
+                        {
+                            key: "wildcardParseFileNames",
+                            introduced: "14.46.0",
+                            name: "Size Values in File Names",
+                            hint: "File names can set the token's size: _width2_, _height2_, _scale1.5_ (or _scaleX / _scaleY), _anchor0.5_ (or _anchorX / _anchorY) and _alpha0.8_. Only the values a file name carries are changed; everything else stays as the token is.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            parentKey: "enableWildcardImagePicker",
+                            unavailableWith: "tokenHudWildcard"
                         },
                         {
                             key: "enableMovementActionText",

@@ -2672,6 +2672,57 @@ body.nft-token-hud-size #token-hud .col.middle {
 }
 
 /* ==========================================
+   Wildcard Image Picker (wildcard-image-picker.js)
+   One of the Token HUD's own palettes (core positions it next to the right column and shows it with .active).
+   ========================================== */
+
+#token-hud .palette.nft-wildcard-images {
+    --nft-wildcard-size: 64px;
+    --nft-wildcard-columns: 4;
+    --nft-wildcard-gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(var(--nft-wildcard-columns), var(--nft-wildcard-size));
+    grid-auto-rows: var(--nft-wildcard-size);
+    gap: var(--nft-wildcard-gap);
+    padding: var(--nft-wildcard-gap);
+    max-height: calc(4.5 * (var(--nft-wildcard-size) + var(--nft-wildcard-gap)) + var(--nft-wildcard-gap));
+    overflow: hidden auto;
+}
+
+#token-hud .nft-wildcard-entry {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: var(--cursor-pointer);
+    overflow: hidden;
+}
+
+#token-hud .nft-wildcard-entry:hover {
+    border-color: var(--control-hover-border-color);
+    background: var(--control-hover-bg-color);
+}
+
+#token-hud .nft-wildcard-entry.active {
+    border-color: var(--control-active-border-color);
+    background: var(--control-active-bg-color);
+}
+
+#token-hud .nft-wildcard-entry :is(img, video) {
+    width: 100%;
+    height: 100%;
+    border: none;
+    object-fit: contain;
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+#token-hud .nft-wildcard-entry:is(:hover, .active) :is(img, video) {
+    opacity: 1;
+}
+
+/* ==========================================
    Unread Marks on Sidebar Tabs (unread-tab-marks.js)
    Core's notification pip follows the tab button and only shows while core's three-second timer runs.
    ========================================== */
