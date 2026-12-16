@@ -26,12 +26,12 @@
  *     chosen image (default or random) apply on placement, unless the caller passed that value itself.
  *   - Media types from core (`ImageHelper.hasImageExtension`, `VideoHelper.hasVideoExtension`).
  *
- * Settings: `enableWildcardImagePicker` (world) + `clientEnableWildcardImagePicker` for the HUD button; the default
- * image and size values on placement follow the world setting only. `wildcardParseFileNames` (world).
+ * Setting: `enableWildcardImagePicker` (world) only. File names are always read for size values.
  *
  * @introduced v14.46.0
+ * @updated v14.46.1 (no player opt-out and no switch for size values in file names)
  */
-import { MODULE_ID, debug, getSetting, isFeatureActive } from "../../context.js";
+import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { getUnavailableWith } from "../../settings-registry.js";
 import { patchMethod } from "../../utils/patch-helper.js";
 import { createThumbnailObserver, isThumbnailsActive } from "../ui-visuals/file-picker-thumbnails.js";
@@ -65,14 +65,9 @@ const _hudImages = new WeakMap();
 const _observers = new WeakMap();
 
 /** Whether the feature's world setting is on and Token HUD Wildcard isn't active. */
-function isWorldActive() {
+function isActive() {
     if (getUnavailableWith("tokenHudWildcard")?.isActive()) return false;
     return Boolean(getSetting("enableWildcardImagePicker"));
-}
-
-/** Whether this user gets the HUD button. */
-function isHudActive() {
-    return isWorldActive() && isFeatureActive("enableWildcardImagePicker", "clientEnableWildcardImagePicker");
 }
 
 /* -------------------------------------------- */
@@ -100,7 +95,6 @@ function fileName(path) {
  */
 export function parseFileNameValues(path) {
     const values = {};
-    if (!getSetting("wildcardParseFileNames")) return values;
     const name = fileName(path);
     if (!name.includes("_")) return values;
     for (const { field, tags } of FILE_NAME_FIELDS) {
@@ -185,7 +179,7 @@ async function tokenImages(tokenDoc) {
 async function wrapPrepareContext(wrapped, ...args) {
     const context = await wrapped(...args);
     _hudImages.delete(this);
-    if (isHudActive()) {
+    if (isActive()) {
         try {
             _hudImages.set(this, await tokenImages(this.document));
         } catch (err) {
@@ -204,7 +198,7 @@ function onRenderTokenHUD(app, element) {
     _observers.get(app)?.disconnect();
     _observers.delete(app);
     const images = _hudImages.get(app);
-    if (!images?.length || !isHudActive()) return;
+    if (!images?.length || !isActive()) return;
     const column = element.querySelector(".col.right");
     if (!column) return;
 
@@ -364,7 +358,7 @@ function defaultImage(prototype) {
  * @this {Actor}
  */
 async function wrapGetTokenDocument(wrapped, data = {}, ...args) {
-    const random = this.prototypeToken?.randomImg && !data?.texture?.src && isWorldActive();
+    const random = this.prototypeToken?.randomImg && !data?.texture?.src && isActive();
     if (!random) return wrapped(data, ...args);
 
     const fallback = defaultImage(this.prototypeToken);
@@ -395,7 +389,7 @@ async function wrapGetTokenDocument(wrapped, data = {}, ...args) {
  * @param {HTMLElement} element
  */
 function onRenderPrototypeTokenConfig(app, element) {
-    if (!isWorldActive()) return;
+    if (!isActive()) return;
     const source = app.token?._source;
     if (!source?.randomImg) return;
     const randomGroup = element.querySelector('[name="randomImg"]')?.closest(".form-group");

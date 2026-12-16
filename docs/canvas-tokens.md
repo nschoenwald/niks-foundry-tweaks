@@ -35,7 +35,7 @@ The panel only loads its images when you open it, and with *Image Thumbnails* on
 
 **Default image**: with *Randomize Wildcard Images* on, the prototype token's Appearance tab gets a *Default Wildcard Image* field. When set, placing the token uses that image instead of a random one. Tokens you paste or duplicate keep the image they have.
 
-**Size Values in File Names** (default on): a file name can set the token's size. Put the value after an underscore, directly followed by the number:
+**Size values in file names**: a file name can set the token's size. Put the value after an underscore, directly followed by the number:
 * `_width2_`, `_height2_`: size in grid units
 * `_scale1.5_`, or `_scaleX` / `_scaleY` for one direction
 * `_anchor0.5_`, or `_anchorX` / `_anchorY`
@@ -43,7 +43,7 @@ The panel only loads its images when you open it, and with *Image Thumbnails* on
 
 For example `ogre_width2_height2_scale1.2_.webp`. The more specific value wins (`_scaleX` before `_scale`). Only the file name counts, not its folders. Switching images only changes the values the new file name carries; values the previous image set and the new one doesn't go back to the prototype token's, and everything else stays as it is (a token you resized by hand, a mirrored token). Values also apply when the token is placed.
 
-Players can turn the button off for themselves. Replaces the module **Token HUD Wildcard** (default images set there keep working): while that is active, this feature stays locked in the dashboard.
+Replaces the module **Token HUD Wildcard** (default images set there keep working): while that is active, this feature stays locked in the dashboard.
 
 ### Movement Action Text
 When a token's movement action changes (Walk, Fly, Swim, Burrow, …), its name floats up from the token, colored and moving in the action's direction (Fly upwards in light blue, Burrow downwards in brown). Only shown for tokens you can see on the scene you're viewing, and only while Foundry's **Scrolling Status Text** setting is on. Players can turn it off for themselves.

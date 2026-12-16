@@ -68,7 +68,6 @@ export const SETTING_HANDLERS = Object.freeze({
     clientEnableTokenHudSize: () => refreshTokenHudSize(),
     tokenHudSizeMin: () => refreshTokenHudSize(),
     tokenHudSizeMax: () => refreshTokenHudSize(),
-    clientEnableWildcardImagePicker: () => refreshWildcardImagePicker(),
     clientEnableTypingIndicator: () => updateTypingIndicator(),
     clientReadableTextSize: () => updateReadableTextSize(),
     clientReadableTextSizeChat: () => updateReadableTextSize(),

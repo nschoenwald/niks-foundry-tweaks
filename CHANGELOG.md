@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.46.1] - 2026-12-16
+### Changed
+- **Wildcard Image Picker**: The button is always shown while the GM has the feature on (no personal setting anymore), and file names are always read for size values (no separate setting anymore).
+
 ## [14.46.0] - 2026-12-16
 ### Added
 - **Wildcard Image Picker**: Tokens with random wildcard images get a Token HUD button that shows all their images to pick from. Click one to switch, right-click the button for a random one, right-click an image to show it in a popout. With several tokens of the same actor selected, all of them change. The images load only when you open the panel, as small thumbnails, so the HUD stays fast with large token art. The prototype token can set a default image used instead of a random one when the token is placed. File names can set the token's size (`_scale1.5_`, `_width2_` …); a token you resized or mirrored by hand keeps that. Players can turn the button off for themselves.
