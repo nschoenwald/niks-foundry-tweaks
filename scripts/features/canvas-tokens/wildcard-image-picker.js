@@ -2,7 +2,8 @@
  * Feature: Wildcard Image Picker
  * Description: A Token HUD button for tokens whose actor uses wildcard (random) token images. It opens a palette with
  *              every image to pick from; right-click on the button picks a random one, right-click on an image shows
- *              it in a popout. The prototype token gets a default image used instead of a random one when the token is
+ *              it in a popout. With more than a few images, a filter field above them narrows them by file name.
+ *              The prototype token gets a default image used instead of a random one when the token is
  *              placed. File names can carry size values (`_scale1.5_`, `_height2_` …).
  *
  * Written from scratch after the module Token HUD Wildcard (mhilbrunner/token-hud-wildcard, originally by
@@ -25,11 +26,16 @@
  *     would make. Pasted, duplicated and scripted tokens with an image of their own keep it. Size values of the
  *     chosen image (default or random) apply on placement, unless the caller passed that value itself.
  *   - Media types from core (`ImageHelper.hasImageExtension`, `VideoHelper.hasVideoExtension`).
+ *   - Filter field (from FILTER_MIN images): every word of the query has to appear in the file name (case and
+ *     diacritics ignored; `_`, `-`, `.` count as spaces). Enter applies the first match, Escape clears the field, then
+ *     returns focus to the canvas. Not focused when the palette opens: core gives focus back to the canvas so keyboard
+ *     movement keeps working. The query survives HUD re-renders for the same token and is dropped when the HUD closes.
  *
  * Setting: `enableWildcardImagePicker` (world) only. File names are always read for size values.
  *
  * @introduced v14.46.0
  * @updated v14.46.1 (no player opt-out and no switch for size values in file names)
+ * @updated v14.47.0 (filter field)
  */
 import { MODULE_ID, debug, getSetting } from "../../context.js";
 import { getUnavailableWith } from "../../settings-registry.js";
@@ -40,6 +46,8 @@ const PALETTE = "nftWildcard";
 const DEFAULT_FLAG = "wildcardDefault";
 /** Flag of the module Token HUD Wildcard, read when ours isn't set. */
 const LEGACY_FLAG = "flags.token-hud-wildcard.default";
+/** Fewest images that get a filter field (more than two rows of the palette). */
+const FILTER_MIN = 9;
 
 /**
  * Token fields a file name can set, each with its tags, most specific first (`_scaleX2` beats `_scale1.5`).
@@ -63,6 +71,11 @@ const TAG_PATTERNS = new Map(["width", "height", "alpha", "scaleX", "scaleY", "s
 const _hudImages = new WeakMap();
 /** @type {WeakMap<foundry.applications.hud.TokenHUD, {disconnect: Function}>} The palette's thumbnail observer. */
 const _observers = new WeakMap();
+/**
+ * @type {WeakMap<foundry.applications.hud.TokenHUD, {tokenId: string, query: string, refocus: boolean}>}
+ * The filter of the HUD's palette, kept across re-renders for the same token.
+ */
+const _filters = new WeakMap();
 
 /** Whether the feature's world setting is on and Token HUD Wildcard isn't active. */
 function isActive() {
@@ -214,16 +227,27 @@ function onRenderTokenHUD(app, element) {
     const palette = document.createElement("div");
     palette.className = "palette nft-wildcard-images";
     palette.dataset.palette = PALETTE;
+    const grid = document.createElement("div");
+    grid.className = "nft-wildcard-grid";
+    if (images.length >= FILTER_MIN) palette.append(createFilter(app, grid, images.length));
+    palette.append(grid);
     column.append(button, palette);
 
     // Filled on the first click (this listener runs before core's delegated togglePalette), or now if it stays open
-    button.addEventListener("click", () => fillPalette(app, palette, images));
+    button.addEventListener("click", () => fillPalette(app, grid, images));
     button.addEventListener("contextmenu", event => {
         event.preventDefault();
         event.stopPropagation();
         pickRandom(app, images);
     });
-    if (app.activePalette === PALETTE) fillPalette(app, palette, images);
+    if (app.activePalette === PALETTE) {
+        fillPalette(app, grid, images);
+        const state = _filters.get(app);
+        if (state?.refocus) {
+            state.refocus = false;
+            palette.querySelector(".nft-wildcard-filter input")?.focus();
+        }
+    }
 
     palette.addEventListener("click", event => {
         const entry = event.target.closest(".nft-wildcard-entry");
@@ -246,13 +270,95 @@ function onRenderTokenHUD(app, element) {
 }
 
 /**
+ * Lowercase words without diacritics; `_`, `-` and `.` separate words like spaces.
+ * @param {string} text
+ * @returns {string[]}
+ */
+function searchWords(text) {
+    return String(text ?? "").stripDiacritics().toLowerCase().split(/[\s_.-]+/).filter(Boolean);
+}
+
+/**
+ * The filter field above the images. Its query is restored if the HUD re-renders for the same token.
+ * @param {foundry.applications.hud.TokenHUD} app
+ * @param {HTMLElement} grid
+ * @param {number} count
+ * @returns {HTMLElement}
+ */
+function createFilter(app, grid, count) {
+    const tokenId = app.document.id;
+    let state = _filters.get(app);
+    if (state?.tokenId !== tokenId) {
+        state = { tokenId, query: "", refocus: false };
+        _filters.set(app, state);
+    }
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "nft-wildcard-filter";
+    const icon = document.createElement("i");
+    icon.className = "fa-solid fa-magnifying-glass";
+    icon.inert = true;
+    const input = document.createElement("input");
+    input.type = "search";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.value = state.query;
+    input.placeholder = game.i18n.format("NFT.WildcardImages.Filter", { count });
+    input.ariaLabel = input.placeholder;
+    wrapper.append(icon, input);
+
+    const apply = () => {
+        state.query = input.value;
+        applyFilter(grid, input.value);
+    };
+    input.addEventListener("input", apply);
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+            const first = grid.querySelector(".nft-wildcard-entry:not(.hidden)");
+            if (!first) return;
+            // The update re-renders the HUD: focus the new field again
+            state.refocus = first.dataset.src !== app.document.texture.src;
+            applyImage(app, first.dataset.src);
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            if (input.value) {
+                input.value = "";
+                apply();
+            } else canvas.app.view.focus();
+        }
+    });
+    grid.dataset.empty = game.i18n.localize("NFT.WildcardImages.NoMatch");
+    return wrapper;
+}
+
+/**
+ * Show only the entries whose file name contains every word of the query.
+ * @param {HTMLElement} grid
+ * @param {string} query
+ */
+function applyFilter(grid, query) {
+    const words = searchWords(query);
+    let shown = 0;
+    for (const entry of grid.querySelectorAll(".nft-wildcard-entry")) {
+        const name = entry.dataset.search ?? "";
+        const match = words.every(word => name.includes(word));
+        entry.classList.toggle("hidden", !match);
+        if (match) shown++;
+    }
+    grid.classList.toggle("nft-wildcard-empty", !shown && grid.childElementCount > 0);
+}
+
+/**
  * Fill the palette once: thumbnails for images, videos that load their metadata only and play while hovered.
  * @param {foundry.applications.hud.TokenHUD} app
- * @param {HTMLElement} palette
+ * @param {HTMLElement} grid
  * @param {string[]} images
  */
-function fillPalette(app, palette, images) {
-    if (palette.childElementCount) return;
+function fillPalette(app, grid, images) {
+    if (grid.querySelector(".nft-wildcard-entry")) return;
     const current = app.document.texture.src;
     const thumbnails = isThumbnailsActive();
     const pending = [];
@@ -262,6 +368,7 @@ function fillPalette(app, palette, images) {
         entry.classList.toggle("active", src === current);
         entry.dataset.src = src;
         entry.dataset.tooltipText = fileName(src);
+        entry.dataset.search = searchWords(fileName(src)).join(" ");
 
         if (mediaType(src) === "video") {
             const video = document.createElement("video");
@@ -279,11 +386,14 @@ function fillPalette(app, palette, images) {
             pending.push([img, src]);
             entry.append(img);
         }
-        palette.append(entry);
+        grid.append(entry);
     }
+    // A query restored after a re-render
+    const state = _filters.get(app);
+    if (grid.dataset.empty && (state?.tokenId === app.document.id) && state.query) applyFilter(grid, state.query);
 
     if (thumbnails) {
-        const observer = createThumbnailObserver({ root: palette, rootMargin: "200px 0px" });
+        const observer = createThumbnailObserver({ root: grid, rootMargin: "200px 0px" });
         observer.observe(pending.map(([img]) => img));
         _observers.set(app, observer);
     }
@@ -432,6 +542,7 @@ export function initWildcardImagePicker() {
     Hooks.on("closeTokenHUD", app => {
         _observers.get(app)?.disconnect();
         _observers.delete(app);
+        _filters.delete(app);
     });
     Hooks.on("renderPrototypeTokenConfig", onRenderPrototypeTokenConfig);
 }

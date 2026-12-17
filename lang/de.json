@@ -143,5 +143,7 @@
   "NFT.WildcardImages.Button": "Wildcard-Bilder (Rechtsklick: zufälliges Bild)",
   "NFT.WildcardImages.DefaultLabel": "Standard-Wildcard-Bild",
   "NFT.WildcardImages.DefaultHint": "Wird statt eines zufälligen Bildes verwendet, wenn der Token platziert wird. Leer lassen für ein zufälliges Bild.",
+  "NFT.WildcardImages.Filter": "{count} Bilder filtern",
+  "NFT.WildcardImages.NoMatch": "Keine passenden Bilder",
   "NFT.WildcardImages.UpdateFailed": "Das Token-Bild konnte nicht geändert werden. Details in der Konsole (F12)."
 }

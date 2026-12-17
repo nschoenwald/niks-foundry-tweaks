@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.47.0] - 2026-12-17
+### Added
+- **Wildcard Image Picker**: Actors with nine or more wildcard images get a filter field above the images. Type part of a file name to narrow them down (several words narrow further), press Enter to pick the first match, Escape to clear the field. The filter stays while you switch between images of the same token.
+
 ## [14.46.1] - 2026-12-16
 ### Changed
 - **Wildcard Image Picker**: The button is always shown while the GM has the feature on (no personal setting anymore), and file names are always read for size values (no separate setting anymore).

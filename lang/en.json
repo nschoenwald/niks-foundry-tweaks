@@ -143,5 +143,7 @@
   "NFT.WildcardImages.Button": "Wildcard Images (right-click: random image)",
   "NFT.WildcardImages.DefaultLabel": "Default Wildcard Image",
   "NFT.WildcardImages.DefaultHint": "Used instead of a random image when the token is placed. Leave empty for a random image.",
+  "NFT.WildcardImages.Filter": "Filter {count} images",
+  "NFT.WildcardImages.NoMatch": "No matching images",
   "NFT.WildcardImages.UpdateFailed": "The token image couldn't be changed. See the console (F12) for details."
 }

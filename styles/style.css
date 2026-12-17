@@ -2680,6 +2680,45 @@ body.nft-token-hud-size #token-hud .col.middle {
     --nft-wildcard-size: 64px;
     --nft-wildcard-columns: 4;
     --nft-wildcard-gap: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The filter stays above the scrolling images */
+#token-hud .nft-wildcard-filter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: var(--nft-wildcard-gap) var(--nft-wildcard-gap) 0;
+    padding: 0 6px;
+    border: 1px solid var(--control-border-color);
+    border-radius: 4px;
+    color: var(--control-icon-color);
+}
+
+#token-hud .nft-wildcard-filter:focus-within {
+    border-color: var(--control-active-border-color);
+}
+
+#token-hud .nft-wildcard-filter i {
+    font-size: var(--font-size-12);
+    opacity: 0.7;
+}
+
+#token-hud .nft-wildcard-filter input {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    padding: 0;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: none;
+    color: inherit;
+    font-size: var(--font-size-13);
+}
+
+#token-hud .nft-wildcard-grid {
     display: grid;
     grid-template-columns: repeat(var(--nft-wildcard-columns), var(--nft-wildcard-size));
     grid-auto-rows: var(--nft-wildcard-size);
@@ -2687,6 +2726,16 @@ body.nft-token-hud-size #token-hud .col.middle {
     padding: var(--nft-wildcard-gap);
     max-height: calc(4.5 * (var(--nft-wildcard-size) + var(--nft-wildcard-gap)) + var(--nft-wildcard-gap));
     overflow: hidden auto;
+}
+
+#token-hud .nft-wildcard-grid.nft-wildcard-empty::after {
+    content: attr(data-empty);
+    grid-column: 1 / -1;
+    align-self: center;
+    text-align: center;
+    color: var(--control-icon-color);
+    font-size: var(--font-size-13);
+    opacity: 0.7;
 }
 
 #token-hud .nft-wildcard-entry {

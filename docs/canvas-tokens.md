@@ -30,6 +30,7 @@ For tokens whose actor has *Randomize Wildcard Images* turned on in its prototyp
 * **Click an image** to give the token that image. With several tokens of the same actor selected (and the HUD's token among them), all of them change.
 * **Right-click the button** for a random image other than the current one.
 * **Right-click an image** to open it in a popout, which the GM can show to the players.
+* **Filter** (with nine or more images): type part of a file name to narrow the images down. Several words all have to match, in any order; case and accents don't matter, and `_`, `-` and `.` count as spaces, so `red dragon` finds `Red_Dragon_03.webp`. Enter picks the first match, Escape clears the field (press it again to go back to the map). The filter stays while you switch between images of the same token.
 
 The panel only loads its images when you open it, and with *Image Thumbnails* on it shows the small cached thumbnails instead of the full-size files, so opening the HUD stays fast even with large token art. Videos only play while you hover them.
 
