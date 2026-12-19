@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.47.1] - 2026-12-19
+### Fixed
+- **Colors from Image**: With Carolingian UI active, the color squares show their colors again instead of all being gray.
+
 ## [14.47.0] - 2026-12-17
 ### Added
 - **Wildcard Image Picker**: Actors with nine or more wildcard images get a filter field above the images. Type part of a file name to narrow them down (several words narrow further), press Enter to pick the first match, Escape to clear the field. The filter stays while you switch between images of the same token.

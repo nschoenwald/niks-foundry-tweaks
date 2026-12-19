@@ -8,6 +8,7 @@
  * image's outer edge, which blends the map into the canvas around it.
  *
  * @introduced v14.41.0
+ * @updated v14.47.1 (swatches show their color with Carolingian UI)
  */
 import { MODULE_ID, getSetting } from "../../context.js";
 import { getUnavailableWith } from "../../settings-registry.js";
