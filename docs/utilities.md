@@ -21,7 +21,8 @@ Makes the 3D dice of [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice
 * Dice lying still are no longer redrawn with every frame, only when something changes. This matters most with persistent dice on the table. Glowing outlines, animated dice and special effects keep running.
 * Each drawn frame costs less: smaller image buffers, and shadows are only redrawn when a die moves.
 * The physics simulation pauses once all dice on the table have come to rest.
-* Shorter stutter the first time a new dice design appears.
+* The first roll no longer stutters. The dice of everyone connected are prepared in the background: after loading, after resizing the window, and when someone connects or changes their dice. The game can pause briefly (well under a second) while this happens right after loading. It takes more graphics memory, so with many different designs only part of the other users' dice are prepared; your own always are.
+* Shorter stutter when a design appears that wasn't prepared, such as colors by damage type, or dice from the dice editor that were changed since loading.
 
 **Fixes**
 * An error during a roll no longer blocks all later rolls and their chat messages.

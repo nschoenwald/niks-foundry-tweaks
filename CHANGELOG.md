@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.49.0] - 2026-12-20
+### Added
+- **Dice So Nice Fixes & Performance Improvements**: The first roll no longer stutters. The dice of everyone connected are now prepared in the background after loading, after resizing the window, and when someone connects or changes their dice. The game can pause briefly right after loading while this happens.
+
 ## [14.48.0] - 2026-12-20
 ### Added
 - **Dice So Nice Fixes & Performance Improvements**: Makes the 3D dice of Dice So Nice lighter on the graphics card and the processor, most of all while dice lie still on the table, and fixes several of its bugs. The dice look the same. One setting turns everything on or off (on by default, needs a reload).

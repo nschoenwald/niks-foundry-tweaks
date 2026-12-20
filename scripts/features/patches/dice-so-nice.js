@@ -4,9 +4,11 @@
  * persistent dice or play the wrong sounds. One setting for everything (`enableDiceSoNiceFixes`, reload to apply).
  *
  * @introduced v14.48.0
+ * @updated v14.49.0 (dice are prepared before their first roll)
  */
 import { MODULE_ID, debug, isFeatureActive, log } from "../../context.js";
 import { heightToNormalCanvas } from "./dice-so-nice-normal-map.js";
+import { preloadDice, watchDiceChanges } from "./dice-so-nice-preload.js";
 
 /**
  * How it hooks in
@@ -855,10 +857,9 @@ function patchResize(Dice3D) {
         // Calls the old board still makes would never return without their worker
         if (oldWorker) setTimeout(() => oldWorker.terminate(), OLD_WORKER_TIME);
         oldRenderer?.forceContextLoss();
-        if (snapshot.positions.size) {
-            restorePersistentDice(this, snapshot)
-                .catch(err => console.error(`${MODULE_ID} | Could not restore persistent dice after a resize:`, err));
-        }
+        // Restoring them also prepares all dice for the new board (see patchPreloading)
+        const restored = restorePersistentDice(this, snapshot);
+        restored.catch(err => console.error(`${MODULE_ID} | Could not restore persistent dice after a resize:`, err));
         return result;
     });
 }
@@ -893,6 +894,27 @@ function patchEditorListeners(DiceScene) {
         for (const args of canvas?.[WRAPPED]?.splice(0) ?? []) canvas.removeEventListener(...args);
         return wrapped();
     });
+}
+
+/* -------------------------------------------- */
+/*  Preloading                                  */
+/* -------------------------------------------- */
+
+/**
+ * Prepare everyone's dice when DSN has finished starting. Restoring persistent dice is its last step, also after a
+ * resize; images and fonts are loaded by then.
+ * @param {object} PersistentDice   Prototype.
+ * @param {object} dice3d
+ */
+function patchPreloading(PersistentDice, dice3d) {
+    wrap(PersistentDice, "restoreAll", async wrapped => {
+        try {
+            return await wrapped();
+        } finally {
+            preloadDice(dice3d, { withLibraryDice: true });
+        }
+    });
+    watchDiceChanges();
 }
 
 /* -------------------------------------------- */
@@ -958,6 +980,7 @@ export function initDiceSoNiceFixes() {
         const Dice3D = classOf(dice3d);
         attempt("hide timer", () => patchHideTimer(Dice3D));
         attempt("window resize", () => patchResize(Dice3D));
+        attempt("preloading", () => patchPreloading(classOf(dice3d.persistent), dice3d));
         attempt("dice box", () => wrap(Dice3D, "_buildDiceBox", function(wrapped) {
             const result = wrapped();
             attempt("dice box contents", () => patchDiceBox(this));
