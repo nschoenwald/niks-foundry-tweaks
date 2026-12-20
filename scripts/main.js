@@ -10,6 +10,7 @@
  * @updated v14.29.0 (settings registered from the schema; socket router; migration runs last in `ready`)
  * @updated v14.30.1 (docs links open the docs site)
  * @updated v14.41.0 (features that replace Monk's Little Details and Monk's Combat Details)
+ * @updated v14.48.0 (Dice So Nice patch)
  */
 
 // Interface
@@ -79,6 +80,7 @@ import { initFixFilePickerCurrentFile } from "./features/patches/fix-file-picker
 import { initFixRegionEffectDeletedToken } from "./features/patches/fix-region-effect-deleted-token.js";
 import { initFixUnlinkedTokenDelta } from "./features/patches/fix-unlinked-token-delta.js";
 import { initFixTurnMarkerLayering } from "./features/patches/fix-turn-marker-layering.js";
+import { initDiceSoNiceFixes } from "./features/patches/dice-so-nice.js";
 
 // Dashboard, API, migration
 import { MODULE_ID, log } from "./context.js";
@@ -269,6 +271,7 @@ Hooks.once("setup", () => {
     initFixRegionEffectDeletedToken();
     initFixUnlinkedTokenDelta();
     initFixTurnMarkerLayering();
+    initDiceSoNiceFixes();
 });
 
 Hooks.once("ready", async () => {

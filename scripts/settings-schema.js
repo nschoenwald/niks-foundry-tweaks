@@ -9,6 +9,7 @@
  * `requiresModule`, `condition`, `list`, `statusPicker`, `choicePicker` (see `settings-choice-picker.js`).
  *
  * @introduced v14.0.0
+ * @updated v14.48.0 (Dice So Nice Fixes & Performance Improvements)
  * @updated v14.41.0 (Combat section in Personal Preferences)
  * @updated v14.30.0 (every feature has a `kind`; Fixes section; speaker modes name their `offValue`)
  */
@@ -1456,6 +1457,20 @@ export function getSettingsSchema() {
                             type: "Boolean",
                             default: true,
                             scope: "world"
+                        },
+                        {
+                            key: "enableDiceSoNiceFixes",
+                            kind: "fix",
+                            introduced: "14.48.0",
+                            docs: "dice-so-nice-fixes--performance-improvements",
+                            keywords: ["dice so nice", "dsn", "3d dice", "persistent dice", "performance", "fps", "lag", "gpu"],
+                            name: "Dice So Nice Fixes & Performance Improvements",
+                            hint: "Makes the 3D dice of Dice So Nice much lighter on the graphics card and the processor, most of all while dice lie still, and fixes several of its bugs: rolls that stop showing after an error, persistent dice that vanish when the window is resized, dice on the table moving too fast, and wrong collision sounds. Made for Dice So Nice 6.4.6 and later 6.4 versions.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world",
+                            requiresReload: true,
+                            requiresModule: "dice-so-nice"
                         }
                     ]
                 },

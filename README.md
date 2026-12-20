@@ -87,6 +87,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Auto-Unpause When Logging In](https://nschoenwald.github.io/tweaks/utilities/#auto-unpause-when-logging-in)** | Utilities & Fixes | ❌ Disabled | Yes (GM) |
 | **[Delayed Disconnect Warning](https://nschoenwald.github.io/tweaks/utilities/#delayed-disconnect-warning)** | Utilities & Fixes | ✅ Enabled | No |
 | **[Sync Check](https://nschoenwald.github.io/tweaks/utilities/#sync-check)** | Utilities & Fixes | ✅ Enabled | No |
+| **[Dice So Nice Fixes & Performance Improvements](https://nschoenwald.github.io/tweaks/utilities/#dice-so-nice-fixes--performance-improvements)** | Utilities & Fixes | ✅ Enabled | No |
 | **[Debug Mode](https://nschoenwald.github.io/tweaks/utilities/#debug-mode)** | Utilities & Fixes | ❌ Disabled | No |
 
 ---

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.48.0] - 2026-12-20
+### Added
+- **Dice So Nice Fixes & Performance Improvements**: Makes the 3D dice of Dice So Nice lighter on the graphics card and the processor, most of all while dice lie still on the table, and fixes several of its bugs. The dice look the same. One setting turns everything on or off (on by default, needs a reload).
+  - Dice lying still are no longer redrawn all the time, moving dice cost less to draw, and the physics pauses once all dice rest.
+  - An error during a roll no longer blocks all later rolls and their chat messages.
+  - Persistent dice no longer disappear when the window is resized.
+  - Dice dragged or thrown around on the table move at the right speed on every monitor and make the right sounds.
+  - Missing images or 3D models of a dice set no longer stop dice from loading.
+
+It is made for Dice So Nice 6.4.6 and later 6.4 versions, and stays off with any other version.
+
 ## [14.47.1] - 2026-12-19
 ### Fixed
 - **Colors from Image**: With Carolingian UI active, the color squares show their colors again instead of all being gray.

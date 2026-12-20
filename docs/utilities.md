@@ -14,6 +14,27 @@ Players also get **Sync Now**, which applies the missed changes to actors, their
 
 Not checked yet: effects stored on items, changes to a token other than its items and effects (such as position or an unlinked token's HP), other scenes, and other document types such as journals or combats.
 
+### Dice So Nice Fixes & Performance Improvements
+Makes the 3D dice of [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice) lighter on the graphics card and the processor, and fixes several of its bugs. The dice look the same. One setting covers everything, for all users; changing it needs a reload. It does nothing while Dice So Nice isn't active.
+
+**Performance**
+* Dice lying still are no longer redrawn with every frame, only when something changes. This matters most with persistent dice on the table. Glowing outlines, animated dice and special effects keep running.
+* Each drawn frame costs less: smaller image buffers, and shadows are only redrawn when a die moves.
+* The physics simulation pauses once all dice on the table have come to rest.
+* Shorter stutter the first time a new dice design appears.
+
+**Fixes**
+* An error during a roll no longer blocks all later rolls and their chat messages.
+* Persistent dice stay on the table, where they were, when the window is resized.
+* Dice you drag or throw around on the table move at the right speed on every monitor. They were too fast, more so at high refresh rates.
+* Dice you drag around make the sound of their material, and coins sound like coins.
+* Fading out one persistent die no longer fades others with the same look.
+* A missing image or 3D model of a dice set no longer stops dice from loading. Affected dice show plain numbers.
+* Dice of a new roll are no longer hidden too early by the timer of an earlier one.
+* Changing the shadow quality works without a reload.
+
+Made for Dice So Nice 6.4.6 and later 6.4 versions. With any other version it stays off, so an update of Dice So Nice can't clash with it.
+
 ## GM Convenience
 
 ### Auto-Unpause When Logging In

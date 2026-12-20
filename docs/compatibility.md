@@ -2,6 +2,7 @@
 * **Carolingian UI**: Automatic color theme adoption for the dashboard and canvas banners, and top navigation clearance. Its ownership switch on journal pages stays next to the Ownership Markers.
 * **Automated Animations**: Ghost token preview (Dynamic Token Rings included) for teleport presets.
 * **Boss Loot FX (BLFX)**: The same teleport banner and ghost preview replace BLFX's destination crosshair. Optional opacity for all BLFX animations.
+* **Dice So Nice**: Dice So Nice Fixes & Performance Improvements makes its 3D dice faster and fixes several of its bugs. Applies to Dice So Nice 6.4.6 and later 6.4 versions.
 * **Sequencer**: Templates fade while a Sequencer animation plays on them.
 * **RPG Damage Numbers**: Hide NPC Damage & Healing Numbers also hides its numbers on NPC tokens for players.
 * **Multi Token Status**: Multi-Token Status & Movement and Movement Action Text are based on it (MIT license, by Alan Davies) and do the same job, so they are locked in the dashboard while it is active.
