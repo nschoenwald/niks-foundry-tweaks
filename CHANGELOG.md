@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.50.0] - 2026-12-22
+### Changed
+- **Dice So Nice Fixes & Performance Improvements**: Dice that appear for the first time are now prepared before the throw starts moving. Before, the animation started first, froze and then skipped ahead. A throw with new dice may start a moment later and then runs smoothly.
+- **Dice So Nice Fixes & Performance Improvements**: Which dice are prepared in the background now follows the *Performance Mode* in Foundry's settings: none on Low, your own on Medium, everyone's on High and Maximum.
+
+### Fixed
+- **Dice So Nice Fixes & Performance Improvements**: Resizing the window could fail with an error after the shadow quality was changed, and the dice then no longer fit the window.
+- **Dice So Nice Fixes & Performance Improvements**: After dice settings were changed often, other users' dice were no longer prepared although there was enough graphics memory.
+
 ## [14.49.0] - 2026-12-20
 ### Added
 - **Dice So Nice Fixes & Performance Improvements**: The first roll no longer stutters. The dice of everyone connected are now prepared in the background after loading, after resizing the window, and when someone connects or changes their dice. The game can pause briefly right after loading while this happens.

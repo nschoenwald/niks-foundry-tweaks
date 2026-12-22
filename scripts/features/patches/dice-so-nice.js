@@ -5,10 +5,12 @@
  *
  * @introduced v14.48.0
  * @updated v14.49.0 (dice are prepared before their first roll)
+ * @updated v14.50.0 (a throw starts only once its dice are ready; a missing shadow map no longer breaks the board:
+ *   that fix was skipped because another one wraps the same method)
  */
 import { MODULE_ID, debug, isFeatureActive, log } from "../../context.js";
 import { heightToNormalCanvas } from "./dice-so-nice-normal-map.js";
-import { preloadDice, watchDiceChanges } from "./dice-so-nice-preload.js";
+import { preloadDice, prepareThrow, watchDiceChanges } from "./dice-so-nice-preload.js";
 
 /**
  * How it hooks in
@@ -61,8 +63,11 @@ const WRAPPED = Symbol(`${MODULE_ID}.diceSoNice`);
 /*  Helpers                                     */
 /* -------------------------------------------- */
 
+/** The fix being applied by `attempt()`. */
+let currentFix = "";
+
 /**
- * Wrap a method once.
+ * Wrap a method once per fix. Several fixes can wrap the same method; the last one runs first.
  * @param {object} target     Prototype or object that has (or inherits) the method.
  * @param {string} name
  * @param {(wrapped: Function, ...args: any[]) => any} fn   Called with the bound original and the arguments.
@@ -70,11 +75,12 @@ const WRAPPED = Symbol(`${MODULE_ID}.diceSoNice`);
 function wrap(target, name, fn) {
     const original = target?.[name];
     if (typeof original !== "function") throw new Error(`"${name}" not found`);
-    if (original[WRAPPED]) return;
+    const fixes = original[WRAPPED] ?? [];
+    if (fixes.includes(currentFix)) return;
     const wrapper = function(...args) {
         return fn.call(this, (...inner) => original.apply(this, inner), ...args);
     };
-    wrapper[WRAPPED] = true;
+    wrapper[WRAPPED] = [...fixes, currentFix];
     target[name] = wrapper;
 }
 
@@ -84,11 +90,15 @@ function wrap(target, name, fn) {
  * @param {() => void} fn
  */
 function attempt(label, fn) {
+    const outerFix = currentFix;
+    currentFix = label;
     try {
         fn();
         debug(`Dice So Nice fixes | ${label} applied`);
     } catch (err) {
         console.warn(`${MODULE_ID} | Dice So Nice fix "${label}" skipped:`, err);
+    } finally {
+        currentFix = outerFix;
     }
 }
 
@@ -305,8 +315,13 @@ function patchSceneRendering(DiceScene) {
     // It disposes the shadow map unconditionally, which can be missing after a shadow quality change
     wrap(DiceScene, "clearScene", function(wrapped) {
         const shadow = this.light?.shadow;
-        if (shadow && !shadow.map) shadow.map = { dispose() {} };
-        return wrapped();
+        if (!shadow || shadow.map) return wrapped();
+        shadow.map = { dispose() {} };
+        try {
+            return wrapped();
+        } finally {
+            shadow.map = null;
+        }
     });
 }
 
@@ -554,6 +569,26 @@ function patchThrowRecovery(DiceBox) {
             }
             throw err;
         }
+    });
+}
+
+/**
+ * First throw of a die: DSN started the throw's clock and only then compiled the die's shaders and uploaded its
+ * textures, so the picture froze and the dice jumped ahead. The engine's part of the start ends right before the clock
+ * starts (`DiceBox#startUnifiedBatch`), so the dice are prepared there.
+ * @param {object} dice3d
+ */
+function patchThrowStart(dice3d) {
+    wrap(classOf(dice3d.box.throwEngine), "startUnifiedBatch", async function(wrapped, ...args) {
+        const result = await wrapped(...args);
+        const { box } = dice3d;
+        if (!this.rolling || (box?.throwEngine !== this)) return result;
+        try {
+            await prepareThrow(box, () => dice3d.box === box);
+        } catch (err) {
+            console.warn(`${MODULE_ID} | Could not prepare dice before their throw:`, err);
+        }
+        return result;
     });
 }
 
@@ -901,7 +936,7 @@ function patchEditorListeners(DiceScene) {
 /* -------------------------------------------- */
 
 /**
- * Prepare everyone's dice when DSN has finished starting. Restoring persistent dice is its last step, also after a
+ * Prepare dice in the background when DSN has finished starting. Restoring persistent dice is its last step, also after a
  * resize; images and fonts are loaded by then.
  * @param {object} PersistentDice   Prototype.
  * @param {object} dice3d
@@ -952,6 +987,7 @@ function patchDiceBox(dice3d) {
     attempt("physics worker", () => patchWorker(factory.physicsWorker));
 
     box.ready.then(() => {
+        attempt("throw start", () => patchThrowStart(dice3d));
         attempt("held dice speed", () => patchHeldDiceSpeed(box));
         attempt("persistent dice effects", () => patchPersistentEffects(box));
     });

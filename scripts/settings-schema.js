@@ -1465,7 +1465,7 @@ export function getSettingsSchema() {
                             docs: "dice-so-nice-fixes--performance-improvements",
                             keywords: ["dice so nice", "dsn", "3d dice", "persistent dice", "performance", "fps", "lag", "gpu"],
                             name: "Dice So Nice Fixes & Performance Improvements",
-                            hint: "Makes the 3D dice of Dice So Nice much lighter on the graphics card and the processor, most of all while dice lie still, prepares everyone's dice so that the first roll doesn't stutter, and fixes several of its bugs: rolls that stop showing after an error, persistent dice that vanish when the window is resized, dice on the table moving too fast, and wrong collision sounds. Made for Dice So Nice 6.4.6 and later 6.4 versions.",
+                            hint: "Makes the 3D dice of Dice So Nice much lighter on the graphics card and the processor, most of all while dice lie still, prepares dice before they are thrown so that the first roll doesn't stutter (ahead of time as Foundry's Performance Mode allows: Low nothing, Medium your own dice, High and Maximum everyone's), and fixes several of its bugs: rolls that stop showing after an error, persistent dice that vanish when the window is resized, dice on the table moving too fast, and wrong collision sounds. Made for Dice So Nice 6.4.6 and later 6.4 versions.",
                             type: "Boolean",
                             default: true,
                             scope: "world",

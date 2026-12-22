@@ -21,8 +21,11 @@ Makes the 3D dice of [Dice So Nice](https://foundryvtt.com/packages/dice-so-nice
 * Dice lying still are no longer redrawn with every frame, only when something changes. This matters most with persistent dice on the table. Glowing outlines, animated dice and special effects keep running.
 * Each drawn frame costs less: smaller image buffers, and shadows are only redrawn when a die moves.
 * The physics simulation pauses once all dice on the table have come to rest.
-* The first roll no longer stutters. The dice of everyone connected are prepared in the background: after loading, after resizing the window, and when someone connects or changes their dice. The game can pause briefly (well under a second) while this happens right after loading. It takes more graphics memory, so with many different designs only part of the other users' dice are prepared; your own always are.
-* Shorter stutter when a design appears that wasn't prepared, such as colors by damage type, or dice from the dice editor that were changed since loading.
+* The first roll no longer stutters or skips part of its animation. Dice that appear for the first time are prepared before the throw starts moving, so a throw with new dice may start a moment later (usually well under a second, at most about 3 seconds) and then runs smoothly.
+* Dice are also prepared ahead of time in the background, so that the first throw doesn't have to wait: after loading, after resizing the window, and when someone connects or changes their dice. The game can pause briefly (well under a second) while this happens. Whose dice depends on **Performance Mode** in Foundry's own settings, which everyone sets for their own computer:
+  * **Low**: none. Saves the most graphics memory.
+  * **Medium**: only your own.
+  * **High** and **Maximum**: everyone's. With many different designs only part of the other users' dice are prepared, to limit the graphics memory used.
 
 **Fixes**
 * An error during a roll no longer blocks all later rolls and their chat messages.

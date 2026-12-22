@@ -2,13 +2,19 @@
  * Helper of the Dice So Nice patch (dice-so-nice.js): prepares dice before they are first rolled.
  *
  * Dice So Nice (DSN) loads images and 3D models at startup, but draws a die's surface, compiles its shaders and uploads
- * its textures when the die is first thrown, which froze the first roll for more than half a second. Here every die
- * of the connected users is built and drawn once beforehand, and removed again before the browser shows it. DSN keeps
- * the material in its own cache, so the first roll finds everything ready.
+ * its textures in the first frames of the first throw. The throw's clock is already running then, so the picture froze
+ * for more than half a second and the dice jumped ahead. Dice are now built and drawn once beforehand, and removed again
+ * before the browser shows it. DSN keeps the material in its own cache, so the animation finds everything ready.
  *
- * One die at a time, with pauses, and never while dice are rolling.
+ * - Before a throw (`prepareThrow`): dice that were never drawn are prepared after the throw was calculated and before
+ *   its clock starts. Always on, for every die that is really thrown.
+ * - In the background (`preloadDice`): so that the first throw doesn't have to wait either. Foundry's Performance Mode
+ *   of this client decides whose dice: Low nobody's, Medium the own, High and Maximum everyone's. One die at a time,
+ *   with pauses, and never while dice are rolling.
  *
  * @introduced v14.49.0
+ * @updated v14.50.0 (dice are also prepared right before a throw; background preloading follows the Performance Mode;
+ *   the memory estimate only counts textures DSN still keeps)
  */
 import { MODULE_ID, debug } from "../../context.js";
 
@@ -19,7 +25,13 @@ const DICE_TYPES = ["d20", "d6", "d8", "d10", "d4", "d12", "d100"];
 const PAUSE = 50;
 const ROLLING_PAUSE = 500;
 
-/** Stop preparing other users' dice once the prepared textures take this much graphics memory (bytes). */
+/** Longest time (ms) a throw waits for its dice. After that it starts anyway. */
+const THROW_LIMIT = 3000;
+
+/** Pause (ms) between two dice of a waiting throw, so that the browser can draw a frame. */
+const THROW_PAUSE = 10;
+
+/** Stop preparing other users' dice once DSN's dice textures take this much graphics memory (bytes). */
 const MEMORY_LIMIT = 768 * 1024 * 1024;
 
 /** Wait this long (ms) after a user changed their dice: DSN saves in several steps and loads new images meanwhile. */
@@ -29,9 +41,6 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 /** @type {WeakSet<object>} Materials that were drawn once */
 const prepared = new WeakSet();
-
-/** @type {WeakMap<object, number>} Dice box → estimated bytes of its prepared textures */
-const memory = new WeakMap();
 
 /** Runs one after the other */
 let queue = Promise.resolve();
@@ -73,13 +82,14 @@ function getMaterials(mesh) {
 }
 
 /**
- * Estimated graphics memory of the textures DSN drew for these materials (shared image textures not included).
- * @param {object[]} materials
+ * Estimated graphics memory of the textures DSN drew for the dice it keeps (shared image textures not included). Read
+ * from its cache each time, since DSN also empties it (settings, dice editor).
+ * @param {object} box
  * @returns {number}
  */
-function getTextureBytes(materials) {
+function getTextureBytes(box) {
     const textures = new Set();
-    for (const material of materials) {
+    for (const material of Object.values(box.dicefactory.baseMaterialCache)) {
         for (const value of [...Object.values(material), ...Object.values(material.userData)]) {
             if (value?.isTexture && (value.image instanceof HTMLCanvasElement)) textures.add(value);
         }
@@ -108,6 +118,53 @@ async function compileShaders(diceScene, mesh) {
 }
 
 /**
+ * Draw a die once. Drawn and removed in one go: the browser only ever shows the second image.
+ * @param {object} box
+ * @param {object} object   The die, or the group that contains it. Not in the scene.
+ */
+function drawOnce(box, object) {
+    const { scene } = box.diceScene;
+    scene.add(object);
+    try {
+        box.renderScene();
+    } finally {
+        scene.remove(object);
+        box.renderScene();
+    }
+    for (const material of getMaterials(object)) prepared.add(material);
+}
+
+/**
+ * Prepare the dice of a throw that is about to start. Returns at once when all of them were drawn before.
+ * @param {object} box
+ * @param {() => boolean} isCurrent   False once the board was replaced.
+ * @returns {Promise<void>}
+ */
+export async function prepareThrow(box, isCurrent) {
+    // Nobody sees the animation, and timers are slow
+    if (document.hidden) return;
+    const seen = new Set();
+    const dice = [];
+    for (const mesh of box.throwEngine.diceList) {
+        const object = mesh.parent ?? mesh;
+        const fresh = getMaterials(object).filter(material => !prepared.has(material) && !seen.has(material));
+        if (!fresh.length) continue;
+        for (const material of fresh) seen.add(material);
+        dice.push(object);
+    }
+    if (!dice.length) return;
+
+    const start = performance.now();
+    await Promise.race([Promise.all(dice.map(object => compileShaders(box.diceScene, object))), wait(THROW_LIMIT)]);
+    for (const object of dice) {
+        if (!isCurrent() || (performance.now() - start > THROW_LIMIT)) break;
+        drawOnce(box, object);
+        await wait(THROW_PAUSE);
+    }
+    debug(`Dice So Nice preload | ${dice.length} new dice prepared before the throw in ${Math.round(performance.now() - start)} ms`);
+}
+
+/**
  * Build one die and draw it once.
  * @param {object} box
  * @param {string} type
@@ -119,23 +176,10 @@ async function prepareDie(box, type, appearance, diceLibrary, canContinue) {
     const result = await box.throwEngine.createDiceMesh(type, appearance, diceLibrary);
     if (!result) return;
     const { dicemesh } = result;
-    const materials = getMaterials(dicemesh);
-    if (materials.every(material => prepared.has(material))) return;
+    if (getMaterials(dicemesh).every(material => prepared.has(material))) return;
 
     await compileShaders(box.diceScene, dicemesh);
-    if (!await canContinue()) return;
-
-    // Drawn and removed in one go: the browser only ever shows the second image
-    const { scene } = box.diceScene;
-    scene.add(dicemesh);
-    try {
-        box.renderScene();
-    } finally {
-        scene.remove(dicemesh);
-        box.renderScene();
-    }
-    for (const material of materials) prepared.add(material);
-    memory.set(box, (memory.get(box) ?? 0) + getTextureBytes(materials));
+    if (await canContinue()) drawOnce(box, dicemesh);
 }
 
 /**
@@ -170,7 +214,7 @@ async function prepareUsers(dice3d, users, withLibraryDice) {
             for (const type of [...DICE_TYPES, ...extra]) {
                 if (!dice.has(type)) continue;
                 if (!await canContinue()) return;
-                if (!user.isSelf && ((memory.get(box) ?? 0) > MEMORY_LIMIT)) {
+                if (!user.isSelf && (getTextureBytes(box) > MEMORY_LIMIT)) {
                     debug("Dice So Nice preload | memory limit reached");
                     return;
                 }
@@ -186,11 +230,24 @@ async function prepareUsers(dice3d, users, withLibraryDice) {
             }
         }
     }
-    debug(`Dice So Nice preload | done, about ${Math.round((memory.get(box) ?? 0) / (1024 * 1024))} MB of textures`);
+    debug(`Dice So Nice preload | done, about ${Math.round(getTextureBytes(box) / (1024 * 1024))} MB of textures`);
 }
 
 /**
- * Prepare the dice of some users in the background. Dice that are ready already are skipped.
+ * Whether a user's dice are prepared in the background on this client, by Foundry's Performance Mode.
+ * @param {User} user
+ * @returns {boolean}
+ */
+function isPreloaded(user) {
+    const { MED, HIGH } = CONST.CANVAS_PERFORMANCE_MODES;
+    // Null until a client's first canvas; Foundry then picks a mode
+    const mode = canvas.performance?.mode ?? game.settings.get("core", "performanceMode") ?? MED;
+    return mode >= (user.isSelf ? MED : HIGH);
+}
+
+/**
+ * Prepare the dice of some users in the background, as far as the Performance Mode allows. Dice that are ready already
+ * are skipped.
  * @param {object} dice3d
  * @param {object} [options]
  * @param {User[]} [options.users]             Default: everyone connected, the own dice first.
@@ -198,8 +255,10 @@ async function prepareUsers(dice3d, users, withLibraryDice) {
  * @returns {Promise<void>}
  */
 export function preloadDice(dice3d, { users, withLibraryDice = false } = {}) {
+    const wanted = (users ?? [game.user, ...game.users.filter(u => u.active && !u.isSelf)]).filter(isPreloaded);
+    if (!wanted.length) return queue;
     queue = queue
-        .then(() => prepareUsers(dice3d, users ?? [game.user, ...game.users.filter(u => u.active && !u.isSelf)], withLibraryDice))
+        .then(() => prepareUsers(dice3d, wanted, withLibraryDice))
         .catch(err => console.warn(`${MODULE_ID} | Could not prepare dice for Dice So Nice:`, err));
     return queue;
 }
