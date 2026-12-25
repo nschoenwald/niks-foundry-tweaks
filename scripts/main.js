@@ -81,6 +81,7 @@ import { initFixFilePickerCurrentFile } from "./features/patches/fix-file-picker
 import { initFixRegionEffectDeletedToken } from "./features/patches/fix-region-effect-deleted-token.js";
 import { initFixUnlinkedTokenDelta } from "./features/patches/fix-unlinked-token-delta.js";
 import { initFixTurnMarkerLayering } from "./features/patches/fix-turn-marker-layering.js";
+import { initFixLastCombatantRemoval } from "./features/patches/fix-last-combatant-removal.js";
 import { initDiceSoNiceFixes } from "./features/patches/dice-so-nice.js";
 
 // Dashboard, API, migration
@@ -276,6 +277,7 @@ Hooks.once("setup", () => {
     initFixRegionEffectDeletedToken();
     initFixUnlinkedTokenDelta();
     initFixTurnMarkerLayering();
+    initFixLastCombatantRemoval();
     initDiceSoNiceFixes();
 });
 
