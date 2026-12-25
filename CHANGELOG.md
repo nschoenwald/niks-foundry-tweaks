@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.51.0] - 2026-12-25
+### Added
+- **Remember Windows**: Sheets and journals open where you last moved them, in the size you last gave them, also after a reload. **Reset Window Position** in the window's menu puts a window back to normal. Kept in your browser, on by default.
+
 ## [14.50.0] - 2026-12-22
 ### Changed
 - **Dice So Nice Fixes & Performance Improvements**: Dice that appear for the first time are now prepared before the throw starts moving. Before, the animation started first, froze and then skipped ahead. A throw with new dice may start a moment later and then runs smoothly.

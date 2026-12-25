@@ -36,6 +36,7 @@ import { initMenuClickOutside } from "./features/ui-visuals/main-menu-click-outs
 import { initPausedBorder } from "./features/ui-visuals/paused-border.js";
 import { initImageColorPalette } from "./features/ui-visuals/image-color-palette.js";
 import { initMacroEditor, SIZE_SETTING as MACRO_EDITOR_SIZE } from "./features/ui-visuals/macro-editor.js";
+import { initRememberWindows, WINDOWS_SETTING } from "./features/ui-visuals/remember-windows.js";
 
 // Canvas and combat
 import { initClearTargets } from "./features/canvas-tokens/clear-targets.js";
@@ -137,6 +138,9 @@ Hooks.once("init", () => {
         // Size of the macro editor, and position of the popped-out combat tracker
         game.settings.register(MODULE_ID, MACRO_EDITOR_SIZE, { scope: "client", config: false, type: Object, default: {} });
         game.settings.register(MODULE_ID, COMBAT_POPOUT_POSITION, { scope: "client", config: false, type: Object, default: {} });
+
+        // Position and size of sheets and journals
+        game.settings.register(MODULE_ID, WINDOWS_SETTING, { scope: "client", config: false, type: Object, default: {} });
     });
 
     // "N new" on the dashboard buttons in Configure Settings
@@ -229,6 +233,7 @@ Hooks.once("setup", () => {
     initMenuClickOutside();
     initImageColorPalette();
     initMacroEditor();
+    initRememberWindows();
 
     // Canvas and combat
     initAutoAddTokensToCombat();

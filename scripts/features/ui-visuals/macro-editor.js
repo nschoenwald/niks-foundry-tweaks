@@ -8,6 +8,7 @@
  * follows by itself), unless the macro's approval changed, which the body shows too.
  *
  * @introduced v14.41.0
+ * @updated v14.51.0 (keepsMacroSize, for Remember Windows)
  */
 import { MODULE_ID, getSetting } from "../../context.js";
 import { getUnavailableWith } from "../../settings-registry.js";
@@ -27,6 +28,15 @@ const RENDER_GRACE = 500;
 /** @returns {boolean} */
 function isActive() {
     return getSetting("enableMacroEditor") && !getUnavailableWith("monksLittleDetails")?.isActive();
+}
+
+/**
+ * Whether this feature sets the size of a window.
+ * @param {ApplicationV2} app
+ * @returns {boolean}
+ */
+export function keepsMacroSize(app) {
+    return (app.document?.documentName === "Macro") && Boolean(isActive());
 }
 
 /**

@@ -317,6 +317,19 @@ export function getSettingsSchema() {
                             unavailableWith: "monksLittleDetails"
                         },
                         {
+                            key: "enableRememberWindows",
+                            kind: "interface",
+                            introduced: "14.51.0",
+                            homeTab: "uiVisuals",
+                            docs: "remember-windows",
+                            keywords: ["sheet", "journal", "position", "size", "window", "reopen", "layout"],
+                            name: "Remember Windows",
+                            hint: "Sheets and journals open where you last moved them, in the size you last gave them, also after a reload. Kept in this browser.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "clientEnablePausedBorder",
                             introduced: "14.41.0",
                             pairedWith: "enablePausedBorder",

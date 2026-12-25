@@ -116,6 +116,7 @@
   "NFT.MacroEditor.Apply": "Apply",
   "NFT.MacroEditor.ApplyTooltip": "Save without closing (Ctrl+S)",
   "NFT.MacroEditor.Saved": "Macro \"{name}\" saved.",
+  "NFT.RememberWindows.Reset": "Reset Window Position",
 
   "NFT.ImagePalette.Button": "Colors from Image",
   "NFT.ImagePalette.Edge": "{color} (edge of the image)",

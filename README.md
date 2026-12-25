@@ -29,6 +29,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 |---|---|---|---|
 | **[Readable Text Size](https://nschoenwald.github.io/tweaks/ui-visuals/#readable-text-size)** | UI & Visuals | ✅ Comfortable | Yes |
 | **[Sheet Pop-out Button](https://nschoenwald.github.io/tweaks/ui-visuals/#sheet-pop-out-button)** | UI & Visuals | ✅ Enabled | Yes |
+| **[Remember Windows](https://nschoenwald.github.io/tweaks/ui-visuals/#remember-windows)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Clean Sheet Window Titles](https://nschoenwald.github.io/tweaks/ui-visuals/#clean-sheet-window-titles)** | UI & Visuals | ✅ Enabled | No |
 | **[Context Menu Styling](https://nschoenwald.github.io/tweaks/ui-visuals/#context-menu-styling)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Hide Private GM Rolls from Players](https://nschoenwald.github.io/tweaks/ui-visuals/#hide-private-gm-rolls-from-players)** | UI & Visuals | ✅ Enabled | No |

@@ -109,6 +109,13 @@ Adapts the Settings Dashboard and floating canvas banners to **Carolingian UI** 
 ### Sheet Pop-out Button
 Adds a dedicated **↗ pop-out button** to Actor and Item sheet window headers to detach them into separate browser windows with one click. Automatically hides when already detached.
 
+### Remember Windows
+Sheets and journals open where you last moved them, in the size you last gave them, also after a reload. Foundry only remembers this until the page is reloaded.
+* **Per document**: every actor, item, journal and other document has its own place. Windows you never moved open as usual.
+* **Size** is only remembered once you resize a window, so windows that fit their height to the content keep doing that. Macro windows keep the shared size of [Macro Editor Improvements](#macro-editor-improvements) while that is on.
+* **Reset Window Position** in the window's menu (⋮) forgets the place and puts the window back to its normal size in the middle of the screen.
+* Kept in your browser, for the last 300 windows. Windows popped out into their own browser window aren't remembered. A window that no longer fits the screen is moved back into it.
+
 ### Clean Sheet Window Titles
 Removes redundant type prefixes (e.g. *"Non Player Character:"*) from sheet headers, displaying clean titles like *"Goblin Archer"* or *"Potion of Healing"*.
 * *Sub-settings*: Title Format (**Name Only**, Type: Name, Name (Type)).
