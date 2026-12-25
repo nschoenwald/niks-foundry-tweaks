@@ -132,6 +132,11 @@ https://github.com/nschoenwald/niks-foundry-tweaks/releases/latest/download/modu
 * **Foundry VTT**: Version 14 (maximum 14)
 * Works with any game system.
 
+### Recommended
+Foundry also offers these when you install or update this module. Both are optional, so untick them if you don't want them:
+* **[Nik's Effects Panel](https://github.com/nschoenwald/niks-effects-panel)**: Shows the active effects of the selected token in a panel next to the sidebar.
+* **[Nik's Zoom / Pan Options](https://github.com/nschoenwald/niks-zoom-pan-options)**: Touchpad and scroll wheel controls for panning and zooming the canvas. Needs [libWrapper](https://foundryvtt.com/packages/lib-wrapper), which Foundry offers to install along with it.
+
 ---
 
 ## ❤️ Modules by Nik

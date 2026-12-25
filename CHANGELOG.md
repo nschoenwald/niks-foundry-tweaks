@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.51.2] - 2026-12-25
+### Changed
+- **Recommended Modules**: Foundry now offers to install Nik's Effects Panel and Nik's Zoom / Pan Options along with this module. Both are optional.
+
 ## [14.51.1] - 2026-12-25
 ### Fixed
 - **Removing the Last Combatant of a Round**: Removing the active combatant at the end of a round (for example a creature that dies on its own turn) now starts the next round. Before, a Foundry bug gave the turn back to the previous combatant, whose end-of-turn effects then ran twice.

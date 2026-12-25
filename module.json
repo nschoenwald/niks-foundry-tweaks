@@ -5,7 +5,7 @@
   "url": "https://github.com/nschoenwald/niks-foundry-tweaks",
   "manifest": "https://github.com/nschoenwald/niks-foundry-tweaks/releases/latest/download/module.json",
   "download": "https://github.com/nschoenwald/niks-foundry-tweaks/releases/latest/download/module.zip",
-  "version": "14.51.1",
+  "version": "14.51.2",
   "compatibility": {
     "minimum": "14.371",
     "verified": "14.371",
@@ -13,6 +13,22 @@
   },
   "library": true,
   "socket": true,
+  "relationships": {
+    "recommends": [
+      {
+        "id": "niks-effects-panel",
+        "type": "module",
+        "manifest": "https://github.com/nschoenwald/niks-effects-panel/releases/latest/download/module.json",
+        "reason": "Shows the active effects of the selected token in a panel next to the sidebar."
+      },
+      {
+        "id": "niks-zoom-pan-options",
+        "type": "module",
+        "manifest": "https://github.com/nschoenwald/niks-zoom-pan-options/releases/latest/download/module.json",
+        "reason": "Adds touchpad and scroll wheel controls for panning and zooming the canvas. Needs libWrapper."
+      }
+    ]
+  },
   "authors": [
     {
       "name": "nikolai.sw"
