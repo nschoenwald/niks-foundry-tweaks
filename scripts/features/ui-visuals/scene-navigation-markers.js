@@ -1,8 +1,8 @@
 /**
  * Feature: Scene Navigation Markers
- * Description: Marks the scenes in the sidebar that are shown in the navigation bar with a small compass.
+ * Description: Marks the scenes in the sidebar that are always shown in the navigation bar with a small compass.
  *
- * The active scene is always in the navigation bar, whatever its own "navigation" value is, so it is marked too.
+ * Only the scene's own "navigation" value counts. A scene that is in the bar just because it is active isn't marked.
  * Core doesn't render the directory again when only that value changes, hence the `updateScene` hook.
  *
  * @introduced v14.52.0
@@ -22,7 +22,7 @@ function updateMarkers(app, element) {
     for (const li of element.querySelectorAll("li.directory-item[data-entry-id]")) {
         const scene = game.scenes.get(li.dataset.entryId);
         const marker = li.querySelector(`:scope > .${MARKER_CLASS}`);
-        if (!active || !scene || !(scene.navigation || scene.active)) marker?.remove();
+        if (!active || !scene?.navigation) marker?.remove();
         else if (!marker) li.append(createMarker());
     }
 }
@@ -48,7 +48,6 @@ export function initSceneNavigationMarkers() {
     if (!game.user.isGM) return;
     Hooks.on("renderSceneDirectory", (app, element) => updateMarkers(app, element));
     Hooks.on("updateScene", (_scene, changes) => {
-        // Activating a scene also changes the one that was active before, so all entries are checked
-        if (("navigation" in changes) || ("active" in changes)) refreshSceneNavigationMarkers();
+        if ("navigation" in changes) refreshSceneNavigationMarkers();
     });
 }

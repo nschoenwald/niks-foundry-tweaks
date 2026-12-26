@@ -3,7 +3,7 @@
   "NFT.AttachButton.Tooltip": "Rattacher à la fenêtre principale",
   "NFT.ClearTargets.ButtonTitleGM": "Effacer toutes les cibles (tous les joueurs)",
   "NFT.ClearTargets.ButtonTitlePlayer": "Effacer mes cibles",
-  "NFT.SceneNavigation.Shown": "Affichée dans la barre de navigation",
+  "NFT.SceneNavigation.Shown": "Toujours affichée dans la barre de navigation",
   "NFT.FolderCopyMove.Copy": "Copier vers un dossier…",
   "NFT.FolderCopyMove.Move": "Déplacer vers un dossier…",
   "NFT.FolderCopyMove.CopyTitle": "Copier {name} vers un dossier",

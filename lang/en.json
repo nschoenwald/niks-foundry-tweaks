@@ -9,7 +9,7 @@
   "NFT.TypingIndicator.Two": "{user1} and {user2} are typing…",
   "NFT.TypingIndicator.Many": "{user1}, {user2} and {count} more are typing…",
 
-  "NFT.SceneNavigation.Shown": "Shown in the navigation bar",
+  "NFT.SceneNavigation.Shown": "Always shown in the navigation bar",
 
   "NFT.FolderCopyMove.Copy": "Copy to Folder…",
   "NFT.FolderCopyMove.Move": "Move to Folder…",

@@ -268,7 +268,7 @@ export function getSettingsSchema() {
                             docs: "scene-navigation-markers",
                             keywords: ["scene", "sidebar", "navigation bar", "toggle navigation", "directory", "compass"],
                             name: "Scene Navigation Markers (GM)",
-                            hint: "A small compass on a scene in the sidebar shows that the scene is in the navigation bar. Only for GMs.",
+                            hint: "A small compass on a scene in the sidebar shows that the scene always stays in the navigation bar, active or not. Only for GMs.",
                             type: "Boolean",
                             default: true,
                             scope: "client"

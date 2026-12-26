@@ -77,7 +77,7 @@ For GMs: small shapes next to each document show which players can see it, in th
 Entries in compendiums have no markers, because the compendium's own ownership decides there. With Carolingian UI, its own switch on journal pages shows the default for all players, and only players who differ get a shape. Each GM chooses for their own screen.
 
 ### Scene Navigation Markers
-For GMs: a small compass in the corner of a scene in the sidebar shows that the scene is in the navigation bar at the top. It appears and disappears right away when you use **Toggle Navigation**. The active scene always has one, because Foundry always shows it in the navigation bar. Each GM chooses for their own screen.
+For GMs: a small compass in the corner of a scene in the sidebar shows that the scene always stays in the navigation bar at the top, active or not. It appears and disappears right away when you use **Toggle Navigation**. A scene that is only in the bar because it is active has no compass. Each GM chooses for their own screen.
 
 ### Offline Player Colors
 Players who are offline keep their color in the player list, where Foundry shows all of them in gray. Each player chooses for their own screen.
