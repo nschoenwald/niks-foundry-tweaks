@@ -63,6 +63,9 @@ How it works:
 
 The GM can turn the feature off; players can turn it off for themselves.
 
+### Refresh Scene Thumbnail
+For GMs: adds **Refresh Thumbnail** to the right-click menu of every scene in the sidebar. It makes the scene's preview image again, for example after you replaced the map file or changed the tiles. It replaces Foundry's **Generate Thumbnail Image** there, which is missing for scenes without a background image. It doesn't work while Foundry's **Disable Game Canvas** setting is on.
+
 ### Folder Indentation & Colors
 Sets how far the contents of folders are indented, in the sidebar and in compendium windows, and closes each open folder with a line in its color. With nested folders you can see at a glance where one ends. **Indentation (px)** sets the width of both (1 to 16, default 4). Each player chooses for their own screen.
 
@@ -75,6 +78,9 @@ For GMs: small shapes next to each document show which players can see it, in th
 * **Change Ownership**: Click the shapes to open Foundry's ownership window. Documents no player can see have no shapes; a share icon to click appears while you hover over them.
 
 Entries in compendiums have no markers, because the compendium's own ownership decides there. With Carolingian UI, its own switch on journal pages shows the default for all players, and only players who differ get a shape. Each GM chooses for their own screen.
+
+### Scene Navigation Markers
+For GMs: a small compass in the corner of a scene in the sidebar shows that the scene is in the navigation bar at the top. It appears and disappears right away when you use **Toggle Navigation**. The active scene always has one, because Foundry always shows it in the navigation bar. Each GM chooses for their own screen.
 
 ### Offline Player Colors
 Players who are offline keep their color in the player list, where Foundry shows all of them in gray. Each player chooses for their own screen.

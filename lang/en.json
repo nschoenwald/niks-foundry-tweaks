@@ -9,6 +9,11 @@
   "NFT.TypingIndicator.Two": "{user1} and {user2} are typing…",
   "NFT.TypingIndicator.Many": "{user1}, {user2} and {count} more are typing…",
 
+  "NFT.SceneNavigation.Shown": "Shown in the navigation bar",
+  "NFT.SceneThumbnail.Refresh": "Refresh Thumbnail",
+  "NFT.SceneThumbnail.Refreshed": "Refreshed the thumbnail of {name}.",
+  "NFT.SceneThumbnail.Failed": "The thumbnail of {name} couldn't be refreshed. See the console (F12) for details.",
+
   "NFT.FolderCopyMove.Copy": "Copy to Folder…",
   "NFT.FolderCopyMove.Move": "Move to Folder…",
   "NFT.FolderCopyMove.CopyTitle": "Copy {name} to Folder",

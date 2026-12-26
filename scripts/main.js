@@ -31,6 +31,7 @@ import { initUnreadTabMarks } from "./features/ui-visuals/unread-tab-marks.js";
 import { initFullTimestamps } from "./features/ui-visuals/full-timestamps.js";
 import { initFolderIndentation } from "./features/ui-visuals/folder-indentation.js";
 import { initOwnershipMarkers } from "./features/ui-visuals/ownership-markers.js";
+import { initSceneNavigationMarkers } from "./features/ui-visuals/scene-navigation-markers.js";
 import { initOfflinePlayerColors } from "./features/ui-visuals/offline-player-colors.js";
 import { initMenuClickOutside } from "./features/ui-visuals/main-menu-click-outside.js";
 import { initPausedBorder } from "./features/ui-visuals/paused-border.js";
@@ -71,6 +72,7 @@ import { initAutoUnpauseOnLogin } from "./features/utilities/auto-unpause-on-log
 import { initSpeakerModes } from "./features/utilities/speaker-modes.js";
 import { initHiddenTokenMessages } from "./features/utilities/hidden-token-messages.js";
 import { initFolderCopyMove } from "./features/ui-visuals/folder-copy-move.js";
+import { initRefreshSceneThumbnail } from "./features/ui-visuals/refresh-scene-thumbnail.js";
 import { initExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
 import { initCompactFilePicker, STATE_SETTING as COMPACT_FILE_PICKER_STATE } from "./features/ui-visuals/compact-file-picker.js";
 import { initFilePickerThumbnails } from "./features/ui-visuals/file-picker-thumbnails.js";
@@ -230,6 +232,7 @@ Hooks.once("setup", () => {
     initFullTimestamps();
     initFolderIndentation();
     initOwnershipMarkers();
+    initSceneNavigationMarkers();
     initOfflinePlayerColors();
     initMenuClickOutside();
     initImageColorPalette();
@@ -269,6 +272,7 @@ Hooks.once("setup", () => {
     initDelayedDisconnectWarning();
     initSyncCheckHooks();
     initFolderCopyMove();
+    initRefreshSceneThumbnail();
     initExpandFoldersForPlayers();
     initCompactFilePicker();
     initFilePickerThumbnails();

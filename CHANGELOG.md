@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.52.0] - 2026-12-26
+### Added
+- **Scene Navigation Markers**: A small compass on a scene in the sidebar shows GMs that the scene is in the navigation bar. On by default, each GM chooses for their own screen.
+- **Refresh Scene Thumbnail**: **Refresh Thumbnail** in the right-click menu of every scene in the sidebar makes its preview image again. It replaces Foundry's *Generate Thumbnail Image* there, which is missing for scenes without a background image.
+
 ## [14.51.2] - 2026-12-25
 ### Changed
 - **Recommended Modules**: Foundry now offers to install Nik's Effects Panel and Nik's Zoom / Pan Options along with this module. Both are optional.

@@ -261,6 +261,19 @@ export function getSettingsSchema() {
                             unavailableWith: "ownershipViewer"
                         },
                         {
+                            key: "enableSceneNavigationMarkers",
+                            kind: "interface",
+                            introduced: "14.52.0",
+                            homeTab: "uiVisuals",
+                            docs: "scene-navigation-markers",
+                            keywords: ["scene", "sidebar", "navigation bar", "toggle navigation", "directory", "compass"],
+                            name: "Scene Navigation Markers (GM)",
+                            hint: "A small compass on a scene in the sidebar shows that the scene is in the navigation bar. Only for GMs.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "client"
+                        },
+                        {
                             key: "enableOfflinePlayerColors",
                             kind: "interface",
                             introduced: "14.43.0",
@@ -742,6 +755,18 @@ export function getSettingsSchema() {
                             keywords: ["folder", "sidebar", "right-click", "duplicate", "compendium"],
                             name: "Copy & Move to Folder",
                             hint: "Adds Copy to Folder and Move to Folder to the right-click menu of scenes, actors, items, journals, roll tables, cards, playlists and macros in the sidebar, and of entries in unlocked compendiums. Both open a list of the directory's folders. A copy keeps its name in another folder and is called \"Copy of …\" in the same folder. Players can use it on documents they own.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
+                            key: "enableRefreshSceneThumbnail",
+                            kind: "interface",
+                            introduced: "14.52.0",
+                            docs: "refresh-scene-thumbnail",
+                            keywords: ["scene", "sidebar", "right-click", "generate thumbnail", "preview", "image"],
+                            name: "Refresh Scene Thumbnail",
+                            hint: "Adds Refresh Thumbnail to the right-click menu of every scene in the sidebar. It replaces Foundry's Generate Thumbnail Image there, which is missing for scenes without a background image. Only for GMs.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

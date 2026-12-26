@@ -40,6 +40,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Sidebar Multi-line Names](https://nschoenwald.github.io/tweaks/ui-visuals/#sidebar-multi-line-names)** | UI & Visuals | ✅ Enabled | No |
 | **[Expand Sidebar Folders for Players](https://nschoenwald.github.io/tweaks/ui-visuals/#expand-sidebar-folders-for-players)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Copy & Move to Folder](https://nschoenwald.github.io/tweaks/ui-visuals/#copy--move-to-folder)** | UI & Visuals | ✅ Enabled | No |
+| **[Refresh Scene Thumbnail](https://nschoenwald.github.io/tweaks/ui-visuals/#refresh-scene-thumbnail)** | UI & Visuals | ✅ Enabled | No |
 | **[Compact File Picker](https://nschoenwald.github.io/tweaks/ui-visuals/#compact-file-picker)** | UI & Visuals | ✅ Enabled | No |
 | **[Image Thumbnails](https://nschoenwald.github.io/tweaks/ui-visuals/#image-thumbnails)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Sync Browser Tab Title](https://nschoenwald.github.io/tweaks/ui-visuals/#sync-browser-tab-title)** | UI & Visuals | ✅ Enabled | Yes |
@@ -50,6 +51,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Full Date on Chat Timestamps](https://nschoenwald.github.io/tweaks/ui-visuals/#full-date-on-chat-timestamps)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Folder Indentation & Colors](https://nschoenwald.github.io/tweaks/ui-visuals/#folder-indentation--colors)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Ownership Markers](https://nschoenwald.github.io/tweaks/ui-visuals/#ownership-markers)** | UI & Visuals | ✅ Enabled | Yes (GM) |
+| **[Scene Navigation Markers](https://nschoenwald.github.io/tweaks/ui-visuals/#scene-navigation-markers)** | UI & Visuals | ✅ Enabled | Yes (GM) |
 | **[Offline Player Colors](https://nschoenwald.github.io/tweaks/ui-visuals/#offline-player-colors)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Colors from Image](https://nschoenwald.github.io/tweaks/ui-visuals/#colors-from-image)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Macro Editor Improvements](https://nschoenwald.github.io/tweaks/ui-visuals/#macro-editor-improvements)** | UI & Visuals | ✅ Enabled | Yes |

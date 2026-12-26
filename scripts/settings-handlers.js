@@ -19,6 +19,7 @@ import { updateUnreadTabMarks } from "./features/ui-visuals/unread-tab-marks.js"
 import { updateFullTimestamps } from "./features/ui-visuals/full-timestamps.js";
 import { updateFolderIndentation } from "./features/ui-visuals/folder-indentation.js";
 import { refreshOwnershipMarkers } from "./features/ui-visuals/ownership-markers.js";
+import { refreshSceneNavigationMarkers } from "./features/ui-visuals/scene-navigation-markers.js";
 import { updatePausedBorder } from "./features/ui-visuals/paused-border.js";
 import { refreshTrackers } from "./features/combat/tracker-order.js";
 import { updateHiddenEnemies } from "./features/combat/hide-enemies-in-tracker.js";
@@ -80,6 +81,7 @@ export const SETTING_HANDLERS = Object.freeze({
     enableFolderIndentation: () => updateFolderIndentation(),
     folderIndentWidth: () => updateFolderIndentation(),
     enableOwnershipMarkers: () => refreshOwnershipMarkers(),
+    enableSceneNavigationMarkers: () => refreshSceneNavigationMarkers(),
     enableOfflinePlayerColors: () => ui.players?.render(),
     clientEnablePausedBorder: () => updatePausedBorder(),
     enableUnrolledFirst: () => refreshTrackers(),
