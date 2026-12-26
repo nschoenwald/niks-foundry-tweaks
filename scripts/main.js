@@ -72,7 +72,7 @@ import { initAutoUnpauseOnLogin } from "./features/utilities/auto-unpause-on-log
 import { initSpeakerModes } from "./features/utilities/speaker-modes.js";
 import { initHiddenTokenMessages } from "./features/utilities/hidden-token-messages.js";
 import { initFolderCopyMove } from "./features/ui-visuals/folder-copy-move.js";
-import { initRefreshSceneThumbnail } from "./features/ui-visuals/refresh-scene-thumbnail.js";
+import { initAlwaysGenerateThumbnail } from "./features/ui-visuals/always-generate-thumbnail.js";
 import { initExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
 import { initCompactFilePicker, STATE_SETTING as COMPACT_FILE_PICKER_STATE } from "./features/ui-visuals/compact-file-picker.js";
 import { initFilePickerThumbnails } from "./features/ui-visuals/file-picker-thumbnails.js";
@@ -272,7 +272,7 @@ Hooks.once("setup", () => {
     initDelayedDisconnectWarning();
     initSyncCheckHooks();
     initFolderCopyMove();
-    initRefreshSceneThumbnail();
+    initAlwaysGenerateThumbnail();
     initExpandFoldersForPlayers();
     initCompactFilePicker();
     initFilePickerThumbnails();

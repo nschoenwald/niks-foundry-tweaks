@@ -10,9 +10,6 @@
   "NFT.TypingIndicator.Many": "{user1}, {user2} und {count} weitere schreiben…",
 
   "NFT.SceneNavigation.Shown": "Wird in der Navigationsleiste angezeigt",
-  "NFT.SceneThumbnail.Refresh": "Vorschaubild aktualisieren",
-  "NFT.SceneThumbnail.Refreshed": "Vorschaubild von {name} aktualisiert.",
-  "NFT.SceneThumbnail.Failed": "Das Vorschaubild von {name} konnte nicht aktualisiert werden. Details in der Konsole (F12).",
 
   "NFT.FolderCopyMove.Copy": "In Ordner kopieren…",
   "NFT.FolderCopyMove.Move": "In Ordner verschieben…",

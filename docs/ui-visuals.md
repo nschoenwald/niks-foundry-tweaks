@@ -63,8 +63,8 @@ How it works:
 
 The GM can turn the feature off; players can turn it off for themselves.
 
-### Refresh Scene Thumbnail
-For GMs: adds **Refresh Thumbnail** to the right-click menu of every scene in the sidebar. It makes the scene's preview image again, for example after you replaced the map file or changed the tiles. It replaces Foundry's **Generate Thumbnail Image** there, which is missing for scenes without a background image. It doesn't work while Foundry's **Disable Game Canvas** setting is on.
+### Always Offer Generate Thumbnail
+For GMs: Foundry's **Generate Thumbnail Image** appears in the right-click menu of every scene. Foundry itself hides it for scenes without a background image. Scenes in compendiums are not affected.
 
 ### Folder Indentation & Colors
 Sets how far the contents of folders are indented, in the sidebar and in compendium windows, and closes each open folder with a line in its color. With nested folders you can see at a glance where one ends. **Indentation (px)** sets the width of both (1 to 16, default 4). Each player chooses for their own screen.
