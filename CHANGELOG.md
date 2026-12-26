@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [14.52.0] - 2026-12-26
 ### Added
 - **Scene Navigation Markers**: A small compass on a scene in the sidebar shows GMs that the scene is in the navigation bar. On by default, each GM chooses for their own screen.
-- **Always Offer Generate Thumbnail**: Foundry's *Generate Thumbnail Image* now appears in the right-click menu of every scene, also of scenes without a background image. On by default.
+- **Generate Thumbnail for Every Scene** (silent patch): Foundry's *Generate Thumbnail Image* now appears in the right-click menu of every scene, also of scenes without a background image.
 
 ## [14.51.2] - 2026-12-25
 ### Changed

@@ -72,7 +72,6 @@ import { initAutoUnpauseOnLogin } from "./features/utilities/auto-unpause-on-log
 import { initSpeakerModes } from "./features/utilities/speaker-modes.js";
 import { initHiddenTokenMessages } from "./features/utilities/hidden-token-messages.js";
 import { initFolderCopyMove } from "./features/ui-visuals/folder-copy-move.js";
-import { initAlwaysGenerateThumbnail } from "./features/ui-visuals/always-generate-thumbnail.js";
 import { initExpandFoldersForPlayers } from "./features/ui-visuals/expand-folders-for-players.js";
 import { initCompactFilePicker, STATE_SETTING as COMPACT_FILE_PICKER_STATE } from "./features/ui-visuals/compact-file-picker.js";
 import { initFilePickerThumbnails } from "./features/ui-visuals/file-picker-thumbnails.js";
@@ -84,6 +83,7 @@ import { initFixRegionEffectDeletedToken } from "./features/patches/fix-region-e
 import { initFixUnlinkedTokenDelta } from "./features/patches/fix-unlinked-token-delta.js";
 import { initFixTurnMarkerLayering } from "./features/patches/fix-turn-marker-layering.js";
 import { initFixLastCombatantRemoval } from "./features/patches/fix-last-combatant-removal.js";
+import { initGenerateThumbnailVisibility } from "./features/patches/generate-thumbnail-visibility.js";
 import { initDiceSoNiceFixes } from "./features/patches/dice-so-nice.js";
 
 // Dashboard, API, migration
@@ -272,7 +272,6 @@ Hooks.once("setup", () => {
     initDelayedDisconnectWarning();
     initSyncCheckHooks();
     initFolderCopyMove();
-    initAlwaysGenerateThumbnail();
     initExpandFoldersForPlayers();
     initCompactFilePicker();
     initFilePickerThumbnails();
@@ -282,6 +281,7 @@ Hooks.once("setup", () => {
     initFixUnlinkedTokenDelta();
     initFixTurnMarkerLayering();
     initFixLastCombatantRemoval();
+    initGenerateThumbnailVisibility();
     initDiceSoNiceFixes();
 });
 

@@ -63,9 +63,6 @@ How it works:
 
 The GM can turn the feature off; players can turn it off for themselves.
 
-### Always Offer Generate Thumbnail
-For GMs: Foundry's **Generate Thumbnail Image** appears in the right-click menu of every scene. Foundry itself hides it for scenes without a background image. Scenes in compendiums are not affected.
-
 ### Folder Indentation & Colors
 Sets how far the contents of folders are indented, in the sidebar and in compendium windows, and closes each open folder with a line in its color. With nested folders you can see at a glance where one ends. **Indentation (px)** sets the width of both (1 to 16, default 4). Each player chooses for their own screen.
 

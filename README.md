@@ -40,7 +40,6 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Sidebar Multi-line Names](https://nschoenwald.github.io/tweaks/ui-visuals/#sidebar-multi-line-names)** | UI & Visuals | ✅ Enabled | No |
 | **[Expand Sidebar Folders for Players](https://nschoenwald.github.io/tweaks/ui-visuals/#expand-sidebar-folders-for-players)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Copy & Move to Folder](https://nschoenwald.github.io/tweaks/ui-visuals/#copy--move-to-folder)** | UI & Visuals | ✅ Enabled | No |
-| **[Always Offer Generate Thumbnail](https://nschoenwald.github.io/tweaks/ui-visuals/#always-offer-generate-thumbnail)** | UI & Visuals | ✅ Enabled | No |
 | **[Compact File Picker](https://nschoenwald.github.io/tweaks/ui-visuals/#compact-file-picker)** | UI & Visuals | ✅ Enabled | No |
 | **[Image Thumbnails](https://nschoenwald.github.io/tweaks/ui-visuals/#image-thumbnails)** | UI & Visuals | ✅ Enabled | Yes |
 | **[Sync Browser Tab Title](https://nschoenwald.github.io/tweaks/ui-visuals/#sync-browser-tab-title)** | UI & Visuals | ✅ Enabled | Yes |

@@ -760,18 +760,6 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
-                            key: "enableAlwaysGenerateThumbnail",
-                            kind: "interface",
-                            introduced: "14.52.0",
-                            docs: "always-offer-generate-thumbnail",
-                            keywords: ["scene", "sidebar", "right-click", "refresh thumbnail", "preview", "image"],
-                            name: "Always Offer Generate Thumbnail",
-                            hint: "Shows Foundry's Generate Thumbnail Image in the right-click menu of every scene, also of scenes without a background image. Only for GMs.",
-                            type: "Boolean",
-                            default: true,
-                            scope: "world"
-                        },
-                        {
                             key: "enableClearSceneToggles",
                             kind: "interface",
                             introduced: "14.3.0",
