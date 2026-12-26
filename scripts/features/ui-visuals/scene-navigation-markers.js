@@ -6,6 +6,7 @@
  * Core doesn't render the directory again when only that value changes, hence the `updateScene` hook.
  *
  * @introduced v14.52.0
+ * @updated v14.52.1 (a click on the marker opens the scene, like the rest of the entry)
  */
 import { getSetting } from "../../context.js";
 
@@ -32,6 +33,8 @@ function createMarker() {
     const marker = document.createElement("i");
     marker.className = `${MARKER_CLASS} fa-solid fa-compass`;
     marker.role = "img";
+    // The marker covers part of the entry's link, so it needs core's click action itself
+    marker.dataset.action = "activateEntry";
     marker.ariaLabel = marker.dataset.tooltip = game.i18n.localize("NFT.SceneNavigation.Shown");
     return marker;
 }

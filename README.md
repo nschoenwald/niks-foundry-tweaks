@@ -97,7 +97,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 ## 📚 More in the Docs
 
 * **[Settings Dashboard](https://nschoenwald.github.io/tweaks/dashboard/)**: search, filters, presets, personal choices, export and import.
-* **[Silent Patches](https://nschoenwald.github.io/tweaks/patches/)**: always-on fixes for bugs in Foundry.
+* **[Silent Patches](https://nschoenwald.github.io/tweaks/patches/)**: always-on fixes for bugs in Foundry, and small additions to its menus.
 * **[For Module Developers](https://nschoenwald.github.io/tweaks/developers/)**: add your module's settings to the dashboard, extensions and API.
 
 ---

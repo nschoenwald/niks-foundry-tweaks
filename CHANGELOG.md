@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.52.1] - 2026-12-27
+### Fixed
+- **Scene Navigation Markers**: Clicking the compass opens the scene, like the rest of the entry. Before, a click on it did nothing. Its dark background is now round.
+- **Generate Thumbnail for Every Scene**: The menu entry no longer appears where it could only show an error: with the game canvas disabled, or for assistant GMs who may not upload files.
+
 ## [14.52.0] - 2026-12-26
 ### Added
 - **Scene Navigation Markers**: A small compass on a scene in the sidebar shows GMs that the scene always stays in the navigation bar, active or not. On by default, each GM chooses for their own screen.
