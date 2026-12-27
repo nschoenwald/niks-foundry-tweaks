@@ -1,0 +1,37 @@
+<div class="nft-thumbnail-editor-content">
+    <p class="hint">{{localize "NFT.ThumbnailEditor.Hint"}}</p>
+
+    <div class="nft-thumbnail-stage loading" tabindex="0" role="application" aria-label="{{localize "NFT.ThumbnailEditor.Frame"}}" style="--scene-width: {{width}}; --scene-height: {{height}};">
+        <div class="nft-thumbnail-frame"></div>
+        <i class="nft-thumbnail-spinner fa-solid fa-spinner fa-spin" inert></i>
+    </div>
+
+    <div class="nft-thumbnail-settings">
+        <div class="nft-thumbnail-fields">
+            {{#if levels}}
+            <label>
+                <span>{{localize "NFT.ThumbnailEditor.Level"}}</span>
+                <select name="level">
+                    {{#each levels}}
+                    <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+                    {{/each}}
+                </select>
+            </label>
+            {{/if}}
+            <label>
+                <span>{{localize "NFT.ThumbnailEditor.Zoom"}}</span>
+                <input type="range" name="zoom" min="0" max="{{zoomSteps}}" step="1" value="0">
+            </label>
+        </div>
+        <canvas class="nft-thumbnail-preview" width="{{previewWidth}}" height="{{previewHeight}}" role="img" aria-label="{{localize "NFT.ThumbnailEditor.Preview"}}"></canvas>
+    </div>
+
+    <footer class="form-footer">
+        <button type="button" data-action="resetFrame" data-tooltip="{{localize "NFT.ThumbnailEditor.ResetTooltip"}}">
+            <i class="fa-solid fa-rotate-left" inert></i> <span>{{localize "NFT.ThumbnailEditor.Reset"}}</span>
+        </button>
+        <button type="button" data-action="saveThumbnail" disabled>
+            <i class="fa-solid fa-floppy-disk" inert></i> <span>{{localize "NFT.ThumbnailEditor.Save"}}</span>
+        </button>
+    </footer>
+</div>

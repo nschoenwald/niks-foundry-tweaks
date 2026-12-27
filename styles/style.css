@@ -3003,3 +3003,104 @@ body.nft-folder-indentation .directory .directory-item > .subdirectory:not(:empt
     color: var(--color-text-primary);
     text-shadow: none;
 }
+
+/* ==========================================
+   Scene Thumbnail Editor (scene-thumbnail-editor.js)
+   The stage has the scene's proportions from the start, so the window doesn't jump when the picture arrives.
+   ========================================== */
+
+.nft-thumbnail-editor-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nft-thumbnail-editor-content > .hint {
+    margin: 0;
+}
+
+.nft-thumbnail-stage {
+    position: relative;
+    align-self: center;
+    width: min(100%, calc(50vh * var(--scene-width) / var(--scene-height)));
+    aspect-ratio: var(--scene-width) / var(--scene-height);
+    overflow: hidden;
+    background: #222;
+    cursor: var(--cursor-grab, grab);
+    user-select: none;
+}
+
+.nft-thumbnail-stage:active {
+    cursor: var(--cursor-grab-down, grabbing);
+}
+
+.nft-thumbnail-stage:focus-visible {
+    outline: 2px solid var(--color-warm-2);
+    outline-offset: 2px;
+}
+
+.nft-thumbnail-stage > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+    pointer-events: none;
+}
+
+/* The shadow darkens everything outside of the frame, the dark line keeps the frame visible on bright maps */
+.nft-thumbnail-frame {
+    position: absolute;
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+    box-shadow: 0 0 0 1px #000, 0 0 0 9999px rgb(0 0 0 / 55%);
+    pointer-events: none;
+}
+
+.nft-thumbnail-stage:not(.loading) > .nft-thumbnail-spinner,
+.nft-thumbnail-stage.loading > .nft-thumbnail-frame {
+    visibility: hidden;
+}
+
+.nft-thumbnail-stage > .nft-thumbnail-spinner {
+    position: absolute;
+    top: calc(50% - 16px);
+    left: calc(50% - 20px);
+    color: #fff;
+    font-size: 32px;
+}
+
+.nft-thumbnail-settings {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.nft-thumbnail-fields {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nft-thumbnail-fields > label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nft-thumbnail-fields > label > span {
+    flex: 0 0 60px;
+}
+
+.nft-thumbnail-fields :is(select, input) {
+    flex: 1;
+    min-width: 0;
+}
+
+.nft-thumbnail-preview {
+    flex: none;
+    width: 300px;
+    height: 100px;
+    border: 1px solid var(--color-border-dark, #000);
+    background: #222;
+}

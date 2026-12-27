@@ -760,6 +760,18 @@ export function getSettingsSchema() {
                             scope: "world"
                         },
                         {
+                            key: "enableSceneThumbnailEditor",
+                            kind: "interface",
+                            introduced: "14.53.0",
+                            docs: "scene-thumbnail-editor",
+                            keywords: ["scene", "thumbnail", "crop", "zoom", "sidebar", "right-click", "preview image"],
+                            name: "Scene Thumbnail Editor",
+                            hint: "Adds Adjust Thumbnail to the right-click menu of scenes in the sidebar, for GMs. It opens a window with the whole scene, where you drag and zoom a frame around the part to show as the thumbnail.",
+                            type: "Boolean",
+                            default: true,
+                            scope: "world"
+                        },
+                        {
                             key: "enableClearSceneToggles",
                             kind: "interface",
                             introduced: "14.3.0",

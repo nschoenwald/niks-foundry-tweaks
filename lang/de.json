@@ -25,6 +25,17 @@
   "NFT.FolderCopyMove.Copied": "{name} nach {folder} kopiert.",
   "NFT.FolderCopyMove.Moved": "{name} nach {folder} verschoben.",
 
+  "NFT.ThumbnailEditor.Menu": "Vorschaubild anpassen…",
+  "NFT.ThumbnailEditor.Title": "Vorschaubild: {name}",
+  "NFT.ThumbnailEditor.Hint": "Ziehe den Rahmen auf den Teil der Szene, der gezeigt werden soll, und zoome mit dem Mausrad. Die Pfeiltasten, + und - funktionieren auch.",
+  "NFT.ThumbnailEditor.Frame": "Rahmen des Vorschaubilds",
+  "NFT.ThumbnailEditor.Level": "Ebene",
+  "NFT.ThumbnailEditor.Zoom": "Zoom",
+  "NFT.ThumbnailEditor.Preview": "Vorschau des Vorschaubilds",
+  "NFT.ThumbnailEditor.Reset": "Zurücksetzen",
+  "NFT.ThumbnailEditor.ResetTooltip": "Zurück zu dem Teil, den Foundry von sich aus zeigt",
+  "NFT.ThumbnailEditor.Save": "Vorschaubild speichern",
+
   "NFT.CompactFilePicker.SmallTiles": "Kleine Kacheln",
   "NFT.FilePickerThumbnails.Refresh": "Vorschaubilder neu erstellen",
 

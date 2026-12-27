@@ -25,6 +25,17 @@
   "NFT.FolderCopyMove.Copied": "Copied {name} to {folder}.",
   "NFT.FolderCopyMove.Moved": "Moved {name} to {folder}.",
 
+  "NFT.ThumbnailEditor.Menu": "Adjust Thumbnail…",
+  "NFT.ThumbnailEditor.Title": "Thumbnail: {name}",
+  "NFT.ThumbnailEditor.Hint": "Drag the frame to the part of the scene to show, and scroll to zoom. The arrow keys, + and - work too.",
+  "NFT.ThumbnailEditor.Frame": "Frame of the thumbnail",
+  "NFT.ThumbnailEditor.Level": "Level",
+  "NFT.ThumbnailEditor.Zoom": "Zoom",
+  "NFT.ThumbnailEditor.Preview": "Preview of the thumbnail",
+  "NFT.ThumbnailEditor.Reset": "Reset",
+  "NFT.ThumbnailEditor.ResetTooltip": "Back to the part Foundry shows by itself",
+  "NFT.ThumbnailEditor.Save": "Save Thumbnail",
+
   "NFT.CompactFilePicker.SmallTiles": "Small Tiles",
   "NFT.FilePickerThumbnails.Refresh": "Refresh Thumbnails",
 

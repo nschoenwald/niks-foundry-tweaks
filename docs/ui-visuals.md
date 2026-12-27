@@ -33,6 +33,19 @@ Adds **Copy to Folder…** and **Move to Folder…** to the right-click menu of 
 
 The GM can turn the feature off.
 
+### Scene Thumbnail Editor
+For GMs: choose which part of a scene its thumbnail in the sidebar shows. Right-click a scene and pick **Adjust Thumbnail…**. A window shows the whole scene, also of scenes you aren't viewing.
+
+- **Drag** the frame to move it, and **scroll** or use the slider to zoom. The arrow keys, + and - work too. A preview shows the result.
+- **Level**: in scenes with several levels, pick the one to show.
+- **Reset** puts the frame back to the part Foundry shows by itself.
+- The window remembers the frame of each scene, so you can adjust it later.
+- Thumbnails are up to 600 × 200 pixels, twice Foundry's size, so they stay sharp.
+
+Foundry's own **Generate Thumbnail Image** replaces the thumbnail with the automatic one, and a duplicated scene starts with the automatic one too. To get yours back, open the window and save. Needs the permission to upload files and doesn't work while the game canvas is disabled. Scenes in compendiums are not covered.
+
+The GM can turn the feature off.
+
 ### Compact File Picker
 Fits more files into Foundry's file picker (the Image Browser and the other file and folder pickers):
 

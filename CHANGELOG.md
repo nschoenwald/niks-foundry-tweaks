@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.53.0] - 2026-12-27
+### Added
+- **Scene Thumbnail Editor**: Choose which part of a scene its thumbnail in the sidebar shows. Right-click a scene and pick *Adjust Thumbnail…*, then drag and zoom a frame over the whole scene. The window remembers the frame, and the thumbnails are sharper than Foundry's. For GMs, on by default.
+
 ## [14.52.1] - 2026-12-27
 ### Fixed
 - **Scene Navigation Markers**: Clicking the compass opens the scene, like the rest of the entry. Before, a click on it did nothing. Its dark background is now round.
