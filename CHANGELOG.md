@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.54.0] - 2026-12-27
+### Removed
+- **Dice So Nice Fixes & Performance Improvements**: Removed, because Dice So Nice 7 has nearly all of it built in. If you still use Dice So Nice 6.4, update it to version 7 to keep these improvements.
+
 ## [14.53.0] - 2026-12-27
 ### Added
 - **Scene Thumbnail Editor**: Choose which part of a scene its thumbnail in the sidebar shows. Right-click a scene and pick *Adjust Thumbnail…*, then drag and zoom a frame over the whole scene. The window remembers the frame, and the thumbnails are sharper than Foundry's. For GMs, on by default.

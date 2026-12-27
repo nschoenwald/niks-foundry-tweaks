@@ -10,7 +10,6 @@
  * @updated v14.29.0 (settings registered from the schema; socket router; migration runs last in `ready`)
  * @updated v14.30.1 (docs links open the docs site)
  * @updated v14.41.0 (features that replace Monk's Little Details and Monk's Combat Details)
- * @updated v14.48.0 (Dice So Nice patch)
  */
 
 // Interface
@@ -85,7 +84,6 @@ import { initFixUnlinkedTokenDelta } from "./features/patches/fix-unlinked-token
 import { initFixTurnMarkerLayering } from "./features/patches/fix-turn-marker-layering.js";
 import { initFixLastCombatantRemoval } from "./features/patches/fix-last-combatant-removal.js";
 import { initGenerateThumbnailVisibility } from "./features/patches/generate-thumbnail-visibility.js";
-import { initDiceSoNiceFixes } from "./features/patches/dice-so-nice.js";
 
 // Dashboard, API, migration
 import { MODULE_ID, log } from "./context.js";
@@ -284,7 +282,6 @@ Hooks.once("setup", () => {
     initFixTurnMarkerLayering();
     initFixLastCombatantRemoval();
     initGenerateThumbnailVisibility();
-    initDiceSoNiceFixes();
 });
 
 Hooks.once("ready", async () => {
