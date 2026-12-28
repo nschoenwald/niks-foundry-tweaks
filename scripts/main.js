@@ -52,6 +52,7 @@ import { initHideNpcHpNumbers } from "./features/canvas-tokens/hide-npc-hp-numbe
 import { initMultiTokenHud } from "./features/canvas-tokens/multi-token-hud.js";
 import { initDuplicateTokenWarning } from "./features/canvas-tokens/duplicate-token-warning.js";
 import { initTokenHudSize } from "./features/canvas-tokens/token-hud-size.js";
+import { initAdaptiveInitialView } from "./features/canvas-tokens/adaptive-initial-view.js";
 import { initWildcardImagePicker } from "./features/canvas-tokens/wildcard-image-picker.js";
 import { initMovementActionText } from "./features/canvas-tokens/movement-action-text.js";
 import { initRevealObservableTokens } from "./features/canvas-tokens/reveal-observable-tokens.js";
@@ -260,6 +261,7 @@ Hooks.once("setup", () => {
     initMultiTokenHud();
     initDuplicateTokenWarning();
     initTokenHudSize();
+    initAdaptiveInitialView();
     initWildcardImagePicker();
     initMovementActionText();
     initRevealObservableTokens();

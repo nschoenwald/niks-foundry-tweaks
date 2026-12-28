@@ -85,3 +85,19 @@ Players with Sequencer's effects off should leave Automated Animations' own *Aut
 
 ### Boss Loot FX Animation Opacity
 Plays Boss Loot FX (BLFX) animations at a percentage of their normal opacity (default 75%), so tokens, templates and the map stay visible underneath. BLFX's own opacity values and fade-ins scale with it, and animations BLFX hides stay hidden. Only BLFX's own animation files are affected; Automated Animations, JB2A and other modules play as before. The caster's game sets the opacity for everyone, so it is a GM setting only. It applies to animations started after the change: looping animations already on the scene keep the opacity they started with. The setting only shows up while Boss Loot FX is active.
+
+## Camera
+
+### Adaptive Initial View
+Foundry saves the *Initial View Position* of a scene as a center and a zoom, and uses that same zoom on every screen. A view set up on a large monitor is cut off on a laptop, and a view set up on a laptop shows much more of the map on a large monitor. With this feature, everyone sees at least the part of the map you saw when you captured the view. A window with a different shape shows some more at the sides, or at the top and bottom.
+
+**How to use it**: move the camera where you want it, open the scene's configuration, click **Capture Current View** next to the initial view and save. The size of your window is now saved with it. Views captured before this feature existed don't have it and stay as they were until you capture them again. If you type in another zoom later, it counts for the window size of the last capture.
+
+* The initial view is used the first time someone opens a scene after loading Foundry, and when you change it. After that, Foundry returns everyone to where they last were.
+* The sidebar and other parts of the interface still cover some of the map.
+* If a player's token is outside the visible part, Foundry still centers the camera on it, with the adjusted zoom.
+* Foundry's limits for zooming in and out still apply.
+
+**Show the Whole Map Without a Saved Zoom** (default off): scenes without a zoom in their initial view open with the whole map visible. If such a scene has a saved center, the camera stays there and zooms out far enough. When off, these scenes open with Foundry's default zoom.
+
+Players can turn the feature off for themselves, and then see scenes as Foundry opens them.

@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.55.0] - 2026-12-28
+### Added
+- **Adaptive Initial View**: A scene's initial view now shows the same part of the map on every screen, from a laptop to a large monitor. Before, everyone got the same zoom, so small screens cut the view off. Works for views saved with *Capture Current View* from now on; capture older scenes again to use it. On by default, and players can turn it off for themselves.
+- **Show the Whole Map Without a Saved Zoom**: An option of Adaptive Initial View, off by default. Scenes without a zoom in their initial view open with the whole map visible.
+
 ## [14.54.0] - 2026-12-27
 ### Removed
 - **Dice So Nice Fixes & Performance Improvements**: Removed, because Dice So Nice 7 has nearly all of it built in. If you still use Dice So Nice 6.4, update it to version 7 to keep these improvements.

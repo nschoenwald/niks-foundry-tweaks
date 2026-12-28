@@ -72,6 +72,7 @@ Each name opens its description in the docs. *Category* is the page and the tab 
 | **[Fade Templates During Animations](https://nschoenwald.github.io/tweaks/canvas-tokens/#fade-templates-during-animations)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Show Regions When Animations Are Off](https://nschoenwald.github.io/tweaks/canvas-tokens/#show-regions-when-animations-are-off)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Boss Loot FX Animation Opacity](https://nschoenwald.github.io/tweaks/canvas-tokens/#boss-loot-fx-animation-opacity)** | Canvas & Tokens | ❌ Disabled | No |
+| **[Adaptive Initial View](https://nschoenwald.github.io/tweaks/canvas-tokens/#adaptive-initial-view)** | Canvas & Tokens | ✅ Enabled | Yes |
 | **[Auto-Add Tokens to Combat](https://nschoenwald.github.io/tweaks/combat-flow/#auto-add-tokens-to-combat)** | Combat Flow | ✅ Enabled | No |
 | **[Initiative Check on Combat Start](https://nschoenwald.github.io/tweaks/combat-flow/#initiative-check-on-combat-start)** | Combat Flow | ✅ Enabled | No |
 | **[Protect Running Combats](https://nschoenwald.github.io/tweaks/combat-flow/#protect-running-combats)** | Combat Flow | ✅ Enabled | No |
