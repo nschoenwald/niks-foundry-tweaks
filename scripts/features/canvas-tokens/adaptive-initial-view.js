@@ -15,6 +15,7 @@
  *   wrapper fills it in before core reads it, so core still applies its zoom limits and calls its hooks.
  *
  * @introduced v14.55.0
+ * @updated v14.55.1 (no player opt-out)
  */
 import { MODULE_ID, isFeatureActive } from "../../context.js";
 import { patchMethod } from "../../utils/patch-helper.js";
@@ -59,7 +60,7 @@ function onInitializeCanvasPosition(wrapped, ...args) {
     const { scene, dimensions } = this;
     const position = scene?._viewPosition;
     const visited = !position || ["x", "y", "scale"].some(key => key in position);
-    if (!visited && isFeatureActive("enableAdaptiveInitialView", "clientEnableAdaptiveInitialView")) {
+    if (!visited && isFeatureActive("enableAdaptiveInitialView")) {
         const view = getAdaptedView({
             initial: scene.initial,
             captured: scene.getFlag(MODULE_ID, FLAG),

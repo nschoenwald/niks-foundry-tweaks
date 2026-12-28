@@ -99,5 +99,3 @@ Foundry saves the *Initial View Position* of a scene as a center and a zoom, and
 * Foundry's limits for zooming in and out still apply.
 
 **Show the Whole Map Without a Saved Zoom** (default off): scenes without a zoom in their initial view open with the whole map visible. If such a scene has a saved center, the camera stays there and zooms out far enough. When off, these scenes open with Foundry's default zoom.
-
-Players can turn the feature off for themselves, and then see scenes as Foundry opens them.

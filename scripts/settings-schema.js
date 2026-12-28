@@ -410,16 +410,6 @@ export function getSettingsSchema() {
                             scope: "client"
                         },
                         {
-                            key: "clientEnableAdaptiveInitialView",
-                            introduced: "14.55.0",
-                            pairedWith: "enableAdaptiveInitialView",
-                            name: "Adaptive Initial View",
-                            hint: "Scenes open with the zoom adjusted to the size of your window, so you see the part of the map the GM chose (if enabled by the GM).",
-                            type: "Boolean",
-                            default: true,
-                            scope: "client"
-                        },
-                        {
                             key: "clientEnableDuplicateTokenWarning",
                             introduced: "14.42.0",
                             pairedWith: "enableDuplicateTokenWarning",
@@ -1280,7 +1270,7 @@ export function getSettingsSchema() {
                             docs: "adaptive-initial-view",
                             keywords: ["scene", "initial view", "camera", "zoom", "scale", "resolution", "screen size", "monitor", "capture", "fit"],
                             name: "Adaptive Initial View",
-                            hint: "A scene's initial view shows the same part of the map on every screen, instead of using the same zoom everywhere. Works for views saved with Capture Current View in the scene configuration from now on, so capture older scenes again. Players can turn it off for themselves.",
+                            hint: "A scene's initial view shows the same part of the map on every screen, instead of using the same zoom everywhere. Works for views saved with Capture Current View in the scene configuration from now on, so capture older scenes again.",
                             type: "Boolean",
                             default: true,
                             scope: "world"

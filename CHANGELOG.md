@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.55.1] - 2026-12-28
+### Changed
+- **Adaptive Initial View**: Removed the setting for players to turn it off for themselves. The GM's setting now applies to everyone.
+
 ## [14.55.0] - 2026-12-28
 ### Added
 - **Adaptive Initial View**: A scene's initial view now shows the same part of the map on every screen, from a laptop to a large monitor. Before, everyone got the same zoom, so small screens cut the view off. Works for views saved with *Capture Current View* from now on; capture older scenes again to use it. On by default, and players can turn it off for themselves.
