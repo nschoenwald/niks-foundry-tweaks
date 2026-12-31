@@ -9,6 +9,7 @@
  * `requiresModule`, `condition`, `list`, `statusPicker`, `choicePicker` (see `settings-choice-picker.js`).
  *
  * @introduced v14.0.0
+ * @updated v14.55.2 (Combat Setup section renamed to Combat Setup & Initiative)
  * @updated v14.41.0 (Combat section in Personal Preferences)
  * @updated v14.30.0 (every feature has a `kind`; Fixes section; speaker modes name their `offValue`)
  */
@@ -1298,7 +1299,7 @@ export function getSettingsSchema() {
             sections: [
                 {
                     id: "combatSetup",
-                    title: "Combat Setup",
+                    title: "Combat Setup & Initiative",
                     icon: "fa-solid fa-flag-checkered",
                     settings: [
                         {

@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file.
 
+## [14.55.2] - 2026-12-31
+### Changed
+- **Settings Dashboard**: The *Combat Setup* section in the Combat Flow tab is now called *Combat Setup & Initiative*, as in the docs.
+
 ## [14.55.1] - 2026-12-28
 ### Changed
 - **Adaptive Initial View**: Removed the setting for players to turn it off for themselves. The GM's setting now applies to everyone.
